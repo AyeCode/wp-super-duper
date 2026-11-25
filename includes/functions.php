@@ -148,7 +148,7 @@ function ayecode_get_current_url( $with_query_string = true ) {
  *
  * @param array  $args   Settings array from a widget/shortcode instance.
  * @param string $prefix Optional. The prefix the group was added with.
- * @return array Keys: icon, position, size, gap, color.
+ * @return array Keys: icon, position, size, gap, color, icon_class.
  */
 function sd_get_icon_args( $args, $prefix = '' ) {
 	$args = is_array( $args ) ? $args : [];
@@ -157,12 +157,37 @@ function sd_get_icon_args( $args, $prefix = '' ) {
 	};
 
 	return [
-		'icon'     => $get( 'icon_class' ),
+		'icon'       => $get( 'icon_class' ),
 		// Blocks older than the group saved left and right.
-		'position' => in_array( $get( 'icon_position' ), [ 'end', 'right' ], true ) ? 'end' : 'start',
-		'size'     => $get( 'icon_size' ),
-		'gap'      => $get( 'icon_gap' ),
-		'color'    => $get( 'icon_color' ),
+		'position'   => in_array( $get( 'icon_position' ), [ 'end', 'right' ], true ) ? 'end' : 'start',
+		'size'       => $get( 'icon_size' ),
+		'gap'        => $get( 'icon_gap' ),
+		'color'      => $get( 'icon_color' ),
+		// The icon hover animations move the element that carries this class.
+		'icon_class' => '' !== $get( 'hover_icon_animation' ) ? 'animate-target' : '',
+	];
+}
+
+/**
+ * Read the image hover effect a block saved from add_image_hover_effect().
+ *
+ * The zoom is the AyeCode UI hover-effect-scale class on the frame that clips the image
+ * with hover-effect-target on the image; the darken is embed-has-action on the element
+ * around the image, which also reveals an icon placed inside it.
+ *
+ * @param array  $args   Settings array from a widget/shortcode instance.
+ * @param string $prefix Optional. The prefix the field was added with.
+ * @return array Keys: zoom, darken, icon. Each a bool.
+ */
+function sd_get_image_hover_effect( $args, $prefix = '' ) {
+	$key    = $prefix . 'hover_effect';
+	$effect = is_array( $args ) && isset( $args[ $key ] ) && is_scalar( $args[ $key ] ) ? (string) $args[ $key ] : '';
+
+	return [
+		'zoom'   => in_array( $effect, [ 'zoom', 'zoom-darken', 'zoom-darken-icon' ], true ),
+		// Empty is the default, darken with the icon. A value from before the combined ones darkens.
+		'darken' => ! in_array( $effect, [ 'zoom', 'none' ], true ),
+		'icon'   => in_array( $effect, [ '', 'zoom-darken-icon' ], true ),
 	];
 }
 

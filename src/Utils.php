@@ -814,11 +814,16 @@ class Utils {
 			$styles['bottom'] = absint( $args['sticky_offset_bottom'] ) . 'px';
 		}
 
-		if ( ! empty( $args['font_size_custom'] ) && $args['font_size_custom'] !== '' ) {
+		// A custom size or color stays saved after its select moves off "custom", so it only
+		// applies while the select says so. Callers that pass the custom value alone still get it.
+		$custom_font_size  = ! isset( $args['font_size'] ) || 'custom' === $args['font_size'];
+		$custom_text_color = ! isset( $args['text_color'] ) || 'custom' === $args['text_color'];
+
+		if ( $custom_font_size && ! empty( $args['font_size_custom'] ) ) {
 			$styles['font-size'] = (float) $args['font_size_custom'] . 'rem';
 		}
 
-		if ( ! empty( $args['text_color_custom'] ) && $args['text_color_custom'] !== '' ) {
+		if ( $custom_text_color && ! empty( $args['text_color_custom'] ) ) {
 			$color = self::sanitize_css_color( $args['text_color_custom'] );
 			if ( '' !== $color ) {
 				$styles['color'] = $color;

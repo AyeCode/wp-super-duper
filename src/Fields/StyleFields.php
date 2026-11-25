@@ -529,6 +529,36 @@ final class StyleFields {
 	}
 
 	/**
+	 * Image hover effect select field.
+	 *
+	 * One value holds the whole effect, so a saved block never needs migrating when a
+	 * combination is added. sd_get_image_hover_effect() turns it into the parts to output.
+	 *
+	 * @param array $overwrite Field config overrides.
+	 * @return array
+	 */
+	public static function image_hover_effect( array $overwrite = [] ): array {
+		$defaults = [
+			'type'     => 'select',
+			'title'    => __( 'Hover effect', 'ayecode-connect' ),
+			'desc'     => __( 'What happens when the image is hovered.', 'ayecode-connect' ),
+			'options'  => [
+				''                 => __( 'Darken + Icon', 'ayecode-connect' ),
+				'darken'           => __( 'Darken', 'ayecode-connect' ),
+				'zoom'             => __( 'Zoom', 'ayecode-connect' ),
+				'zoom-darken'      => __( 'Zoom + Darken', 'ayecode-connect' ),
+				'zoom-darken-icon' => __( 'Zoom + Darken + Icon', 'ayecode-connect' ),
+				'none'             => __( 'None', 'ayecode-connect' ),
+			],
+			'default'  => '',
+			'desc_tip' => true,
+			'group'    => 'animations',
+		];
+
+		return wp_parse_args( $overwrite, $defaults );
+	}
+
+	/**
 	 * Z-index select field.
 	 *
 	 * @param array $overwrite Field config overrides.

@@ -502,6 +502,38 @@ class BlockArguments {
 	}
 
 	/**
+	 * Add the icon hover animation field, in the Animations group.
+	 *
+	 * Without a prefix the class builders put the chosen class on whatever element takes
+	 * the block's classes. With a prefix the block adds the saved value to the element that
+	 * should react to the hover. Either way the icon needs the animate-target class, which
+	 * sd_get_icon_args() adds for an icon printed through aui()->icon_text().
+	 *
+	 * @param string $prefix   Optional prefix for the field key.
+	 * @param array  $overwrite Field config overrides.
+	 * @return static
+	 */
+	public function add_hover_icon_animation( string $prefix = '', array $overwrite = [] ): self {
+		$this->fields[ $prefix . 'hover_icon_animation' ] = StyleFields::hover_icon_animation( $overwrite );
+		return $this;
+	}
+
+	/**
+	 * Add the image hover effect field (darken, zoom and icon, alone or combined).
+	 *
+	 * Adds {prefix}hover_effect. sd_get_image_hover_effect() reads the saved value back
+	 * as the effects to output.
+	 *
+	 * @param string $prefix   Optional prefix for the field key.
+	 * @param array  $overwrite Field config overrides.
+	 * @return static
+	 */
+	public function add_image_hover_effect( string $prefix = '', array $overwrite = [] ): self {
+		$this->fields[ $prefix . 'hover_effect' ] = StyleFields::image_hover_effect( $overwrite );
+		return $this;
+	}
+
+	/**
 	 * Add a hidden field that stores a value in block attributes with no UI control.
 	 *
 	 * @param string $name     The argument name (array key).

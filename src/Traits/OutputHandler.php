@@ -276,6 +276,17 @@ trait OutputHandler {
 
 		self::$sd_scripts_done[ $this->base_id ] = true;
 
+		/**
+		 * Fires the first time a block, shortcode or widget prints output on a page.
+		 *
+		 * AyeCode UI listens here to load its CSS and JS in auto mode, since a shortcode
+		 * or widget gives it no block name to detect.
+		 *
+		 * @param string $base_id The block base ID.
+		 * @param object $block   The block instance.
+		 */
+		do_action( 'wp_super_duper_rendered', $this->base_id, $this );
+
 		if ( did_action( 'wp_enqueue_scripts' ) ) {
 			$this->enqueue_scripts();
 		} else {
