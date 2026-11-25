@@ -1,6 +1,7 @@
 # Changelog
 
 ## [3.0.10-beta] — 2026-09-TBD
+- Tablet margins: a right, bottom or left tablet margin was stored as the top one, raising an undefined variable warning and printing the desktop margin class without its lg breakpoint - FIXED
 - The shared icon class field (`CommonFields::icon_class()`, `add_icon_class()`, `add_icon_group()`) no longer offers dynamic data by default: no tag gives an icon class, and blocks that never resolved tags printed one as the icon's class; pass `'dynamic_data' => true` to opt in - CHANGED
 - A saved custom text color or custom font size is no longer output once its setting is changed back to none or default, matching the editor preview - FIXED
 - Image hover effect as a shared setting (StyleFields::image_hover_effect(), BlockArguments::add_image_hover_effect() and sd_get_image_hover_effect()), with Zoom + Darken and Zoom + Darken + Icon beside the existing darken, zoom and none - ADDED
