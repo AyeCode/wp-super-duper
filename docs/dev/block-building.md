@@ -834,7 +834,7 @@ Works with both the standard `add_position()` value (`position-sticky` renders a
 ### `add_icon_group( $prefix = '', $overwrite = [], $field_overwrites = [] )`
 
 Creates 5 fields with default `group: 'icon'`. Use it for any icon a block prints beside text:
-- `{$prefix}icon_class` - Icon class text input with icon picker
+- `{$prefix}icon_class` - Icon class text input with icon picker. It takes no dynamic data tags unless the block asks: pass `'dynamic_data' => true` for the field and call `render_dynamic_fields()` first in `output()`
 - `{$prefix}icon_position` - Start or End of the text
 - `{$prefix}icon_size` - "Same as text" or one of the text font sizes (`fs-xs` to `fs-1`)
 - `{$prefix}icon_gap` - Space between the icon and the text: Default, None, 1 to 5
@@ -920,7 +920,7 @@ Every field passed to `add_field()` supports these properties:
 | `element_require` | string | No | Conditional display expression (see below) |
 | `depends_on` | array | No | Dependent field configuration for REST API population (see Dependent Fields) |
 | `device_type` | string | No | Responsive breakpoint label: `'Mobile'`, `'Tablet'`, `'Desktop'` |
-| `dynamic_data` | bool, string or array | No | Allow dynamic data tags. `true` offers every tag; `'url'` or `[ 'text', 'url' ]` limits the picker to tags that give those kinds of value (`text`, `html`, `url`, `number`). On a `number` field the picker only offers number tags and the tag replaces the input. See `docs/dev/features/dynamic-data.md` |
+| `dynamic_data` | bool, string or array | No | Allow dynamic data tags. The block must then call `$args = $this->render_dynamic_fields( $args );` as the first line of `output()`, before any other data is put into `$args`, or the tag prints as typed. `true` offers every tag; `'url'` or `[ 'text', 'url' ]` limits the picker to tags that give those kinds of value (`text`, `html`, `url`, `number`). On a `number` field the picker only offers number tags and the tag replaces the input. See `docs/dev/features/dynamic-data.md` |
 | `status` | string | No | For `notice` type only: alert colour — `'info'`, `'warning'`, `'error'`, `'success'` |
 | `tab` | array | No | Embed a tab pane boundary within a field's config. Open: `['title' => ..., 'key' => ..., 'tabs_open' => true, 'open' => true, 'class' => ...]`. Close pane: `['close' => true]`. Close pane + container: `['close' => true, 'tabs_close' => true]` |
 | `advanced` | bool | No | Mark as advanced option (legacy, prefer `group` instead) |

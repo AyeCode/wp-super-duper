@@ -195,6 +195,11 @@ final class CommonFields {
 	/**
 	 * Icon class text input with icon picker.
 	 *
+	 * Dynamic data is off: no tag gives an icon class, and a field that offers tags
+	 * only works in a block that resolves them. A block that reads its icon from a
+	 * custom field passes 'dynamic_data' => true and calls render_dynamic_fields()
+	 * as the first line of output().
+	 *
 	 * @param array $overwrite Field config overrides.
 	 * @return array
 	 */
@@ -207,7 +212,6 @@ final class CommonFields {
 			'default'      => '',
 			'desc_tip'     => true,
 			'icon_picker'  => true,
-			'dynamic_data' => true,
 			'group'        => 'icon',
 		];
 
