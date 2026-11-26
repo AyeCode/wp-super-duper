@@ -1,6 +1,7 @@
 # Changelog
 
 ## [3.0.10-beta] — 2026-09-TBD
+- Block title (`output_title()`): resolves dynamic data tags, no longer prints an empty `class` attribute, prints a heading (`h2`) for a block or shortcode with no title tag set where it printed bare text, uses the Bootstrap 5 start and end classes for the right and left margin and padding settings, accepts 0, auto and negative margins, and is passed through `wp_kses_post()` - FIXED
 - Tablet margins: a right, bottom or left tablet margin was stored as the top one, raising an undefined variable warning and printing the desktop margin class without its lg breakpoint - FIXED
 - The shared icon class field (`CommonFields::icon_class()`, `add_icon_class()`, `add_icon_group()`) no longer offers dynamic data by default: no tag gives an icon class, and blocks that never resolved tags printed one as the icon's class; pass `'dynamic_data' => true` to opt in - CHANGED
 - A saved custom text color or custom font size is no longer output once its setting is changed back to none or default, matching the editor preview - FIXED

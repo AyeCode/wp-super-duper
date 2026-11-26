@@ -306,57 +306,97 @@ trait OutputHandler {
 	public function output_title( $args, $instance = array() ) {
 		$output  = '';
 		$actions = $this->get_title_actions( $instance );
+		$title   = isset( $instance['title'] ) && is_scalar( $instance['title'] ) ? (string) $instance['title'] : '';
 
-		if ( ! empty( $instance['title'] ) ) {
+		// The title is text the author typed for visitors to read, so it takes dynamic
+		// data tags. They are resolved here, on the setting itself and before any
+		// filter adds to it. The editor preview keeps the tag as typed.
+		if ( '' !== $title && false !== strpos( $title, '{' ) && ! \AyeCode\SuperDuper\Utils::is_preview() ) {
+			$title = \AyeCode\SuperDuper\Utils::replace_variables( $title );
+		}
+
+		if ( '' !== $title ) {
 			/** This filter is documented in wp-includes/widgets/class-wp-widget-pages.php */
-			$title  = apply_filters( 'widget_title', $instance['title'], $instance, $this->id_base );
+			$title = (string) apply_filters( 'widget_title', $title, $instance, $this->id_base );
 
+			// A block attribute or shortcode attribute is not cleaned on save the way a
+			// classic widget title is, so the title is cleaned where it is printed.
+			$title = wp_kses_post( $title );
+		}
+
+		if ( '' !== $title ) {
 			if ( empty( $instance['widget_title_tag'] ) ) {
-				if ( ! isset( $args['before_title'] ) ) {
-					$args['before_title'] = '';
-				}
+				$before_title = isset( $args['before_title'] ) ? (string) $args['before_title'] : '';
+				$after_title  = isset( $args['after_title'] ) ? (string) $args['after_title'] : '';
 
-				if ( ! isset( $args['after_title'] ) ) {
-					$args['after_title'] = '';
+				if ( '' !== $before_title ) {
+					// A sidebar: the theme supplies the heading.
+					$output = $before_title . $title . $after_title;
+				} else {
+					// A block or a shortcode has no theme wrapper, and a title is a heading.
+					$output = '<h2' . ( $actions ? ' class="mb-0"' : '' ) . '>' . $title . '</h2>';
 				}
-
-				// In the title row a bare title (no tag and no sidebar wrapper) needs a heading to sit beside the actions.
-				$output = $actions && ! $args['before_title'] ? '<h2 class="mb-0">' . $title . '</h2>' : $args['before_title'] . $title . $args['after_title'];
 			} else {
-				$tag 			= esc_attr( $instance['widget_title_tag'] );
-				$allowed_tags 	= array( 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'span', 'div', 'p' );
-				$title_tag      = in_array( $tag, $allowed_tags, true ) ? esc_attr( $tag ) : 'h2';
+				$allowed_tags = array( 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'span', 'div', 'p' );
+				$title_tag    = in_array( $instance['widget_title_tag'], $allowed_tags, true ) ? $instance['widget_title_tag'] : 'h2';
 
-				// classes
 				$title_classes = array();
-				$title_classes[] = !empty( $instance['widget_title_size_class'] ) ? sanitize_html_class( $instance['widget_title_size_class'] ) : '';
-				$title_classes[] = !empty( $instance['widget_title_align_class'] ) ? sanitize_html_class( $instance['widget_title_align_class'] ) : '';
-				$title_classes[] = !empty( $instance['widget_title_color_class'] ) ? "text-".sanitize_html_class( $instance['widget_title_color_class'] ) : '';
-				$title_classes[] = !empty( $instance['widget_title_border_class'] ) ? sanitize_html_class( $instance['widget_title_border_class'] ) : '';
-				$title_classes[] = !empty( $instance['widget_title_border_color_class'] ) ? "border-".sanitize_html_class( $instance['widget_title_border_color_class'] ) : '';
-				$title_classes[] = !empty( $instance['widget_title_mt_class'] ) ? "mt-".absint( $instance['widget_title_mt_class'] ) : '';
-				$title_classes[] = !empty( $instance['widget_title_mr_class'] ) ? "mr-".absint( $instance['widget_title_mr_class'] ) : '';
-				$title_classes[] = !empty( $instance['widget_title_mb_class'] ) ? "mb-".absint( $instance['widget_title_mb_class'] ) : '';
-				$title_classes[] = !empty( $instance['widget_title_ml_class'] ) ? "ml-".absint( $instance['widget_title_ml_class'] ) : '';
-				$title_classes[] = !empty( $instance['widget_title_pt_class'] ) ? "pt-".absint( $instance['widget_title_pt_class'] ) : '';
-				$title_classes[] = !empty( $instance['widget_title_pr_class'] ) ? "pr-".absint( $instance['widget_title_pr_class'] ) : '';
-				$title_classes[] = !empty( $instance['widget_title_pb_class'] ) ? "pb-".absint( $instance['widget_title_pb_class'] ) : '';
-				$title_classes[] = !empty( $instance['widget_title_pl_class'] ) ? "pl-".absint( $instance['widget_title_pl_class'] ) : '';
 
-				if ( $actions ) {
-					// The row carries the bottom margin, so the heading and the actions stay on one line.
-					$title_classes[] = 'mb-0';
+				if ( ! empty( $instance['widget_title_size_class'] ) ) {
+					$title_classes[] = sanitize_html_class( $instance['widget_title_size_class'] );
 				}
 
-				$class = !empty( $title_classes ) ? implode(" ",$title_classes) : '';
-				$output = "<$title_tag class='$class' >$title</$title_tag>";
-			}
+				if ( ! empty( $instance['widget_title_align_class'] ) ) {
+					$title_classes[] = sanitize_html_class( $instance['widget_title_align_class'] );
+				}
 
+				if ( ! empty( $instance['widget_title_color_class'] ) ) {
+					$title_classes[] = 'text-' . sanitize_html_class( $instance['widget_title_color_class'] );
+				}
+
+				if ( ! empty( $instance['widget_title_border_class'] ) ) {
+					$title_classes[] = sanitize_html_class( $instance['widget_title_border_class'] );
+				}
+
+				if ( ! empty( $instance['widget_title_border_color_class'] ) ) {
+					$title_classes[] = 'border-' . sanitize_html_class( $instance['widget_title_border_color_class'] );
+				}
+
+				// Margins and paddings, with the Bootstrap 5 start and end names. The
+				// settings offer a number, "auto", or n1 to n5 for a negative margin.
+				$spacing = array(
+					'mt' => 'mt',
+					'mr' => 'me',
+					'mb' => 'mb',
+					'ml' => 'ms',
+					'pt' => 'pt',
+					'pr' => 'pe',
+					'pb' => 'pb',
+					'pl' => 'ps',
+				);
+
+				foreach ( $spacing as $key => $prefix ) {
+					$value = isset( $instance[ 'widget_title_' . $key . '_class' ] ) && is_scalar( $instance[ 'widget_title_' . $key . '_class' ] ) ? (string) $instance[ 'widget_title_' . $key . '_class' ] : '';
+
+					if ( $actions && 'mb' === $key ) {
+						// The row carries the bottom margin, so the heading and the actions stay on one line.
+						$title_classes[] = 'mb-0';
+					} elseif ( preg_match( '/^(?:\d{1,2}|n[1-5]|auto)$/', $value ) && ( 'm' === $key[0] || ctype_digit( $value ) ) ) {
+						$title_classes[] = $prefix . '-' . $value;
+					}
+				}
+
+				$title_classes = array_filter( $title_classes );
+				$class_attr    = $title_classes ? ' class="' . esc_attr( implode( ' ', $title_classes ) ) . '"' : '';
+
+				$output = '<' . $title_tag . $class_attr . '>' . $title . '</' . $title_tag . '>';
+			}
 		}
 
 		if ( $actions ) {
-			$mb     = ! empty( $instance['widget_title_mb_class'] ) ? 'mb-' . absint( $instance['widget_title_mb_class'] ) : 'mb-3';
-			$output = '<div class="sd-title-row d-flex align-items-center justify-content-between gap-4 ' . esc_attr( $mb ) . '">' . ( $output ? $output : '<div></div>' ) . '<div class="sd-title-actions d-flex align-items-center gap-3 text-nowrap">' . $actions . '</div></div>';
+			$mb_value = isset( $instance['widget_title_mb_class'] ) && is_scalar( $instance['widget_title_mb_class'] ) ? (string) $instance['widget_title_mb_class'] : '';
+			$mb       = preg_match( '/^(?:\d{1,2}|n[1-5]|auto)$/', $mb_value ) ? 'mb-' . $mb_value : 'mb-3';
+			$output   = '<div class="sd-title-row d-flex align-items-center justify-content-between gap-4 ' . esc_attr( $mb ) . '">' . ( $output ? $output : '<div></div>' ) . '<div class="sd-title-actions d-flex align-items-center gap-3 text-nowrap">' . $actions . '</div></div>';
 		}
 
 		return $output;
