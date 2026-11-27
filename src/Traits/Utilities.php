@@ -34,21 +34,56 @@ trait Utilities {
 	 */
 	private function add_name_from_key( $options, $arguments_only = false ) {
 		if ( ! $arguments_only && ! empty( $options['arguments'] ) ) {
+			$wrapped = empty( $options['no_wrap'] );
+			if ( $wrapped ) {
+				$options['arguments'] = $this->offer_title_tags( $options['arguments'] );
+			}
+
 			foreach ( $options['arguments'] as $key => $val ) {
 				$options['arguments'][ $key ]['name'] = $key;
-				if ( ! empty( $val['dynamic_data'] ) ) {
+				if ( ! empty( $val['dynamic_data'] ) && ! ( $wrapped && 'title' === $key ) ) {
 					$this->dynamic_fields[ $key ] = 'number' === ( $val['type'] ?? '' ) ? 'number' : true;
 				}
 			}
 		} elseif ( $arguments_only && is_array( $options ) && ! empty( $options ) ) {
+			$wrapped = empty( $this->options['no_wrap'] );
+			if ( $wrapped ) {
+				$options = $this->offer_title_tags( $options );
+			}
+
 			foreach ( $options as $key => $val ) {
 				$options[ $key ]['name'] = $key;
-				if ( ! empty( $val['dynamic_data'] ) ) {
+				if ( ! empty( $val['dynamic_data'] ) && ! ( $wrapped && 'title' === $key ) ) {
 					$this->dynamic_fields[ $key ] = 'number' === ( $val['type'] ?? '' ) ? 'number' : true;
 				}
 			}
 		}
 		return $options;
+	}
+
+	/**
+	 * Offer the dynamic data picker on the block title field.
+	 *
+	 * output_title() resolves tags in the title of every block that prints its
+	 * wrapper, so the field that holds it offers them. Only tags that give text or a
+	 * number are listed, as the title prints their value as text. The title is left
+	 * out of render_dynamic_fields(): output_title() is the one place it is resolved.
+	 * A block with no wrapper prints no title, so its fields are left as they are.
+	 * A block sets 'dynamic_data' => false on its title to opt out.
+	 *
+	 * @param array $arguments The block arguments.
+	 * @return array The arguments, with the title field flagged.
+	 */
+	private function offer_title_tags( array $arguments ): array {
+		if ( ! isset( $arguments['title'] ) || ! is_array( $arguments['title'] ) || isset( $arguments['title']['dynamic_data'] ) ) {
+			return $arguments;
+		}
+
+		if ( 'text' === ( $arguments['title']['type'] ?? '' ) ) {
+			$arguments['title']['dynamic_data'] = [ 'text', 'number' ];
+		}
+
+		return $arguments;
 	}
 
 	/**

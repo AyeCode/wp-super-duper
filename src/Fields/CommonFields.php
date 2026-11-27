@@ -469,16 +469,17 @@ final class CommonFields {
 	 * Return the standard set of title configuration fields.
 	 *
 	 * Provides tag, size, alignment, color, border, margin, and padding fields
-	 * all grouped under 'title' and gated behind a require on widget_title_tag.
+	 * all grouped under 'title' and shown once the block's 'title' field has text.
 	 *
 	 * @return array<string, array>
 	 */
 	public static function title_group(): array {
-		$er = '[%widget_title_tag%]!=""';
+		// The settings follow the title: with no title there is nothing to style.
+		$er = '[%title%]!=""';
 
 		$arguments = [];
 
-		$arguments['widget_title_tag'] = self::title_tag();
+		$arguments['widget_title_tag'] = self::title_tag( [ 'element_require' => $er ] );
 
 		$arguments['widget_title_size_class'] = TypographyFields::font_size(
 			[

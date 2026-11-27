@@ -325,20 +325,17 @@ trait OutputHandler {
 		}
 
 		if ( '' !== $title ) {
-			if ( empty( $instance['widget_title_tag'] ) ) {
-				$before_title = isset( $args['before_title'] ) ? (string) $args['before_title'] : '';
-				$after_title  = isset( $args['after_title'] ) ? (string) $args['after_title'] : '';
+			$before_title = isset( $args['before_title'] ) ? (string) $args['before_title'] : '';
+			$after_title  = isset( $args['after_title'] ) ? (string) $args['after_title'] : '';
 
-				if ( '' !== $before_title ) {
-					// A sidebar: the theme supplies the heading.
-					$output = $before_title . $title . $after_title;
-				} else {
-					// A block or a shortcode has no theme wrapper, and a title is a heading.
-					$output = '<h2' . ( $actions ? ' class="mb-0"' : '' ) . '>' . $title . '</h2>';
-				}
+			if ( empty( $instance['widget_title_tag'] ) && '' !== $before_title ) {
+				// A sidebar with no tag chosen: the theme supplies the heading.
+				$output = $before_title . $title . $after_title;
 			} else {
+				// A block or a shortcode has no theme wrapper, and a title is a heading,
+				// so with no tag chosen it is an h2. The style settings apply either way.
 				$allowed_tags = array( 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'span', 'div', 'p' );
-				$title_tag    = in_array( $instance['widget_title_tag'], $allowed_tags, true ) ? $instance['widget_title_tag'] : 'h2';
+				$title_tag    = ! empty( $instance['widget_title_tag'] ) && in_array( $instance['widget_title_tag'], $allowed_tags, true ) ? $instance['widget_title_tag'] : 'h2';
 
 				$title_classes = array();
 
