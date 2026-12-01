@@ -774,6 +774,67 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 		);
 	};
 
+	// Gradient presets offered by the gradient field.
+	const SD_GRADIENT_PRESETS = [{
+		name: 'Vivid cyan blue to vivid purple',
+		gradient:
+			'linear-gradient(135deg,rgba(6,147,227,1) 0%,rgb(155,81,224) 100%)',
+		slug: 'vivid-cyan-blue-to-vivid-purple',
+	},
+		{
+			name: 'Light green cyan to vivid green cyan',
+			gradient:
+				'linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%)',
+			slug: 'light-green-cyan-to-vivid-green-cyan',
+		},
+		{
+			name: 'Luminous vivid amber to luminous vivid orange',
+			gradient:
+				'linear-gradient(135deg,rgba(252,185,0,1) 0%,rgba(255,105,0,1) 100%)',
+			slug: 'luminous-vivid-amber-to-luminous-vivid-orange',
+		},
+		{
+			name: 'Luminous vivid orange to vivid red',
+			gradient:
+				'linear-gradient(135deg,rgba(255,105,0,1) 0%,rgb(207,46,46) 100%)',
+			slug: 'luminous-vivid-orange-to-vivid-red',
+		},
+		{
+			name: 'Very light gray to cyan bluish gray',
+			gradient:
+				'linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%)',
+			slug: 'very-light-gray-to-cyan-bluish-gray',
+		},
+		{
+			name: 'Cool to warm spectrum',
+			gradient:
+				'linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%)',
+			slug: 'cool-to-warm-spectrum',
+		}];
+
+	/**
+	 * Gradient field. The field only shows once its type is chosen (Custom gradient), so an
+	 * empty one starts on the first preset: the choice then shows at once instead of
+	 * printing an empty background until a gradient is picked.
+	 */
+	function SDGradientControl({ name, label, value, onChange, help, pickerProps }) {
+		useEffect(() => {
+			if (!value) {
+				onChange(SD_GRADIENT_PRESETS[0].gradient);
+			}
+		}, []);
+
+		return el(BaseControl, { label, id: name },
+			el(GradientPicker, {
+				value: value || null,
+				onChange,
+				...pickerProps,
+				gradients: SD_GRADIENT_PRESETS,
+			}),
+			help && el('p', { className: HELP_CLASS, dangerouslySetInnerHTML: { __html: help } })
+		);
+	}
+
 	function renderControl(config, props, deviceType, dependentFieldOptions = {}, dependentFieldLoading = {}) {
 		if (config.device_type && config.device_type !== deviceType) {
 			return null;
@@ -1264,7 +1325,23 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 					el(SelectControl, {
 						value: controlValue,
 						options: hasOptgroups ? undefined : selectOptions,
-						onChange: (val) => setAttributes({ [name]: val }),
+						onChange: (val) => {
+							const update = { [name]: val };
+
+							// clears_on_change: empty the settings that belong to the choice just
+							// left, listed per new value, or under default_case for any other.
+							const clears = config.clears_on_change;
+							if (clears && typeof clears === 'object' && !Array.isArray(val)) {
+								const toClear = Object.prototype.hasOwnProperty.call(clears, val) ? clears[val] : clears.default_case;
+								(Array.isArray(toClear) ? toClear : []).forEach((key) => {
+									if (attributes[key]) {
+										update[key] = '';
+									}
+								});
+							}
+
+							setAttributes(update);
+						},
 						multiple: isMultiple,
 						disabled: isDependentField && (
 							isLoadingDependentOptions ||
@@ -1287,52 +1364,15 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 					controlHelp && el('p', { className: HELP_CLASS }, controlHelp)
 				);
 			case 'gradient':
-				const safeValue = value || null;
-
-				return el(BaseControl, { key: name, label: labelWithIcon, id: name },
-					el(GradientPicker, {
-						value: safeValue,
-						onChange: (newGradient) => setAttributes({ [name]: newGradient }),
-						...rest,
-						gradients: [{
-							name: 'Vivid cyan blue to vivid purple',
-							gradient:
-								'linear-gradient(135deg,rgba(6,147,227,1) 0%,rgb(155,81,224) 100%)',
-							slug: 'vivid-cyan-blue-to-vivid-purple',
-						},
-							{
-								name: 'Light green cyan to vivid green cyan',
-								gradient:
-									'linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%)',
-								slug: 'light-green-cyan-to-vivid-green-cyan',
-							},
-							{
-								name: 'Luminous vivid amber to luminous vivid orange',
-								gradient:
-									'linear-gradient(135deg,rgba(252,185,0,1) 0%,rgba(255,105,0,1) 100%)',
-								slug: 'luminous-vivid-amber-to-luminous-vivid-orange',
-							},
-							{
-								name: 'Luminous vivid orange to vivid red',
-								gradient:
-									'linear-gradient(135deg,rgba(255,105,0,1) 0%,rgb(207,46,46) 100%)',
-								slug: 'luminous-vivid-orange-to-vivid-red',
-							},
-							{
-								name: 'Very light gray to cyan bluish gray',
-								gradient:
-									'linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%)',
-								slug: 'very-light-gray-to-cyan-bluish-gray',
-							},
-							{
-								name: 'Cool to warm spectrum',
-								gradient:
-									'linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%)',
-								slug: 'cool-to-warm-spectrum',
-							}],
-					}),
-					controlHelp && el('p', { className: HELP_CLASS, dangerouslySetInnerHTML: { __html: controlHelp } })
-				);
+				return el(SDGradientControl, {
+					key: name,
+					name,
+					label: labelWithIcon,
+					value,
+					onChange: (newGradient) => setAttributes({ [name]: newGradient }),
+					help: controlHelp,
+					pickerProps: rest,
+				});
 
 			case 'notice':
 				return el(Notice, { key: name, status: rest.status || 'info', isDismissible: false }, el('div', { dangerouslySetInnerHTML: { __html: controlHelp } }));

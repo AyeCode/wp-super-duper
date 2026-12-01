@@ -306,6 +306,18 @@ trait OutputHandler {
 	public function output_title( $args, $instance = array() ) {
 		$output  = '';
 		$actions = $this->get_title_actions( $instance );
+
+		// The title sits beside the element that takes the block's classes, so it gets the
+		// block's entrance animation too, or it would stand still while the block plays in.
+		// With actions the row takes it; without, the heading does.
+		$reveal = '';
+		if ( ! empty( $instance['entrance_animation'] ) && is_scalar( $instance['entrance_animation'] ) ) {
+			$reveal = 'aui-reveal aui-reveal-' . sanitize_html_class( (string) $instance['entrance_animation'] );
+
+			if ( ! empty( $instance['entrance_delay'] ) && is_scalar( $instance['entrance_delay'] ) ) {
+				$reveal .= ' aui-reveal-delay-' . absint( $instance['entrance_delay'] );
+			}
+		}
 		$title   = isset( $instance['title'] ) && is_scalar( $instance['title'] ) ? (string) $instance['title'] : '';
 
 		// The title is text the author typed for visitors to read, so it takes dynamic
@@ -383,6 +395,10 @@ trait OutputHandler {
 					}
 				}
 
+				if ( $reveal && ! $actions ) {
+					$title_classes[] = $reveal;
+				}
+
 				$title_classes = array_filter( $title_classes );
 				$class_attr    = $title_classes ? ' class="' . esc_attr( implode( ' ', $title_classes ) ) . '"' : '';
 
@@ -393,7 +409,7 @@ trait OutputHandler {
 		if ( $actions ) {
 			$mb_value = isset( $instance['widget_title_mb_class'] ) && is_scalar( $instance['widget_title_mb_class'] ) ? (string) $instance['widget_title_mb_class'] : '';
 			$mb       = preg_match( '/^(?:\d{1,2}|n[1-5]|auto)$/', $mb_value ) ? 'mb-' . $mb_value : 'mb-3';
-			$output   = '<div class="sd-title-row d-flex align-items-center justify-content-between gap-4 ' . esc_attr( $mb ) . '">' . ( $output ? $output : '<div></div>' ) . '<div class="sd-title-actions d-flex align-items-center gap-3 text-nowrap">' . $actions . '</div></div>';
+			$output   = '<div class="sd-title-row d-flex align-items-center justify-content-between gap-4 ' . esc_attr( $mb . ( $reveal ? ' ' . $reveal : '' ) ) . '">' . ( $output ? $output : '<div></div>' ) . '<div class="sd-title-actions d-flex align-items-center gap-3 text-nowrap">' . $actions . '</div></div>';
 		}
 
 		return $output;

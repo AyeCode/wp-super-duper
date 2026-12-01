@@ -1189,8 +1189,8 @@ class BlockEditorAssets {
                 $classes.push("bg-" + $args['bg']);
             }
 
-            // background image fixed bg_image_fixed
-            if ($args['bg_image_fixed'] !== undefined && $args['bg_image_fixed'] !== '') {
+            // background image fixed bg_image_fixed (a switch, so false when off)
+            if ($args['bg_image_fixed']) {
                 $classes.push("bg-image-fixed");
             }
 

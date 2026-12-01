@@ -1,6 +1,10 @@
 # Changelog
 
 ## [3.0.10-beta] — 2026-09-TBD
+- Block title takes the block's entrance animation and delay, on the title row when it has actions and on the heading otherwise; the title stood still while the block played in - FIXED
+- Select fields act on `clears_on_change`: changing Background Color away from Custom color or Custom gradient empties the value it leaves behind; the rule was declared on the field but nothing read it - FIXED
+- Block editor: the `bg-image-fixed` class was saved on every block with a background group, because the Fixed background switch was compared with an empty string and is false when off; blocks saved with the class need the block recovery step - FIXED
+- Custom gradient: choosing it starts on the first preset, so the gradient shows at once; it printed an empty `background-image` until one was picked - FIXED
 - Image picker stores the attachment ID as text, matching the attribute type; as a number it was dropped the next time the post was opened, which lost the ID and could leave the block invalid - FIXED
 - Title group (`CommonFields::title_group()`): the tag and style settings show once the title has text, where the style settings waited for a title tag; in a block or shortcode they now apply to the default `h2` too - CHANGED
 - Block title field: offers the dynamic data picker, limited to tags that give text or a number, on every block that prints its wrapper; pass `'dynamic_data' => false` on the title field to opt out - ADDED
