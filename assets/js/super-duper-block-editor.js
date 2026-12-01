@@ -1001,7 +1001,8 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 				const idName = rest.id_attribute || `${name}_id`;
 				const imageId = attributes[idName];
 				const onSelectImage = (media) => {
-					const attributesToUpdate = { [name]: media.url, [idName]: media.id };
+					// The ID attribute is a string; a number would be dropped when the post is next opened.
+					const attributesToUpdate = { [name]: media.url, [idName]: String(media.id) };
 					const nameParts = name.split('_');
 					const baseName = nameParts[0];
 					const altAttributeName = `${baseName}_alt`;

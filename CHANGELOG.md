@@ -1,6 +1,7 @@
 # Changelog
 
 ## [3.0.10-beta] — 2026-09-TBD
+- Image picker stores the attachment ID as text, matching the attribute type; as a number it was dropped the next time the post was opened, which lost the ID and could leave the block invalid - FIXED
 - Title group (`CommonFields::title_group()`): the tag and style settings show once the title has text, where the style settings waited for a title tag; in a block or shortcode they now apply to the default `h2` too - CHANGED
 - Block title field: offers the dynamic data picker, limited to tags that give text or a number, on every block that prints its wrapper; pass `'dynamic_data' => false` on the title field to opt out - ADDED
 - Block title (`output_title()`): resolves dynamic data tags, no longer prints an empty `class` attribute, prints a heading (`h2`) for a block or shortcode with no title tag set where it printed bare text, uses the Bootstrap 5 start and end classes for the right and left margin and padding settings, accepts 0, auto and negative margins, and is passed through `wp_kses_post()` - FIXED
