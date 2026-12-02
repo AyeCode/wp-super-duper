@@ -92,6 +92,7 @@ final class CarouselFields {
 			'type'    => 'select',
 			'title'   => __( 'Autoplay', 'ayecode-connect' ),
 			'desc'    => __( 'Pauses while hovered and stops once the visitor swipes or clicks. Scrolling has no arrows, dots or steps, it just keeps moving.', 'ayecode-connect' ),
+			'ai-desc' => 'step moves every ' . $k . 'delay seconds. scroll and scroll_back are a continuous ticker at ' . $k . 'scroll_speed that drops arrows and dots and always loops. Off for visitors who prefer reduced motion.',
 			'options' => [
 				''            => __( 'Off', 'ayecode-connect' ),
 				'step'        => __( 'Slide every few seconds', 'ayecode-connect' ),
@@ -118,6 +119,7 @@ final class CarouselFields {
 			'type'              => 'number',
 			'title'             => __( 'Scroll speed', 'ayecode-connect' ),
 			'desc'              => __( 'Pixels per frame, decimals allowed: 0.2 is a crawl, 2 is a steady drift, 10 is fast.', 'ayecode-connect' ),
+			'ai-desc'           => 'Pixels per frame: 0.2 crawls, 2 drifts, 10 is fast.',
 			'placeholder'       => '2',
 			'default'           => '',
 			'custom_attributes' => [
@@ -162,6 +164,7 @@ final class CarouselFields {
 			'type'    => 'checkbox',
 			'title'   => __( 'Peek the next slide', 'ayecode-connect' ),
 			'desc'    => __( 'Show part of the next slide at the end, so visitors know there is more.', 'ayecode-connect' ),
+			'ai-desc' => 'Shows a slice of the next slide (' . $k . 'peek_size % of the width, default 50); ' . $k . 'peek_center shows both neighbours.',
 			'value'   => '1',
 			'default' => '',
 		];
@@ -193,6 +196,7 @@ final class CarouselFields {
 			'type'    => 'checkbox',
 			'title'   => __( 'Fade the edges', 'ayecode-connect' ),
 			'desc'    => __( 'Soften the slides into the background at the edges instead of cutting them off, on a peek or a continuous scroll.', 'ayecode-connect' ),
+			'ai-desc' => 'Fades slides out at the edges with a CSS mask: the peeking side with ' . $k . 'peek, both edges otherwise. Suits a peek or a scroll ticker.',
 			'value'   => '1',
 			'default' => '',
 		];
@@ -234,15 +238,20 @@ final class CarouselFields {
 		}
 
 		foreach ( self::DEVICES as $suffix => $device ) {
-			$fields[ $k . 'per_view' . $suffix ] = LayoutFields::row_cols(
-				[
-					'title'           => __( 'Slides per view', 'ayecode-connect' ),
-					'desc'            => __( 'How many slides show at once. Auto follows the layout columns: one on phones, up to two on tablets.', 'ayecode-connect' ),
-					'options'         => $per_view_options,
-					'device_type'     => $device,
-					'element_require' => '',
-				]
-			);
+			$per_view = [
+				'title'           => __( 'Slides per view', 'ayecode-connect' ),
+				'desc'            => __( 'How many slides show at once. Auto follows the layout columns: one on phones, up to two on tablets.', 'ayecode-connect' ),
+				'options'         => $per_view_options,
+				'device_type'     => $device,
+				'element_require' => '',
+			];
+
+			// Once, on the base setting: the tablet and desktop copies mean the same.
+			if ( '' === $suffix ) {
+				$per_view['ai-desc'] = 'Empty is auto: one on phones, up to two on tablets, the block\'s own column count on desktop.';
+			}
+
+			$fields[ $k . 'per_view' . $suffix ] = LayoutFields::row_cols( $per_view );
 		}
 
 		foreach ( $fields as $key => $field ) {

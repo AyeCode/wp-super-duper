@@ -148,6 +148,10 @@ Every attribute in a response is one of these. All are taken verbatim from live 
 "bg_color":  { "json_type": "string", "format": "hex", "tier": "style",
                "label": "Custom color", "requires": { "bg": "custom-color" } }
 
+"color_mode": { "json_type": "string", "enum": ["", "light", "dark"], "tier": "style",
+               "label": "Color mode",
+               "description": "Pins this block and its contents to one mode (data-bs-theme). It paints no background and plain text keeps the outer colour, so also set bg (e.g. body) and text_color body." }
+
 "css_class": { "json_type": "string", "tier": "style", "label": "Additional CSS class(es)",
                "note": "extra Bootstrap utility classes; use sparingly" }
 
@@ -166,6 +170,7 @@ Every attribute in a response is one of these. All are taken verbatim from live 
 | `label` | Short human name (the field title). |
 | `group` | **`/schemas` only.** The form section the field lives in (`typography`, `icon-style`, `wrapper-styles`, …). Disambiguates labels that repeat across sections — a block can carry three "Font size" fields (`icon-style` / `title-style` / `description-style`); the `group` is what tells them apart. Omitted from `/catalog`. |
 | `format` | `hex` (colour) or `css-gradient`. |
+| `description` | What the setting needs, depends on or is silenced by, written for the model. Present only when the field declares `ai-desc` (below). |
 | `note` | A one-line semantic hint, where it adds meaning. |
 | `hint` | An example of the expected format (e.g. a URL). |
 | `requires` | The attribute only applies when the condition holds — `{ "attr": "value" }`, or `{ "attr": "*" }` for "any truthy value". |
@@ -351,6 +356,15 @@ hardcoded slug, so any product's blocks work the same way.
 | `ai-nesting` | Attribute-conditional placement rules (the `nesting.attr` + `rules` shape). |
 | `ai-html` | Native HTML elements this block claims for conversion — a list of `tag` or `tag.class` selectors (e.g. `['h1','h2']`, `['a.btn']`). See [Convert](#convert). |
 | `ai-html-fallback` | Safety-net claim selectors that map an element to this block **without** making it a native block: it still appears as a custom element in the vocabulary (`<form>` → `bs_contact`, which the model should author as `<bs-contact>`). |
+
+**Per setting:** a field declares `ai-desc` beside its `desc` to send a `description` with the
+attribute. The editor `desc` is never sent, as it is written for a person in a sidebar. Use it only
+where the label and values leave the behaviour unclear: what the setting needs, what it depends on,
+what silently disables it. Keep it to one or two terse sentences, since the schema goes into
+prompts. The shared field groups in `src/Fields/` carry it for colour mode, background opacity and
+blur, gradient text, position and sticky offsets, aspect ratio, max height, collapse, the image hover
+effect, the shape divider type and the carousel autoplay, scroll speed, peek, edge fade and slides
+per view. A block that defines its own field adds `ai-desc` in the same way.
 
 Filters `ayecode_sd_ai_hints`, `ayecode_sd_ai_nesting`, `ayecode_sd_ai_examples`, and
 `ayecode_sd_ai_html` let a product supply the same data centrally. A block that declares nothing

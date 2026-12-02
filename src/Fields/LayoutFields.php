@@ -90,6 +90,7 @@ final class LayoutFields {
 			],
 			'default'  => '',
 			'desc_tip' => true,
+			'ai-desc'  => 'position-sticky needs a sticky offset; sticky-top sticks at 0. Sticky fails under an overflow-hidden ancestor. position-absolute is placed by absolute_position inside the nearest position-relative ancestor.',
 			'group'    => 'wrapper-styles',
 		];
 
@@ -118,7 +119,8 @@ final class LayoutFields {
 			'default'         => '',
 			'desc_tip'        => true,
 			'group'           => 'wrapper-styles',
-			'element_require' => '[%position%]=="sticky" || [%position%]=="sticky-top"',
+			'element_require' => '[%position%]=="position-sticky" || [%position%]=="sticky-top"',
+			'ai-desc'         => 'Pixels from the viewport edge, e.g. the height of a sticky header above.',
 		];
 
 		if ( 'top' === $side ) {
@@ -372,6 +374,7 @@ final class LayoutFields {
 			'default'     => '',
 			'placeholder' => '',
 			'desc_tip'    => true,
+			'ai-desc'     => 'A CSS length with a unit (400px, 50vh); a bare number does nothing. Set overflow to overflow-auto to scroll the rest.',
 			'group'       => 'wrapper-styles',
 		];
 
@@ -407,6 +410,7 @@ final class LayoutFields {
 			],
 			'default'  => '',
 			'desc_tip' => true,
+			'ai-desc'  => 'Bootstrap ratio box: every direct child is stretched over the whole box, so hold one map, embed or image in it, not stacked content.',
 			'group'    => 'wrapper-styles',
 		];
 
@@ -441,6 +445,7 @@ final class LayoutFields {
 				],
 				'default'  => '',
 				'desc_tip' => true,
+				'ai-desc'  => 'collapse hides the block until a button with the toggle collapse link type targets its anchor. read-more cuts it to ' . $prefix . 'collapse_height px with a fade and a Read more link; not on a col. ' . $prefix . 'collapse_bp limits either to smaller screens.',
 				'group'    => 'collapse',
 			],
 			'collapse_bp'     => [

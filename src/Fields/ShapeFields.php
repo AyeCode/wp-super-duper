@@ -64,6 +64,7 @@ final class ShapeFields {
 				'options'  => $options,
 				'default'  => '',
 				'desc_tip' => true,
+				'ai-desc'  => 'Drawn position-absolute at the top or bottom edge of the parent block, which needs position-relative. Set ' . $prefix . '_color to the colour of the section it meets (body for the page background).',
 				'group'    => 'shape-divider',
 			]
 		);

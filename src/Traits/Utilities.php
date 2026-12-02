@@ -267,6 +267,12 @@ trait Utilities {
 
 		wp_add_inline_style( $handle, $css );
 
+		// A registered handle prints nothing until it is enqueued. Block themes
+		// render blocks before the head, classic themes print it in the footer.
+		if ( ! wp_style_is( $handle, 'enqueued' ) ) {
+			wp_enqueue_style( $handle );
+		}
+
 		return '';
 	}
 

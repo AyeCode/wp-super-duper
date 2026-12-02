@@ -542,6 +542,7 @@ final class StyleFields {
 			'type'     => 'select',
 			'title'    => __( 'Hover effect', 'ayecode-connect' ),
 			'desc'     => __( 'What happens when the image is hovered.', 'ayecode-connect' ),
+			'ai-desc'  => 'The icon, and on a gallery the darken, only show when the image is linked or opens a lightbox. Zoom works on any image.',
 			'options'  => [
 				''                 => __( 'Darken + Icon', 'ayecode-connect' ),
 				'darken'           => __( 'Darken', 'ayecode-connect' ),
@@ -678,6 +679,7 @@ final class StyleFields {
 			'type'     => 'select',
 			'title'    => __( 'Color mode', 'ayecode-connect' ),
 			'desc'     => __( 'Force this element and its contents to always display in light or dark mode.', 'ayecode-connect' ),
+			'ai-desc'  => 'Pins this block and its contents to one mode (data-bs-theme). It paints no background and plain text keeps the outer colour, so also set bg (e.g. body) and text_color body.',
 			'options'  => [
 				''      => __( 'Inherit', 'ayecode-connect' ),
 				'light' => __( 'Light', 'ayecode-connect' ),
@@ -841,6 +843,7 @@ final class StyleFields {
 					'default'         => '',
 					'desc_tip'        => true,
 					'desc'            => __( 'Makes the background color see-through. Unlike a custom color, it follows light and dark mode.', 'ayecode-connect' ),
+					'ai-desc'         => 'Only on a named ' . $prefix . ' colour (e.g. body, dark), not transparent or custom. Unlike an rgba custom colour it follows light and dark mode.',
 					'group'           => 'wrapper-styles',
 					'element_require' => '[%' . $prefix . '%]!="" && [%' . $prefix . '%]!="transparent" && [%' . $prefix . '%]!="custom-color" && [%' . $prefix . '%]!="custom-gradient"',
 				]
@@ -862,6 +865,7 @@ final class StyleFields {
 					'default'         => '',
 					'desc_tip'        => true,
 					'desc'            => __( 'Blurs what shows through a see-through background, such as page content scrolling under a sticky navbar.', 'ayecode-connect' ),
+					'ai-desc'         => 'Needs a see-through background (' . $prefix . '_opacity or transparent); a solid ' . $prefix . ' hides it.',
 					'group'           => 'wrapper-styles',
 					'element_require' => '[%' . $prefix . '%]!=""',
 				]
@@ -904,7 +908,7 @@ final class StyleFields {
 					'value'           => '1',
 					'desc_tip'        => false,
 					'desc'            => __( 'This will show the background on the text. To apply to child elements like p or h, give them the class .position-static', 'ayecode-connect' ),
-					'ai-desc'         => 'Gradient text effect: clips the gradient to the letters themselves (background-clip: text) instead of painting it behind them. For a "gradient text" request set ' . $prefix . ' to custom-gradient, provide ' . $prefix . '_gradient, and set this to 1. When set on a container, child text elements need the class position-static.',
+					'ai-desc'         => 'Gradient text: clips ' . $prefix . '_gradient to the letters. Needs ' . $prefix . ' custom-gradient. Not with a background image or video, which make the gradient an overlay and leave the text see-through. Positioned child text needs position-static.',
 					'group'           => ! empty( $ow_on_text['group'] ) ? $ow_on_text['group'] : 'wrapper-styles',
 					'element_require' => '[%' . $prefix . '%]=="custom-gradient"',
 				];

@@ -1,6 +1,10 @@
 # Changelog
 
 ## [3.0.10-beta] — 2026-09-TBD
+- Per instance block styles (`get_instance_style()`) were registered but never enqueued, so they did not print on the front end; GD > Single Taxonomies category pills had no category color and showed as blank - FIXED
+- AI schema: settings whose label does not explain them send a short `description` for the model (`ai-desc`): colour mode, background opacity and blur, position and sticky offsets, aspect ratio, max height, collapse, image hover effect, shape divider type, and carousel autoplay, scroll speed, peek, edge fade and slides per view - ADDED
+- AI schema: the gradient text description is shorter and warns that a background image or video turns the gradient into an overlay and leaves the text see-through - CHANGED
+- Sticky offsets (`LayoutFields::sticky_offset()`) only showed for Sticky top: the condition checked for `sticky` where the Position value is `position-sticky`, which also gave the AI schema a `requires` value that does not exist - FIXED
 - Block title settings (`CommonFields::title_group()`) have a Font weight setting (`widget_title_weight_class`) - ADDED
 - Block editor preview: a setting emptied on purpose, such as a colour select put on None, was dropped from the preview request and drawn with its default; the Button block on None showed as Primary in the editor while the front end was right - FIXED
 - `ayecode_get_current_url()` printed the site's folder twice on a subfolder install or a multisite subsite (`/site/site/page/`), which broke the Share block links there - FIXED
