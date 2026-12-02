@@ -19,6 +19,9 @@ final class CarouselFields {
 	/** The default Bootstrap gutter step between slides, and between the items of a stacked slide. */
 	private const GAP = 3;
 
+	/** The most slides per view, the row-cols classes AyeCode UI has (1 to 8). */
+	public const MAX_PER_VIEW = 8;
+
 	/** The per device field suffixes and their device_type, in the order Super Duper expects. */
 	private const DEVICES = [
 		''    => 'Mobile',
@@ -223,12 +226,19 @@ final class CarouselFields {
 		];
 
 		// One setting per device, shown one at a time behind the editor's device switcher. Auto is
-		// one on phones, two on tablets and the caller's column count on desktop.
+		// one on phones, two on tablets and the caller's column count on desktop. The row columns
+		// choices go up to MAX_PER_VIEW, so a full width strip of small logos fits.
+		$per_view_options = [ '' => LayoutFields::row_cols()['options'][''] ];
+		for ( $i = 1; $i <= self::MAX_PER_VIEW; $i++ ) {
+			$per_view_options[ (string) $i ] = (string) $i;
+		}
+
 		foreach ( self::DEVICES as $suffix => $device ) {
 			$fields[ $k . 'per_view' . $suffix ] = LayoutFields::row_cols(
 				[
 					'title'           => __( 'Slides per view', 'ayecode-connect' ),
 					'desc'            => __( 'How many slides show at once. Auto follows the layout columns: one on phones, up to two on tablets.', 'ayecode-connect' ),
+					'options'         => $per_view_options,
 					'device_type'     => $device,
 					'element_require' => '',
 				]
@@ -393,7 +403,7 @@ final class CarouselFields {
 			'lg' => $desktop,
 		] as $breakpoint => $count ) {
 			if ( '' !== $count ) {
-				$per_view[ $breakpoint ] = max( 1, min( 6, (int) $count ) );
+				$per_view[ $breakpoint ] = max( 1, min( self::MAX_PER_VIEW, (int) $count ) );
 			}
 		}
 

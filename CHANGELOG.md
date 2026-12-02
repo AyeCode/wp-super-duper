@@ -1,6 +1,7 @@
 # Changelog
 
 ## [3.0.10-beta] — 2026-09-TBD
+- Carousel fields (`CarouselFields`): Slides per view offers 1 to 8 on each device, where it stopped at 6, with the limit as `CarouselFields::MAX_PER_VIEW` - CHANGED
 - Block title takes the block's entrance animation and delay, on the title row when it has actions and on the heading otherwise; the title stood still while the block played in - FIXED
 - Select fields act on `clears_on_change`: changing Background Color away from Custom color or Custom gradient empties the value it leaves behind; the rule was declared on the field but nothing read it - FIXED
 - Block editor: the `bg-image-fixed` class was saved on every block with a background group, because the Fixed background switch was compared with an empty string and is false when off; blocks saved with the class need the block recovery step - FIXED
