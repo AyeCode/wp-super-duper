@@ -505,6 +505,14 @@ final class CommonFields {
 			]
 		);
 
+		$arguments['widget_title_weight_class'] = TypographyFields::font_weight(
+			[
+				'title'           => __( 'Font weight', 'ayecode-connect' ),
+				'element_require' => $er,
+				'group'           => 'title',
+			]
+		);
+
 		// Border.
 		$arguments['widget_title_border_class'] = StyleFields::border_style(
 			[

@@ -366,6 +366,13 @@ trait OutputHandler {
 					$title_classes[] = 'text-' . sanitize_html_class( $instance['widget_title_color_class'] );
 				}
 
+				// A weight choice can hold two classes, such as "fw-bold fst-italic".
+				if ( ! empty( $instance['widget_title_weight_class'] ) && is_scalar( $instance['widget_title_weight_class'] ) ) {
+					foreach ( preg_split( '/\s+/', trim( (string) $instance['widget_title_weight_class'] ) ) as $weight_class ) {
+						$title_classes[] = sanitize_html_class( $weight_class );
+					}
+				}
+
 				if ( ! empty( $instance['widget_title_border_class'] ) ) {
 					$title_classes[] = sanitize_html_class( $instance['widget_title_border_class'] );
 				}

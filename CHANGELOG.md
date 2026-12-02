@@ -1,6 +1,7 @@
 # Changelog
 
 ## [3.0.10-beta] — 2026-09-TBD
+- Block title settings (`CommonFields::title_group()`) have a Font weight setting (`widget_title_weight_class`) - ADDED
 - Block editor preview: a setting emptied on purpose, such as a colour select put on None, was dropped from the preview request and drawn with its default; the Button block on None showed as Primary in the editor while the front end was right - FIXED
 - `ayecode_get_current_url()` printed the site's folder twice on a subfolder install or a multisite subsite (`/site/site/page/`), which broke the Share block links there - FIXED
 - Block visibility: a GD Field rule on `featured` works for a post type that never added the Featured field - FIXED
