@@ -1805,8 +1805,12 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 									buildFormData(value, `${parentKey}[${index}]`);
 								});
 							} else {
-								const value = data == null ? '' : data;
-								formData.append(parentKey, value);
+								// A setting that was never set is left out, so the server uses its default.
+								// One emptied on purpose (a select put on None) is sent as an empty string.
+								if (data == null) {
+									return;
+								}
+								formData.append(parentKey, data);
 							}
 						};
 

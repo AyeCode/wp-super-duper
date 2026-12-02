@@ -1,6 +1,9 @@
 # Changelog
 
 ## [3.0.10-beta] — 2026-09-TBD
+- Block editor preview: a setting emptied on purpose, such as a colour select put on None, was dropped from the preview request and drawn with its default; the Button block on None showed as Primary in the editor while the front end was right - FIXED
+- `ayecode_get_current_url()` printed the site's folder twice on a subfolder install or a multisite subsite (`/site/site/page/`), which broke the Share block links there - FIXED
+- Block visibility: a GD Field rule on `featured` works for a post type that never added the Featured field - FIXED
 - Carousel fields (`CarouselFields`): Slides per view offers 1 to 8 on each device, where it stopped at 6, with the limit as `CarouselFields::MAX_PER_VIEW` - CHANGED
 - Block title takes the block's entrance animation and delay, on the title row when it has actions and on the heading otherwise; the title stood still while the block played in - FIXED
 - Select fields act on `clears_on_change`: changing Background Color away from Custom color or Custom gradient empties the value it leaves behind; the rule was declared on the field but nothing read it - FIXED

@@ -127,7 +127,13 @@ function ayecode_get_current_url( $with_query_string = true ) {
 
 	// esc_url_raw sanitizes (strips invalid protocols, control chars, etc.)
 	// without HTML-encoding ampersands — correct for non-display contexts.
-	return esc_url_raw( home_url( $request_uri ) );
+	// REQUEST_URI already starts with the site's own folder when WordPress lives in one
+	// (a subfolder install or a multisite subsite), so it is joined to the host alone.
+	// Joining it to the full home URL printed that folder twice.
+	$home_path = (string) wp_parse_url( home_url(), PHP_URL_PATH );
+	$origin    = '' !== $home_path ? substr( home_url(), 0, -strlen( $home_path ) ) : home_url();
+
+	return esc_url_raw( untrailingslashit( $origin ) . '/' . ltrim( $request_uri, '/' ) );
 }
 
 // -----------------------------------------------------------------------------

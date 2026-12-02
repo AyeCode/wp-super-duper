@@ -2068,7 +2068,8 @@ class Utils {
 						}
 					}
 
-					if ( empty( $field ) ) {
+					// Featured is a column on every listing table, so it is read with or without its custom field.
+					if ( empty( $field ) && 'featured' !== $match_field ) {
 						$empty_field = true;
 					}
 				}

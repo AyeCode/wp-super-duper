@@ -71,7 +71,10 @@ trait OutputHandler {
 					if ( is_array( $value ) ) {
 						$value = implode( ",", $value );
 					}
-					if ( ! empty( $value ) || $value === '0' ) { // Allow '0' as a value
+					// An empty string is kept: it is a setting emptied on purpose (a select put on
+					// None), and the front end renders it that way. Dropping it made the preview
+					// fall back to the setting's default, so None showed as the default colour.
+					if ( ! empty( $value ) || $value === '0' || $value === '' ) { // Allow '0' as a value
 						$value = $is_preview ? \AyeCode\SuperDuper\Utils::encode_shortcodes( $value ) : $value;
 						$attributes .= " " . esc_attr( sanitize_key( $key ) ) . "='" . esc_attr( $value ) . "'";
 					}
