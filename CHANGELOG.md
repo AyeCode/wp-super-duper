@@ -180,6 +180,7 @@
 - AI convert consumes a non-transparent inline color into the text_color custom pair, ordered after the gradient-text combo so a combo's transparent color stays a companion - ADDED
 - AI convert repairs invalid flex gap utilities on a row by rewriting them to the gutter family (gap to g, row-gap to gy, column-gap to gx), reported under a repairs key instead of as loss - ADDED
 - CarouselFields::args() shows no arrows when the arrows setting is saved as None; an empty value was read as not set and gave edge arrows - FIXED
+- Block editor: clicking a link or submitting a form inside a block preview no longer navigates the editor canvas away; a click with Ctrl, Cmd, Shift or Alt held still opens the link - FIXED
 
 ## [3.0.9-beta] — 2026-09-14
 - enqueue_scripts() method added so a block loads its assets only when it actually renders - ADDED

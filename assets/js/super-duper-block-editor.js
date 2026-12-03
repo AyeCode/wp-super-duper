@@ -26,6 +26,38 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 	}
 
 	const { blocks, element, blockEditor, components, i18n } = wp;
+
+	// Documents that already carry the navigation guard: the admin page, and the canvas iframe when there is one.
+	const guardedDocuments = new WeakSet();
+
+	/**
+	 * Stop links and forms inside our blocks from navigating the editor away.
+	 *
+	 * A block preview is real markup with real hrefs, and core only steps in for links
+	 * inside editable text. Only the default action is cancelled, so the click still
+	 * selects the block and still reaches Bootstrap toggles. A click with a modifier key
+	 * is left alone, as the way to open the link in a new tab on purpose.
+	 */
+	const guardBlockNavigation = (doc) => {
+		if (!doc || guardedDocuments.has(doc)) return;
+		guardedDocuments.add(doc);
+
+		// The nearest block wrapper decides, so a core block nested in one of ours keeps core's behavior.
+		const inOurBlock = (node) => {
+			const block = node && node.closest ? node.closest('[data-block][data-type]') : null;
+			return !!block && !!window.sdRegisteredBlocks && window.sdRegisteredBlocks.has(block.getAttribute('data-type'));
+		};
+
+		doc.addEventListener('click', (event) => {
+			if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+			const link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+			if (link && inOurBlock(link)) event.preventDefault();
+		}, true);
+
+		doc.addEventListener('submit', (event) => {
+			if (inOurBlock(event.target)) event.preventDefault();
+		}, true);
+	};
 	const lastFocusedInput = {
 		element: null,
 		name: null,
@@ -1612,6 +1644,18 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 						setDependentFieldOptions(initialOptions);
 					}
 				}, []); // Run once on mount
+
+				// The wrapper's own document is the canvas iframe when the editor has one, and it is a
+				// new document each time the iframe is rebuilt.
+				useEffect(() => {
+					if (!blockProps.id) return;
+					let wrapper = document.getElementById(blockProps.id);
+					if (!wrapper) {
+						const iframe = document.querySelector('iframe[name="editor-canvas"]');
+						wrapper = iframe && iframe.contentDocument ? iframe.contentDocument.getElementById(blockProps.id) : null;
+					}
+					if (wrapper) guardBlockNavigation(wrapper.ownerDocument);
+				});
 
 				if (blockOptions.editHook && typeof window.sdBlockFunctions[blockOptions.editHook] === 'function') {
 					const HookToUse = window.sdBlockFunctions[blockOptions.editHook];
