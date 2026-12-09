@@ -12,6 +12,8 @@ A WordPress Class to build a widget, shortcode and Gutenberg block at once.
 - [Examples](examples.md) — working block classes, start to finish
 - [REST API](rest-api.md) — block discovery endpoints
 - [AI Schema API](ai-api.md) - the ayecode/v3/ai catalog, schema, vocabulary and HTML-to-blocks endpoints
+- [REST Client and Helpers](rest-client.md) - the shared `AyeCode.api` JavaScript client (script handle `ayecode-api`) and the `Rest\Permissions` and `Rest\Fragment` helpers for the routes it calls
+- [Abilities Bridge](abilities.md) - one REST route becomes one WordPress ability for AI agents (MCP) and `wp ability run`: the map a product adds on `ayecode_abilities_map`, what a route needs, who can run an ability, and `Abilities\Bridge::is_dispatching()`
 - [Roadmap](roadmap.md) — deferred work, with the measurements behind each decision
 - [Features](features/)
   - [Block Output Formats](features/block-output-formats.md)

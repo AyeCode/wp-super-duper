@@ -1,6 +1,7 @@
 # Changelog
 
 ## [3.0.10-beta] — 2026-09-TBD
+- Abilities bridge (`src/Abilities/`): a product adds a map on `ayecode_abilities_map` and each entry (route, method, effect, description) becomes one WordPress ability that runs the route with `rest_do_request()`; the input schema is the route's arguments and the permission is the route's own callback, a logged-in user is required, abilities are offered to MCP clients and `wp ability run` and not on core's REST run endpoint, routes under `/render/` are refused, and `Abilities\Bridge::is_dispatching()` tells an internal dispatch from a browser request. Nothing loads until the Abilities API builds its registry. Action `ayecode_abilities_route` fires before a route's arguments are read, for a product that builds them on demand. See docs/dev/abilities.md - ADDED
 - Per instance block styles (`get_instance_style()`) were registered but never enqueued, so they did not print on the front end; GD > Single Taxonomies category pills had no category color and showed as blank - FIXED
 - AI schema: settings whose label does not explain them send a short `description` for the model (`ai-desc`): colour mode, background opacity and blur, position and sticky offsets, aspect ratio, max height, collapse, image hover effect, shape divider type, and carousel autoplay, scroll speed, peek, edge fade and slides per view - ADDED
 - AI schema: the gradient text description is shorter and warns that a background image or video turns the gradient into an overlay and leaves the text see-through - CHANGED
@@ -9,6 +10,7 @@
 - Block editor preview: a setting emptied on purpose, such as a colour select put on None, was dropped from the preview request and drawn with its default; the Button block on None showed as Primary in the editor while the front end was right - FIXED
 - `ayecode_get_current_url()` printed the site's folder twice on a subfolder install or a multisite subsite (`/site/site/page/`), which broke the Share block links there - FIXED
 - Block visibility: a GD Field rule on `featured` works for a post type that never added the Featured field - FIXED
+- Carousel fields (`CarouselFields`): Arrow style setting (`arrow_style`): default, solid circle, see-through circle or arrow only, passed to the carousel as `arrow_style` - ADDED
 - Carousel fields (`CarouselFields`): Slides per view offers 1 to 8 on each device, where it stopped at 6, with the limit as `CarouselFields::MAX_PER_VIEW` - CHANGED
 - Block title takes the block's entrance animation and delay, on the title row when it has actions and on the heading otherwise; the title stood still while the block played in - FIXED
 - Select fields act on `clears_on_change`: changing Background Color away from Custom color or Custom gradient empties the value it leaves behind; the rule was declared on the field but nothing read it - FIXED
@@ -181,6 +183,8 @@
 - AI convert repairs invalid flex gap utilities on a row by rewriting them to the gutter family (gap to g, row-gap to gy, column-gap to gx), reported under a repairs key instead of as loss - ADDED
 - CarouselFields::args() shows no arrows when the arrows setting is saved as None; an empty value was read as not set and gave edge arrows - FIXED
 - Block editor: clicking a link or submitting a form inside a block preview no longer navigates the editor canvas away; a click with Ctrl, Cmd, Shift or Alt held still opens the link - FIXED
+- Shared REST client `AyeCode.api` (`assets/js/ayecode-api.js`, script handle `ayecode-api`): one client for every AyeCode product, registered on the front end and in the admin and loaded only where a product script lists it as a dependency; builds the URL from the REST root (plain permalinks included), sends the nonce only for a logged-in user, refreshes an invalid nonce once and retries, and rejects with one error shape (`code`, `message`, `status`, `data`, `transport`). See `docs/dev/rest-client.md` - ADDED
+- REST helpers in `AyeCode\SuperDuper\Rest`: `Permissions::public_request()` (the Origin check for routes anonymous visitors call), `Fragment::response()` and `Fragment::capture()` (the `{ "html": ... }` envelope for routes that return HTML) - ADDED
 
 ## [3.0.9-beta] — 2026-09-14
 - enqueue_scripts() method added so a block loads its assets only when it actually renders - ADDED

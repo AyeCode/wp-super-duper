@@ -60,6 +60,20 @@ class Loader {
 		add_action( 'rest_api_init', [ 'AyeCode\\SuperDuper\\Ai\\RestApi', 'register_routes' ] );
 		add_action( 'rest_api_init', [ 'AyeCode\\SuperDuper\\DynamicData\\RestApi', 'register_routes' ] );
 
+		// The shared REST client (AyeCode.api). Registered early and never enqueued here:
+		// a product script lists the `ayecode-api` handle as a dependency.
+		// On `init` as well: a script printed before the enqueue hooks run (a setup wizard, say) would
+		// otherwise depend on an unregistered handle, and WordPress drops such a script without a word.
+		add_action( 'init', [ 'AyeCode\\SuperDuper\\Rest\\ClientAssets', 'register' ], 1 );
+		add_action( 'wp_enqueue_scripts', [ 'AyeCode\\SuperDuper\\Rest\\ClientAssets', 'register' ], 1 );
+		add_action( 'admin_enqueue_scripts', [ 'AyeCode\\SuperDuper\\Rest\\ClientAssets', 'register' ], 1 );
+
+		// The abilities bridge. Core fires these two hooks only when something asks the
+		// Abilities API for its registry (an MCP client, `wp ability`), so on a normal
+		// request this is two hook registrations and the classes are never loaded.
+		add_action( 'wp_abilities_api_categories_init', [ 'AyeCode\\SuperDuper\\Abilities\\Bridge', 'register_categories' ] );
+		add_action( 'wp_abilities_api_init', [ 'AyeCode\\SuperDuper\\Abilities\\Bridge', 'register_abilities' ] );
+
 		// Registered here rather than from a block constructor. On the lazy frontend path
 		// a constructor does not run until a shortcode renders during the_content, by which
 		// point wp_head has already fired and admin-ajax has already dispatched.

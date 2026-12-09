@@ -77,6 +77,23 @@ final class CarouselFields {
 			'element_require' => '([%' . $k . 'arrows%]=="edge" || [%' . $k . 'arrows%]=="hover") && ' . $stepping,
 		];
 
+		// The look of the arrows. Empty leaves it to the carousel: see-through over the slides, solid
+		// in a row of their own.
+		$fields[ $k . 'arrow_style' ] = [
+			'type'            => 'select',
+			'title'           => __( 'Arrow style', 'ayecode-connect' ),
+			'desc'            => __( 'A solid circle, a see-through circle, or the arrow alone in white with a soft shadow. Default is see-through on the edges and solid elsewhere.', 'ayecode-connect' ),
+			'options'         => [
+				''            => __( 'Default', 'ayecode-connect' ),
+				'solid'       => __( 'Solid circle', 'ayecode-connect' ),
+				'translucent' => __( 'See-through circle', 'ayecode-connect' ),
+				'plain'       => __( 'Arrow only', 'ayecode-connect' ),
+			],
+			'default'         => '',
+			'ai-desc'         => 'plain is a white chevron, so use it only for arrows over photos (edge or hover), not below the slides or beside the title.',
+			'element_require' => '[%' . $k . 'arrows%]!="" && ' . $stepping,
+		];
+
 		$fields[ $k . 'dots' ] = [
 			'type'            => 'checkbox',
 			'title'           => __( 'Dots', 'ayecode-connect' ),
@@ -329,6 +346,10 @@ final class CarouselFields {
 
 		if ( '' !== (string) $v( 'arrow_offset' ) ) {
 			$args['arrow_offset'] = (string) $v( 'arrow_offset' );
+		}
+
+		if ( '' !== (string) $v( 'arrow_style' ) ) {
+			$args['arrow_style'] = (string) $v( 'arrow_style' );
 		}
 
 		// Embla's duration is a tween factor, not milliseconds: 25 is its default.

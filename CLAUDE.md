@@ -59,6 +59,7 @@ All modern classes live under `AyeCode\SuperDuper\` (mapped to `src/` by the SPL
 | `BackgroundMedia` | `src/BackgroundMedia.php` | Moves a wrapper's CSS background image into an `<img>` layer with a srcset; backs `sd_background_media()` |
 | `BackgroundVideo` | `src/BackgroundVideo.php` | The video of that layer: parses a YouTube, Vimeo or file URL, finds the provider preview image, outputs the element `assets/js/background-media.js` starts |
 | `DynamicData\*` | `src/DynamicData/` | Dynamic data tags: `Grammar`, `Registry`, `CoreTags`, `Renderer`, `Context`, `RestApi`. See `docs/dev/features/dynamic-data.md` |
+| `Rest\*` | `src/Rest/` | Shared REST client and helpers, with no reference to block classes: `ClientAssets` registers `assets/js/ayecode-api.js` (the `AyeCode.api` client, handle `ayecode-api`, registered never enqueued), `Permissions::public_request()` is the Origin check for anonymous routes, `Fragment` is the `{ html }` envelope. The surface is a contract products code against. See `docs/dev/rest-client.md`; tests in `tests/rest/` |
 
 **Builder:**
 
