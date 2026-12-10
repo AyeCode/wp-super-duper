@@ -28,7 +28,9 @@ hooks the bridge listens on never fire and nothing happens.
 
 **The route is the authority.** An ability adds nothing of its own:
 
-- its input schema is the route's `args`,
+- its input schema is the route's `args` (plus `_fields` on a GET route: the
+  standard REST field picker, which every route accepts but none declares; the
+  bridge applies it to the result as a served request would),
 - its permission is the route's `permission_callback`,
 - running it dispatches the route with `rest_do_request()`, which validates and
   checks permission again.

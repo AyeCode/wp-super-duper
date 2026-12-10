@@ -325,6 +325,12 @@ class Bridge {
 			return $response->as_error();
 		}
 
+		// An HTTP request gets `_fields` applied when it is served; an internal
+		// dispatch does not, so it is applied here the same way.
+		if ( null !== $request->get_param( '_fields' ) ) {
+			$response = rest_filter_response_fields( $response, rest_get_server(), $request );
+		}
+
 		$data    = rest_get_server()->response_to_data( $response, false );
 		$headers = $response->get_headers();
 

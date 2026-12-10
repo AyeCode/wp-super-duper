@@ -108,6 +108,17 @@ class Schema {
 			$required[] = (string) $name;
 		}
 
+		// Every REST route already accepts `_fields`, but it is never in a route's
+		// declared arguments. Offering it lets an agent ask for a few fields of each
+		// item instead of the whole item, which is most of a listing's size.
+		if ( 'GET' === strtoupper( $method ) && ! isset( $properties['_fields'] ) ) {
+			$properties['_fields'] = [
+				'type'        => 'array',
+				'items'       => [ 'type' => 'string' ],
+				'description' => __( 'Only these fields of each item, for example ["id", "title", "city"]. A dot picks part of a field ("title.rendered"). Leave it out to get every field; get one item first to see the field names.', 'ayecode-connect' ),
+			];
+		}
+
 		$schema = [
 			'type'                 => 'object',
 			'additionalProperties' => false,
