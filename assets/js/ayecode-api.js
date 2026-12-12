@@ -124,7 +124,7 @@
 		return refreshing;
 	}
 
-	// After a rejected nonce: one refresh, then one try with no nonce, which WordPress treats as a visitor.
+	// On a rejected nonce: refresh once, then retry once without it.
 	function retryAfterBadNonce( path, options, sent, stage ) {
 		var current = settings().nonce || '';
 		// Another request may have refreshed or dropped the nonce while this one was in flight.
@@ -134,13 +134,13 @@
 			if ( nonce && nonce !== sent ) {
 				return send( path, options, 1 );
 			}
-			// A cached page can carry a logged-in user's nonce to a visitor, whom the refresh cannot help.
+			// A cached page can hand a visitor a logged-in user's nonce.
 			settings().nonce = '';
 			return send( path, options, 2 );
 		} );
 	}
 
-	// `stage` is 0 for the first try, 1 after a nonce refresh and 2 for the last try, sent with no nonce.
+	// stage: 0 first try, 1 after a refresh, 2 without a nonce.
 	function send( path, options, stage ) {
 		var nonce = 2 === stage ? '' : settings().nonce || '';
 		var headers = { Accept: 'application/json' };
@@ -164,7 +164,7 @@
 			init.signal = options.signal;
 		}
 
-		// The client owns the nonce header, in any letter case, so a retry can leave it out.
+		// The client owns the nonce header, whatever its case.
 		Object.keys( options.headers || {} ).forEach( function ( name ) {
 			if ( 'x-wp-nonce' !== name.toLowerCase() ) {
 				headers[ name ] = options.headers[ name ];

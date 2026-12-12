@@ -1435,12 +1435,7 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 	/**
 	 * Register the names a block was saved under before it was renamed (`block-aliases`).
 	 *
-	 * Super Duper 2 named a block after its full class name, so a block whose class was
-	 * renamed or moved left posts holding a name nothing registered, and the editor showed
-	 * it as unsupported. Each alias is a copy of the block kept out of the inserter that
-	 * turns itself into the current block when the post is opened, so the next save writes
-	 * the current name. Where the editor refuses the swap (a locked template) the alias
-	 * still edits like the block and offers the transform by hand.
+	 * Each alias is a hidden copy that turns into the current block when the post opens.
 	 */
 	function registerSuperDuperBlockAliases(name, settings, aliases) {
 		if (!Array.isArray(aliases) || !aliases.length) return;
@@ -1466,8 +1461,7 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 			return el(settings.edit, props);
 		};
 
-		// Super Duper 2 saved a block without its own save output as an empty wrapper,
-		// unless the block set `block-wrap` to ''. The current save is tried first.
+		// Super Duper 2 saved an empty wrapper unless `block-wrap` was ''.
 		const legacyWrapperSave = function(props) {
 			const attributes = props.attributes || {};
 			const align = { left: 'alignleft', center: 'aligncenter', right: 'alignright' }[attributes.alignment] || '';

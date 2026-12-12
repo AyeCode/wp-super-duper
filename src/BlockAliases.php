@@ -5,16 +5,8 @@ namespace AyeCode\SuperDuper;
 /**
  * WP Super Duper Block Aliases
  *
- * Keeps old block names working after a block is renamed. Super Duper 2 named a block
- * after its full class name, namespace included, so a block whose class was renamed or
- * moved registers under a new name and posts saved before still hold the old one. A
- * block lists those names in its `block-aliases` option.
- *
- * In the editor each alias is registered as a hidden copy of the block that turns into
- * the current block when the post is opened (see registerSuperDuperBlockAliases() in
- * assets/js/super-duper-block-editor.js). On the frontend a block renders from its
- * `sd_shortcode` attribute whatever its name, so only the name is mapped here, which
- * keeps the visibility wrapper and any `render_block_{$name}` filter on the current name.
+ * Keeps the names a block was saved under before a rename (its `block-aliases` option)
+ * rendering as the current block. The editor side is in super-duper-block-editor.js.
  *
  * @since 3.0.10
  */
@@ -69,9 +61,7 @@ class BlockAliases {
 	/**
 	 * Gives a block saved under an alias its current name before it renders.
 	 *
-	 * Filter: render_block_data. Only blocks with an `sd_shortcode` attribute are looked
-	 * at, and that attribute names the base id, so the one class is resolved and nothing
-	 * else is built: it would be built moments later to render the shortcode anyway.
+	 * Filter: render_block_data. Only blocks with an `sd_shortcode` attribute are looked at.
 	 *
 	 * @param array $parsed_block The parsed block.
 	 * @return array

@@ -90,9 +90,7 @@ class Registry {
 			if ( $eager ) {
 				self::load_class( $entry );
 
-				// register_widget() builds its own instance, so cache that one instead of
-				// building a second: every instance hooks its own block registration, and two
-				// made the editor register the block twice.
+				// Reuse register_widget()'s instance; a second one registers the block again.
 				if ( $needs_widget && is_subclass_of( $class_name, 'WP_Widget' ) ) {
 					global $wp_widget_factory;
 
