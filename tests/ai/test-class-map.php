@@ -5,7 +5,7 @@
  * ClassMap mirrors Utils::build_aui_class in reverse. These tests pin the
  * non-obvious pieces of that mirror (the logical me-/ms-/pe-/ps- prefixes,
  * responsive infixes) and confirm the class_prefix is stamped onto token
- * attributes in the transformed schema — plus a drift check that a value really
+ * attributes in the transformed schema - plus a drift check that a value really
  * does round-trip to the class build_aui_class emits.
  */
 
@@ -66,8 +66,7 @@ SD_Ai_Test::same( 'bg class_prefix stamped', 'bg-', $attrs['bg']['class_prefix']
 SD_Ai_Test::ok( 'literal attr has no class_prefix', ! isset( $attrs['shadow']['class_prefix'] ) );
 SD_Ai_Test::ok( 'text attr has no class_prefix', ! isset( $attrs['html_tag']['class_prefix'] ) );
 
-// Drift check: a value fed through build_aui_class must produce exactly the
-// class that prefix + value predicts, so the reverse mapping stays honest.
+// Drift check: build_aui_class must yield exactly prefix + value.
 SD_Ai_Test::group( 'class-map/drift' );
 
 $cases = array(
@@ -89,8 +88,7 @@ foreach ( $cases as $case ) {
 	);
 }
 
-// An lg-only responsive column must keep its breakpoint: col_lg "6" with no base
-// col renders col-lg-6, not col-6 (which would widen it to every breakpoint).
+// An lg-only column keeps its breakpoint: col_lg "6" renders col-lg-6, not col-6.
 $col_lg_only = explode( ' ', Utils::build_aui_class( array( 'container' => 'col', 'col_lg' => '6' ) ) );
 SD_Ai_Test::ok( 'col_lg-only keeps -lg- breakpoint', in_array( 'col-lg-6', $col_lg_only, true ), implode( ' ', $col_lg_only ) );
 SD_Ai_Test::ok( 'col_lg-only does not collapse to col-6', ! in_array( 'col-6', $col_lg_only, true ) );

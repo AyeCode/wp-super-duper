@@ -112,8 +112,7 @@ class Grammar {
 				$stop = self::find_arg_start( $inner, $i, $len );
 				$part = substr( $inner, $i, $stop - $i );
 
-				// Braces and quotes outside a quoted value mean this is not a tag,
-				// most likely CSS, JSON or a code sample.
+				// Braces and quotes outside a quoted value mean this is not a tag (CSS, JSON, code).
 				if ( preg_match( "/[{}']|[\r\n]/", $part ) ) {
 					return null;
 				}
@@ -223,8 +222,7 @@ class Grammar {
 
 		$in_quote = false;
 
-		// An unterminated quote would otherwise scan to the end of the text for
-		// every brace that precedes it.
+		// An unterminated quote would scan to the end of the text for every earlier brace.
 		$limit = min( $length, $start + self::MAX_TAG_LENGTH );
 
 		for ( $i = $start + 1; $i < $limit; $i++ ) {

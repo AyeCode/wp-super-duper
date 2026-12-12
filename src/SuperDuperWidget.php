@@ -81,19 +81,15 @@ class SuperDuperWidget extends \WP_Widget {
 	/**
 	 * Override WP_Widget::get_field_name() to use single-bracket format.
 	 *
-	 * WP_Widget::get_field_name() returns widget-{id}[{number}][{name}] (two
-	 * levels). The shortcode inserter JS (sd_build_shortcode) extracts the
-	 * attribute name via indexOf('[') + lastIndexOf(']'), which only works with
-	 * a single bracket level: widget-{id_base}[{field_name}].
+	 * The shortcode inserter JS reads the attribute name with indexOf('[') and lastIndexOf(']'),
+	 * so it needs one bracket level, widget-{id_base}[{field_name}]. WP_Widget returns two.
 	 *
 	 * @param string $field_name The field (argument) name.
 	 * @return string
 	 */
 	public function get_field_name( $field_name ): string {
-		// A registered widget instance has a number and must use WP_Widget's own two-level
-		// field name, because WP_Widget::update_callback() reads $_POST['widget-{id_base}']
-		// keyed by that number. The shortcode inserter has no number, and its JS reads the
-		// attribute name with indexOf('[') and lastIndexOf(']'), which needs a single level.
+		// A widget instance needs WP_Widget's two-level field name (update_callback() reads it by
+		// number); the shortcode inserter has none and its JS needs a single level.
 		if ( false !== $this->number && '' !== $this->number && null !== $this->number ) {
 			return parent::get_field_name( $field_name );
 		}
@@ -109,10 +105,8 @@ class SuperDuperWidget extends \WP_Widget {
 	 * @return string
 	 */
 	public function get_field_id( $field_name ): string {
-		// A registered widget instance has a number and must use WP_Widget's own two-level
-		// field name, because WP_Widget::update_callback() reads $_POST['widget-{id_base}']
-		// keyed by that number. The shortcode inserter has no number, and its JS reads the
-		// attribute name with indexOf('[') and lastIndexOf(']'), which needs a single level.
+		// A widget instance needs WP_Widget's two-level field name (update_callback() reads it by
+		// number); the shortcode inserter has none and its JS needs a single level.
 		if ( false !== $this->number && '' !== $this->number && null !== $this->number ) {
 			return parent::get_field_id( $field_name );
 		}

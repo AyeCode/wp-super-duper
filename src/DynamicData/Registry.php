@@ -332,8 +332,7 @@ class Registry {
 		}
 		$suitable[] = 'fallback';
 
-		// Explicit modifiers can narrow the suitable set but never widen it, since
-		// @link without a link callback would have nothing to link to.
+		// Modifiers can narrow the suitable set but never widen it: @link needs a link callback.
 		$modifiers = isset( $def['modifiers'] ) ? array_values( array_intersect( $suitable, (array) $def['modifiers'] ) ) : $suitable;
 
 		// Args shadow modifiers of the same name.

@@ -123,8 +123,7 @@ class Schema {
 		if ( $required ) {
 			$schema['required'] = $required;
 		} else {
-			// With nothing required an agent may send no input at all, which core
-			// reads as null. The default turns that into an empty object.
+			// No input reads as null; the default turns that into an empty object.
 			$schema['default'] = [];
 		}
 
@@ -175,8 +174,7 @@ class Schema {
 			}
 		}
 
-		// `mixed` is not a JSON Schema type, and WordPress raises a notice for a schema
-		// with no type at all. "Any value" is spelt out as every type there is.
+		// `mixed` is not a JSON Schema type and a missing type raises a notice, so list every type.
 		if ( ! $is_combination && ( ! isset( $clean['type'] ) || 'mixed' === $clean['type'] ) ) {
 			$clean['type'] = self::ANY_TYPE;
 		}
@@ -200,8 +198,7 @@ class Schema {
 		}
 
 		if ( isset( $clean['properties'] ) && is_array( $clean['properties'] ) ) {
-			// WordPress still writes `required` as a boolean on the property. Move it
-			// to the list on the parent, where JSON Schema has kept it since draft 4.
+			// WordPress writes `required` as a boolean on the property; JSON Schema wants a parent list.
 			$required = isset( $schema['required'] ) && is_array( $schema['required'] ) ? $schema['required'] : [];
 
 			foreach ( $clean['properties'] as $name => $property ) {

@@ -20,7 +20,7 @@ class Utils {
 	 * Output the package version as a meta tag in the head.
 	 *
 	 * Static so Loader can register it at plugins_loaded, independent of whether
-	 * any block is ever instantiated — on the lazy path a block constructor runs
+	 * any block is ever instantiated - on the lazy path a block constructor runs
 	 * during the_content, long after wp_head has fired.
 	 */
 	public static function generator(): void {
@@ -732,23 +732,15 @@ class Utils {
 		return DynamicData\Renderer::render( $text );
 	}
 
-	// -------------------------------------------------------------------------
 	// Style helpers
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Build an inline CSS style string from a widget/shortcode arguments array.
 	 *
-	 * This needs to be kept in sync with the JS version in src/Assets/BlockEditorAssets.php
-	 *
-	 * Free-text values (custom colors, gradient, background image URL, line height,
-	 * max height) are validated as CSS values before they are used. Block attributes
-	 * survive kses, so a contributor can store anything in them; without this a value
-	 * such as "red;position:fixed;..." would add its own declarations to the attribute.
-	 * Attribute escaping alone does not stop that, since ";" and ":" are legal there.
-	 *
-	 * The return value is escaped for use inside a double-quoted attribute. Callers
-	 * that want the whole attribute should use build_aui_style_attr() instead.
+	 * Keep in sync with the JS version in src/Assets/BlockEditorAssets.php. Free-text values
+	 * are validated as CSS values first, as attribute escaping alone does not stop a value
+	 * such as "red;position:fixed;...". The return value is escaped for a double-quoted
+	 * attribute; use build_aui_style_attr() for the whole attribute.
 	 *
 	 * @param array $args Widget arguments.
 	 * @return string Inline style attribute value (e.g. "background-color:#fff;font-size:1.2rem;").
@@ -814,8 +806,8 @@ class Utils {
 			$styles['bottom'] = absint( $args['sticky_offset_bottom'] ) . 'px';
 		}
 
-		// A custom size or color stays saved after its select moves off "custom", so it only
-		// applies while the select says so. Callers that pass the custom value alone still get it.
+		// A saved custom size or color stays after the select moves off "custom", so apply it
+		// only when the select says so.
 		$custom_font_size  = ! isset( $args['font_size'] ) || 'custom' === $args['font_size'];
 		$custom_text_color = ! isset( $args['text_color'] ) || 'custom' === $args['text_color'];
 
@@ -857,12 +849,8 @@ class Utils {
 	/**
 	 * Build a finished, escaped class attribute from a widget/shortcode arguments array.
 	 *
-	 * Wraps build_aui_class() so a block never has to stitch the attribute together or
-	 * pick an escaper. Extra classes the block wants on the same element go in first.
-	 * Every token is run through sanitize_html_class().
-	 *
-	 * Follows the build_attributes_string_escaped() convention: no leading space, a
-	 * trailing space when there is output, so it drops straight into an opening tag:
+	 * Extra classes go in first and every token goes through sanitize_html_class(). No leading
+	 * space, a trailing space when there is output:
 	 *
 	 *     '<div ' . Utils::build_aui_class_attr( $args, 'card' ) . '>'
 	 *
@@ -881,12 +869,9 @@ class Utils {
 	/**
 	 * Build a finished, escaped style attribute from a widget/shortcode arguments array.
 	 *
-	 * Wraps build_aui_styles(). The value is validated per property there and escaped
-	 * here for the attribute, so callers must not pass the result through any other
-	 * sanitizer. In particular the class sanitizer strips ":" and ";" and turns the
-	 * CSS into nonsense.
-	 *
-	 * Same spacing convention as build_aui_class_attr().
+	 * The value is validated per property and escaped here, so do not pass the result through
+	 * another sanitizer: the class sanitizer strips ":" and ";". Same spacing as
+	 * build_aui_class_attr().
 	 *
 	 * @param array $args Settings array from a widget/shortcode instance.
 	 * @return string `style="..." ` or an empty string when there are no styles.
@@ -900,9 +885,7 @@ class Utils {
 	/**
 	 * Build the class and style attributes for a block's wrapper element in one call.
 	 *
-	 * This is the usual case: the wrapper takes every class the settings produce plus
-	 * whatever the block adds, and every inline style. Either attribute is left out
-	 * when it would be empty, so an unstyled block does not print `style=""`.
+	 * Either attribute is left out when empty, so an unstyled block prints no `style=""`.
 	 *
 	 *     '<figure ' . Utils::build_aui_wrapper_attrs( $args, 'overflow-hidden' ) . '>'
 	 *
@@ -914,9 +897,7 @@ class Utils {
 		return self::build_aui_class_attr( $args, $extra_classes ) . self::build_aui_style_attr( $args );
 	}
 
-	// -------------------------------------------------------------------------
 	// CSS value sanitizers
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Reject anything that could smuggle a declaration or a resource into a CSS value.
@@ -935,10 +916,8 @@ class Utils {
 	/**
 	 * Validate a CSS color value.
 	 *
-	 * Accepts hex (#rgb to #rrggbbaa), a keyword (named colors, transparent,
-	 * currentColor, inherit), a color function such as rgb(), rgba(), hsl(), hsla(),
-	 * hwb(), lab(), lch(), oklab(), oklch() or color() with simple arguments, and a
-	 * var(--name) reference with an optional hex, keyword or color-function fallback.
+	 * Accepts hex, keywords, color functions (rgb(), hsl(), oklch(), color() and so on) with
+	 * simple arguments, and a var(--name) reference with an optional fallback.
 	 *
 	 * @param string $value Raw value.
 	 * @return string The trimmed value, or an empty string when it is not a color.
@@ -968,11 +947,8 @@ class Utils {
 	/**
 	 * Validate a CSS length-like value, as used for line-height and max-height.
 	 *
-	 * Accepts a number with an optional unit (unitless is legal for line-height),
-	 * the keywords auto, none, normal, inherit, initial, unset, fit-content,
-	 * max-content and min-content, a calc(), min(), max() or clamp() expression made
-	 * of numbers, units and operators, and a var(--name) reference with an optional
-	 * numeric fallback.
+	 * Accepts a number with an optional unit, common keywords, calc()/min()/max()/clamp()
+	 * expressions, and a var(--name) reference with an optional numeric fallback.
 	 *
 	 * @param string $value Raw value.
 	 * @return string The trimmed value, or an empty string when it is not a length.
@@ -1004,10 +980,8 @@ class Utils {
 	/**
 	 * Validate a CSS gradient value for background-image.
 	 *
-	 * Accepts one or more comma-separated linear-gradient(), radial-gradient() or
-	 * conic-gradient() functions (including the repeating- forms) whose arguments may
-	 * contain one level of nested function such as rgba(), or a var(--name) reference
-	 * to a preset gradient.
+	 * Accepts comma-separated linear, radial or conic gradients (including repeating forms)
+	 * with at most one level of nested function, or a var(--name) preset reference.
 	 *
 	 * @param string $value Raw value.
 	 * @return string The trimmed value, or an empty string when it is not a gradient.
@@ -1035,11 +1009,8 @@ class Utils {
 	/**
 	 * Validate a URL for use inside an unquoted CSS url().
 	 *
-	 * esc_url_raw() handles the protocol and character set. On top of that the
-	 * characters that would close or confuse an unquoted url() token are
-	 * percent-encoded, so ")" in a value cannot end the function early. The raw
-	 * variant is used so ampersands stay as "&"; the attribute escape applied by the
-	 * caller takes care of them.
+	 * After esc_url_raw(), characters that would end an unquoted url() token are percent-encoded.
+	 * Ampersands stay as "&"; the caller's attribute escape handles them.
 	 *
 	 * @param string $url Raw URL.
 	 * @return string A URL safe to place inside url(), or an empty string.
@@ -1061,12 +1032,9 @@ class Utils {
 	/**
 	 * Reduce a value to the characters a simple CSS selector can contain.
 	 *
-	 * Used for the style id the hover rules are scoped to. Blocks may pass a class
-	 * followed by a selector tail (` .btn`, ` ~ .icon`), so this keeps letters, digits,
-	 * `_`, `-`, `.`, `#`, `:`, `~`, `+`, `>` and single spaces, and drops everything
-	 * else. Without braces, semicolons, brackets, quotes, commas or slashes, the value
-	 * can only change which elements the rule matches, never add a rule or close the
-	 * <style> element.
+	 * Used for the style id hover rules are scoped to; blocks may pass a class plus a selector
+	 * tail (` .btn`). Without braces, semicolons, quotes or brackets the value can only change
+	 * which elements match, never add a rule or close the <style> element.
 	 *
 	 * @param string $value Stored style id, optionally with a selector tail.
 	 * @return string The cleaned selector, or an empty string when nothing is left.
@@ -1081,17 +1049,12 @@ class Utils {
 	/**
 	 * Build the hover CSS rules for a block from its hover settings.
 	 *
-	 * Rules are scoped to the block's `styleid` class, so without a style id (a typed
-	 * shortcode, a widget) there is nothing to scope to and nothing is printed. To aim the
-	 * rules at an element inside the block, pass its selector as `$inner` (` .btn`,
-	 * ` ~ .icon`); appending it to the id still works but leaves the rules unscoped when
-	 * the id is empty, which is why the parameter exists.
+	 * Rules are scoped to the block's `styleid` class, so with no style id nothing is printed.
+	 * Pass `$inner` (` .btn`) to aim at an element inside the block.
 	 *
-	 * The result is printed inside a <style> element, so every stored value is validated
-	 * before it is written: the id and inner selector go through sanitize_css_selector(),
-	 * and the id must then start with a class name, because a stored `{` or `}` would
-	 * otherwise close the selector and start a rule of its own; colors go through
-	 * sanitize_css_color() and the gradient through sanitize_css_gradient().
+	 * The result is printed in a <style> element, so every value is validated: the id and
+	 * inner selector via sanitize_css_selector() (the id must start with a class name), colors
+	 * and the gradient via their sanitizers.
 	 *
 	 * @param array  $args       Widget arguments.
 	 * @param bool   $is_preview Whether rendering inside the block editor preview.
@@ -1104,8 +1067,7 @@ class Utils {
 		$selector = ! empty( $args['styleid'] ) ? self::sanitize_css_selector( $args['styleid'] ) : '';
 		$inner    = '' !== $inner ? self::sanitize_css_selector( $inner ) : '';
 
-		// The first token has to be the block's own class; a bare tail would print a rule
-		// that no browser can parse, or with a leading combinator one that is not scoped.
+		// The first token must be the block's own class, or the rule would be unparseable or unscoped.
 		if ( '' !== $selector && preg_match( '/^[A-Za-z_][A-Za-z0-9_-]*(\s|$|\.|:)/', $selector ) ) {
 			$styleid = $is_preview ? 'html .editor-styles-wrapper .' . $selector : 'html .' . $selector;
 
@@ -1253,9 +1215,7 @@ class Utils {
 		return $cached;
 	}
 
-	// -------------------------------------------------------------------------
 	// Visibility / roles helpers
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Return an array of WordPress user role slugs => labels.
@@ -1419,9 +1379,7 @@ class Utils {
 		return apply_filters( 'sd_visibility_output_options', $options );
 	}
 
-	// -------------------------------------------------------------------------
 	// Template / page helpers
-	// -------------------------------------------------------------------------
 
 	/** @var array|null In-process cache for template_page_options(). */
 	private static $tmpl_page_options = null;
@@ -1483,8 +1441,7 @@ class Utils {
 			$sql .= ' LIMIT ' . $limit;
 		}
 
-		// $sql is built above from literals plus %d placeholders. prepare() needs at least
-		// one placeholder, so the query without excluded pages runs as it is.
+		// prepare() needs a placeholder, so the query without excluded pages runs as it is.
 		$pages = $exclude_pages_placeholders
 			? $wpdb->get_results( $wpdb->prepare( $sql, ...$exclude_pages ) ) // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 			: $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
@@ -1598,12 +1555,10 @@ class Utils {
 		return apply_filters( 'sd_get_template_part_content', $content, $template_part );
 	}
 
-	// -------------------------------------------------------------------------
 	// Block visibility / rule evaluation
-	// -------------------------------------------------------------------------
 
 	/**
-	 * Filter callback on `render_block` — applies block visibility conditions.
+	 * Filter callback on `render_block` - applies block visibility conditions.
 	 *
 	 * @param string   $block_content The rendered block content.
 	 * @param array    $block         The parsed block array.
@@ -1733,7 +1688,7 @@ class Utils {
 	}
 
 	/**
-	 * Filter callback on `sd_block_check_rule` — evaluates a single rule.
+	 * Filter callback on `sd_block_check_rule` - evaluates a single rule.
 	 *
 	 * @param bool  $match Current match state.
 	 * @param array $rule  Single rule array with 'type' key.
@@ -1858,14 +1813,11 @@ class Utils {
 	/**
 	 * AyeCode plugins the block editor can name when one of their blocks is missing.
 	 *
-	 * When a plugin is not active, WordPress shows its blocks as core/missing with the
-	 * original block name in originalName. The editor matches that name against this map,
-	 * first on the exact block names listed under 'blocks', then on the block namespace,
-	 * so it can say which plugin the block needs. Blocks are named textdomain/class-name,
-	 * and some add-ons register under a namespace that another plugin owns (the v2 events
-	 * calendar lived under geodirectory), which is what the exact list is for. It also
-	 * supplies titles for blocks whose class name does not read well on its own; any other
-	 * block gets its title from the class name with the plugin's 'prefixes' stripped.
+	 * The editor matches a core/missing block's originalName against this map, first on the
+	 * exact names under 'blocks', then on the namespace. Blocks are named textdomain/class-name,
+	 * and some add-ons register under another plugin's namespace (the events calendar lives
+	 * under geodirectory), which the exact list covers. Titles come from the class name with
+	 * the plugin's 'prefixes' stripped, unless 'blocks' gives one.
 	 *
 	 * Keyed by plugin file. Each entry has:
 	 * - 'name'       The plugin as the placeholder names it.
@@ -2025,8 +1977,7 @@ class Utils {
 			$args['condition']       = $rule['condition'];
 			$args['search']          = isset( $rule['search'] ) ? $rule['search'] : '';
 
-			// Accept the short condition names too, so a rule written as contains or not_contains
-			// evaluates the same as the stored is_contains and is_not_contains forms.
+			// Accept short names (contains, not_contains) as the stored is_* forms.
 			if ( 'contains' === $args['condition'] || 'not_contains' === $args['condition'] ) {
 				$args['condition'] = 'is_' . $args['condition'];
 			}
@@ -2200,9 +2151,7 @@ class Utils {
 		return apply_filters( 'sd_gd_field_rule_search', $search, $post_type, $rule, $orig_search );
 	}
 
-	// -------------------------------------------------------------------------
 	// Field helpers
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Build an element_require conditional expression for shape-divider fields.
@@ -2227,9 +2176,7 @@ class Utils {
 		return $requires ? '(' . implode( ' || ', $requires ) . ')' : '';
 	}
 
-	// -------------------------------------------------------------------------
 	// Shortcode helpers
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Extract the shortcode tag slug from a shortcode string or bare tag name.
@@ -2243,7 +2190,7 @@ class Utils {
 		}
 
 		// A tag with no attributes ("[tag]") ends at the bracket, not at a space.
-		return (string) strtok( $str, ' ]' );
+		return (string) strtok( $str, " \t\r\n]/" );
 	}
 
 	/**
@@ -2272,7 +2219,7 @@ class Utils {
 	/**
 	 * Build a shortcode string from a tag name, attributes array, and optional content.
 	 *
-	 * @param string $name    Shortcode tag name (or full "[tag …]" string — slug is extracted).
+	 * @param string $name    Shortcode tag name (or full "[tag …]" string - slug is extracted).
 	 * @param array  $args    Attribute key/value pairs.
 	 * @param string $content Content to wrap between opening and closing tags.
 	 * @return string The compiled shortcode string, or '' if $name is empty.
@@ -2282,11 +2229,8 @@ class Utils {
 			return '';
 		}
 
-		// A full "[tag a='1']" string carries attributes of its own. A block saved before
-		// those attributes moved onto the block itself has them here and nowhere else, so
-		// they stand as the defaults and anything in $args wins over them. Without this the
-		// slug is taken and the rest of the stored string is thrown away, and every such
-		// block silently loses its settings.
+		// A full "[tag a='1']" string carries its own attributes; they are the defaults and
+		// $args wins, so blocks saved before attributes moved onto the block keep their settings.
 		$stored = self::get_shortcode_atts( $name );
 
 		$name       = self::get_shortcode_slug( $name );

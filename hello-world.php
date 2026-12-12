@@ -11,7 +11,7 @@ class SD_Hello_World extends WP_Super_Duper {
 	public function __construct() {
 
 		/*
-		 * MODERN APPROACH — use set_arguments() instead of an 'arguments' key in $options.
+		 * MODERN APPROACH - use set_arguments() instead of an 'arguments' key in $options.
 		 *
 		 * Remove (or leave empty) the 'arguments' key below and add a set_arguments() method:
 		 *
@@ -32,15 +32,14 @@ class SD_Hello_World extends WP_Super_Duper {
 		 *           ->get();
 		 *   }
 		 *
-		 * CLASSIC APPROACH — pass an 'arguments' array in the constructor options (below).
+		 * CLASSIC APPROACH - pass an 'arguments' array in the constructor options (below).
 		 */
 
 		$options = array(
 			'textdomain'     => 'ayecode-connect',
 			// textdomain of the plugin/theme (used to prefix the Gutenberg block)
 			'block-icon'     => 'fas fa-globe-americas',
-			// Dash icon name for the block: https://developer.wordpress.org/resource/dashicons/#arrow-right
-			// OR font-awesome 5 class name: fas fa-globe-americas
+			// Dash icon name (https://developer.wordpress.org/resource/dashicons/) or a font-awesome 5 class
 			'block-category' => 'widgets',
 			// the category for the block, 'common', 'formatting', 'layout', 'widgets', 'embed'.
 			'block-keywords' => "['hello','world']",
@@ -133,9 +132,7 @@ class SD_Hello_World extends WP_Super_Duper {
 
 }
 
-// Register it. Classes are never instantiated directly — Super Duper stores the
-// registration and builds the class only when a block, shortcode or widget is
-// actually rendered. Runs before the registry boots at widgets_init:99.
+// Classes are not instantiated here; the registry builds one when it is first rendered.
 add_action( 'widgets_init', function () {
 	ayecode_sd_register( 'hello_world', 'SD_Hello_World', array( 'block', 'shortcode', 'widget' ) );
 } );

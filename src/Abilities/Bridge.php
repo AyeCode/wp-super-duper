@@ -12,19 +12,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The abilities bridge: one REST route, declared once in a product's map, becomes
- * one ability that AI agents (through the MCP adapter) and WP-CLI (`wp ability run`)
- * can run.
+ * The abilities bridge: one REST route in a product's map becomes one ability that AI
+ * agents (via the MCP adapter) and WP-CLI (`wp ability run`) can run.
  *
- * A product adds its map on the `ayecode_abilities_map` filter. Nothing here runs
- * until the Abilities API builds its registry, which core does on first use, so a
- * normal page load pays for two `add_action()` calls and no more.
+ * A product adds its map on the `ayecode_abilities_map` filter. Nothing runs until the
+ * Abilities API builds its registry. The route stays the authority: its `args` are the
+ * input schema and its `permission_callback` the permission, checked again on dispatch.
  *
- * The route stays the authority. An ability's input schema is the route's `args`,
- * its permission is the route's `permission_callback`, and running it dispatches
- * the route with rest_do_request(), which validates and checks permission again.
- *
- * Has no reference to any block class, so it can be lifted into its own package.
+ * No reference to any block class, so it can be lifted into its own package.
  */
 class Bridge {
 
@@ -50,12 +45,8 @@ class Bridge {
 	/**
 	 * Whether the current REST request was dispatched by the bridge.
 	 *
-	 * True only while an ability is running its route. A browser cannot set it:
-	 * it is not read from the request. Use it to tell an agent's or the CLI's
-	 * internal dispatch from the browser's own HTTP request, for example to skip
-	 * a captcha that only a browser can answer.
-	 *
-	 * It says nothing about who is asking. Check the user as well.
+	 * True only while an ability runs its route, and not read from the request, so a browser
+	 * cannot set it. It says nothing about who is asking; check the user as well.
 	 *
 	 * @return bool
 	 */
@@ -73,11 +64,8 @@ class Bridge {
 			/**
 			 * Filters the ability maps.
 			 *
-			 * A product appends one map: an array with a `category` (`slug`, `label`,
-			 * `description`) and `abilities`, keyed by ability name. See
-			 * docs/dev/abilities.md for the entry format.
-			 *
-			 * Runs only when the Abilities API builds its registry.
+			 * A product appends one map: a `category` (`slug`, `label`, `description`) and
+			 * `abilities` keyed by name. See docs/dev/abilities.md for the entry format.
 			 *
 			 * @param array[] $maps The maps added so far.
 			 */
@@ -167,8 +155,7 @@ class Bridge {
 						'destructive' => 'delete' === $effect,
 						'idempotent'  => isset( $entry['idempotent'] ) ? (bool) $entry['idempotent'] : 'write' !== $effect,
 					],
-					// The route is already the HTTP door. Core's own run endpoint has no login
-					// check, so an ability is offered to MCP clients and the CLI only.
+					// Core's run endpoint has no login check, so abilities go to MCP clients and the CLI only.
 					'show_in_rest' => false,
 					'mcp'          => [ 'public' => true ],
 					'ayecode'      => [
@@ -230,12 +217,9 @@ class Bridge {
 	/**
 	 * Whether the current user may run an ability with this input.
 	 *
-	 * Asks the route's own `permission_callback`, the way the REST server would,
-	 * without running the route. The answer is a plain boolean because core turns
-	 * a WP_Error from a permission callback into a developer notice.
-	 *
-	 * This is the early answer (`wp ability can-run`, an agent's tool list). The
-	 * route checks again when the ability runs, so a yes here grants nothing.
+	 * Asks the route's `permission_callback` without running it. Returns a plain boolean
+	 * because core turns a WP_Error here into a developer notice. The route checks again
+	 * on run, so a yes grants nothing.
 	 *
 	 * @param array $entry The map entry.
 	 * @param mixed $input The ability input.
@@ -284,8 +268,7 @@ class Bridge {
 		$allowed = call_user_func( $handler['permission_callback'], $request );
 
 		if ( is_wp_error( $allowed ) ) {
-			// Only a refusal is a "no". Anything else (a 404 for an item that does not
-			// exist, say) is the route's own error, and running it reports that.
+			// Only a refusal is a "no"; anything else (a 404, say) is the route's own error.
 			$data   = $allowed->get_error_data();
 			$status = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 403;
 
@@ -405,8 +388,7 @@ class Bridge {
 
 				$value = is_bool( $input[ $name ] ) ? (string) (int) $input[ $name ] : (string) $input[ $name ];
 
-				// The value must be what the route itself would match, or it could
-				// address a different route (`12/autosave` for an ID).
+				// Must be what the route itself would match, or it could address another route.
 				if ( 1 !== preg_match( "\x01^(?:" . $found[2] . ")$\x01", $value ) ) {
 					$problem = $name;
 					return '';

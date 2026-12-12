@@ -59,12 +59,9 @@ class Registry {
 	/**
 	 * Boot the registry. Hooked to widgets_init at priority 99.
 	 *
-	 * Eager (admin screens, REST): instantiates every registered class so block editor
-	 * configuration, widget admin forms and page-builder elements are all available.
-	 *
-	 * Lazy (frontend, admin-ajax): registers one static shortcode handler for every
-	 * non-widget class. Widget-type classes go to register_widget(), which builds
-	 * them immediately — that is WordPress's behaviour, not a lazy path.
+	 * Eager (admin screens, REST): instantiates every registered class. Lazy (frontend,
+	 * admin-ajax): one static shortcode handler per non-widget class. Widget-type classes
+	 * go to register_widget(), which builds them immediately.
 	 */
 	public static function boot(): void {
 		/**
@@ -72,7 +69,7 @@ class Registry {
 		 *
 		 * Runs after all plugins have registered and before anything is instantiated or
 		 * hooked, so it is the single point at which any entry from any plugin can be
-		 * removed or altered — a global or context-specific off switch.
+		 * removed or altered - a global or context-specific off switch.
 		 *
 		 * @since 3.0.9
 		 *
@@ -90,34 +87,27 @@ class Registry {
 			if ( $eager ) {
 				self::load_class( $entry );
 
-				// Reuse register_widget()'s instance; a second one registers the block again.
+				// get_instance() reuses register_widget()'s instance, so the block registers once.
 				if ( $needs_widget && is_subclass_of( $class_name, 'WP_Widget' ) ) {
-					global $wp_widget_factory;
-
 					register_widget( $class_name );
-					if ( isset( $wp_widget_factory->widgets[ $class_name ] ) ) {
-						self::$instances[ $base_id ] = $wp_widget_factory->widgets[ $class_name ];
-					}
 				}
 
 				self::get_instance( $base_id );
 				continue;
 			}
 
-			// Frontend — lazy loading.
+			// Frontend - lazy loading.
 			if ( $needs_widget && is_subclass_of( $class_name, 'WP_Widget' ) ) {
 				// WordPress instantiates widget classes at widgets_init priority 100.
 				register_widget( $class_name );
 			} else {
-				// One static handler for every tag: WordPress passes the tag name as the
-				// third argument, so no closure per entry is needed. A closure costs about
-				// 1 KB of request memory each, times every registered block on every page.
+				// One static handler for every tag (the tag name is the third argument): a closure
+				// each would cost about 1 KB per block on every page.
 				add_shortcode( $base_id, [ self::class, 'render_tag' ] );
 			}
 		}
 
-		// Single AJAX proxy so block preview requests work on any context without
-		// needing all classes pre-instantiated.
+		// Single AJAX proxy so previews work without pre-instantiating every class.
 		add_action( 'wp_ajax_super_duper_output_shortcode', [ self::class, 'handle_ajax_shortcode' ], 1 );
 	}
 
@@ -144,17 +134,10 @@ class Registry {
 	/**
 	 * Whether this request has to have every registered class instantiated up front.
 	 *
-	 * Admin screens still do: the block editor, the Classic Editor shortcode button and
-	 * the Fusion/Bricks element registrations are all hooked from inside a block's
-	 * constructor, so nothing would register if the classes were never built.
-	 *
-	 * Admin screens with no use for blocks at all are skipped via Utils::pagenow_exclude().
-	 *
-	 * admin-ajax.php is the exception. is_admin() is true there, which previously made
-	 * every AJAX request on the site — WooCommerce cart fragments, Heartbeat, any other
-	 * plugin's — build all registered blocks for nothing. Our own three AJAX actions now
-	 * resolve the single block they need through this Registry, and third-party handlers
-	 * that render a shortcode are served by the lazy handler registered in boot().
+	 * Admin screens do: the block editor, Classic Editor button and builder elements are
+	 * hooked from block constructors. Screens in Utils::pagenow_exclude() are skipped.
+	 * admin-ajax.php is the exception, as is_admin() is true there; our AJAX actions resolve
+	 * the one block they need and shortcode handlers use the lazy handler in boot().
 	 *
 	 * @return bool
 	 */
@@ -175,13 +158,8 @@ class Registry {
 		}
 
 		if ( is_admin() ) {
-			// Utils::pagenow_exclude() is the long-standing list of admin screens that have
-			// no use for Super Duper at all — Dashboard, Users, Media, Comments and friends.
-			// It predates the registry and was written to skip widget registration; skipping
-			// the whole instantiation pass is the same intent applied one level up. The
-			// editor screens (post.php, post-new.php, widgets.php, customize.php) are
-			// deliberately absent from it, so they stay eager and keep the block editor,
-			// the Classic Editor button and the page-builder element hooks working.
+			// Utils::pagenow_exclude() lists admin screens with no use for Super Duper. The editor
+			// screens are absent from it, so they stay eager for the editor, Classic button and builders.
 			global $pagenow;
 
 			return ! in_array( $pagenow, \AyeCode\SuperDuper\Utils::pagenow_exclude(), true );
@@ -198,9 +176,7 @@ class Registry {
 	 * render_shortcode() handler which handles auth, output, and wp_die().
 	 */
 	public static function handle_ajax_shortcode(): void {
-		// Authenticate before touching the registry: resolving an entry loads a class
-		// file and runs its constructor, so it must not happen on an unverified request.
-		// render_shortcode() checks again, which is harmless and keeps it safe standalone.
+		// Authenticate before resolving an entry: that loads a class file and runs its constructor.
 		check_ajax_referer( 'super_duper_output_shortcode', '_ajax_nonce', true );
 		if ( ! current_user_can( 'edit_posts' ) ) {
 			wp_die( -1, 403 );
@@ -249,8 +225,13 @@ class Registry {
 		if ( ! isset( self::$instances[ $base_id ] ) ) {
 			$entry = self::$entries[ $base_id ];
 			self::load_class( $entry );
-			$class                       = $entry['class_name'];
-			self::$instances[ $base_id ] = new $class();
+			$class = $entry['class_name'];
+
+			// A widget class already has an instance from register_widget(); a second would hook again.
+			global $wp_widget_factory;
+			self::$instances[ $base_id ] = isset( $wp_widget_factory->widgets[ $class ] )
+				? $wp_widget_factory->widgets[ $class ]
+				: new $class();
 		}
 
 		return self::$instances[ $base_id ];

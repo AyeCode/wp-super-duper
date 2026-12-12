@@ -16,9 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class CommonFields {
 
-	// -------------------------------------------------------------------------
 	// Single-field methods
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Additional CSS class(es) text input.
@@ -76,11 +74,10 @@ final class CommonFields {
 	}
 
 	/**
-	 * Additional CSS textarea — stores into attributes.style.css (the same path WP's
-	 * native customCSS support uses). We render our own textarea inside SD's Advanced
-	 * tab; WP's editor.BlockEdit HOC still mounts its own copy in the BlockInspector
-	 * (it can't be disabled without also killing the useStyleOverride live-preview
-	 * HOC, which shares the same supports flag). The duplicate is hidden via CSS.
+	 * Additional CSS textarea - stores into attributes.style.css, the path WP's customCSS uses.
+	 *
+	 * WP's own copy still mounts in the BlockInspector (it shares a supports flag with the
+	 * live-preview HOC), so the duplicate is hidden via CSS.
 	 *
 	 * @param array $overwrite Field config overrides.
 	 * @return array
@@ -175,7 +172,7 @@ final class CommonFields {
 	/**
 	 * Style ID hidden field.
 	 *
-	 * Stores the block style identifier as a hidden attribute — no UI control is rendered.
+	 * Stores the block style identifier as a hidden attribute - no UI control is rendered.
 	 *
 	 * @param array $overwrite Field config overrides.
 	 * @return array
@@ -195,10 +192,8 @@ final class CommonFields {
 	/**
 	 * Icon class text input with icon picker.
 	 *
-	 * Dynamic data is off: no tag gives an icon class, and a field that offers tags
-	 * only works in a block that resolves them. A block that reads its icon from a
-	 * custom field passes 'dynamic_data' => true and calls render_dynamic_fields()
-	 * as the first line of output().
+	 * Dynamic data is off, as no tag gives an icon class. A block reading its icon from a
+	 * custom field passes 'dynamic_data' => true and calls render_dynamic_fields() first.
 	 *
 	 * @param array $overwrite Field config overrides.
 	 * @return array
@@ -461,9 +456,7 @@ final class CommonFields {
 		return wp_parse_args( $overwrite, $defaults );
 	}
 
-	// -------------------------------------------------------------------------
 	// Group methods
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Return the standard set of title configuration fields.

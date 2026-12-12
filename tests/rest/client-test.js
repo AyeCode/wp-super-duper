@@ -221,8 +221,16 @@ function withNonce( nonce ) {
 	same( 'nonce refresh: later requests use the new nonce', 'bbbbbbbbbb', w.calls[ 3 ].init.headers[ 'X-WP-Nonce' ] );
 	same( 'nonce refresh: the settings object is updated', 'bbbbbbbbbb', w.AyeCodeApiSettings.nonce );
 
-	w = boot( withNonce( 'aaaaaaaaaa' ), [ json( BAD_NONCE, 403 ), text( 'bbbbbbbbbb' ), json( BAD_NONCE, 403 ) ] );
-	same( 'nonce refresh: only one retry', [ 'rest_cookie_invalid_nonce', 403, false, 3 ], await caught( w.AyeCode.api.get( 'a/v1/b' ) ).then( ( e ) => [ e.code, e.status, e.transport, w.calls.length ] ) );
+	w = boot( withNonce( 'aaaaaaaaaa' ), [ json( BAD_NONCE, 403 ), text( 'bbbbbbbbbb' ), json( BAD_NONCE, 403 ), json( { anonymous: true } ) ] );
+	result = await w.AyeCode.api.get( 'a/v1/b' );
+	same( 'nonce refresh: a rejected new nonce gets one last try with none', [ { anonymous: true }, 4, false, '' ], [ result, w.calls.length, 'X-WP-Nonce' in w.calls[ 3 ].init.headers, w.AyeCodeApiSettings.nonce ] );
+
+	w = boot( withNonce( 'aaaaaaaaaa' ), [ json( BAD_NONCE, 403 ), text( 'bbbbbbbbbb' ), json( BAD_NONCE, 403 ), json( BAD_NONCE, 403 ) ] );
+	same( 'nonce refresh: the try with no nonce is never retried', [ 'rest_cookie_invalid_nonce', 403, false, 4 ], await caught( w.AyeCode.api.get( 'a/v1/b' ) ).then( ( e ) => [ e.code, e.status, e.transport, w.calls.length ] ) );
+
+	w = boot( withNonce( 'aaaaaaaaaa' ), [ json( BAD_NONCE, 403 ), text( 'aaaaaaaaaa' ), json( { anonymous: true } ) ] );
+	result = await w.AyeCode.api.get( 'a/v1/b' );
+	same( 'nonce refresh: the same nonce back goes straight to a try with none', [ { anonymous: true }, 3, false ], [ result, w.calls.length, 'X-WP-Nonce' in w.calls[ 2 ].init.headers ] );
 
 	for ( const [ label, answer ] of [
 		[ 'answers 0', text( '0', 200 ) ],

@@ -64,12 +64,9 @@ trait Utilities {
 	/**
 	 * Offer the dynamic data picker on the block title field.
 	 *
-	 * output_title() resolves tags in the title of every block that prints its
-	 * wrapper, so the field that holds it offers them. Only tags that give text or a
-	 * number are listed, as the title prints their value as text. The title is left
-	 * out of render_dynamic_fields(): output_title() is the one place it is resolved.
-	 * A block with no wrapper prints no title, so its fields are left as they are.
-	 * A block sets 'dynamic_data' => false on its title to opt out.
+	 * output_title() resolves tags in the title of every block that prints its wrapper. Only
+	 * tags giving text or a number are listed. A block with no wrapper is left as is, and
+	 * 'dynamic_data' => false on the title opts out.
 	 *
 	 * @param array $arguments The block arguments.
 	 * @return array The arguments, with the title field flagged.
@@ -105,9 +102,8 @@ trait Utilities {
 			}
 
 			if ( 'number' === $val ) {
-				// A number field holds a number or a tag that gives one. The tag is resolved
-				// in a preview too, as the block can do nothing with the tag itself, and a
-				// value that does not come out numeric falls back to the field's default.
+				// A number field holds a number or a tag giving one. Resolved in previews too; a
+				// non-numeric result falls back to the default.
 				if ( is_string( $args[ $key ] ) && false !== strpos( $args[ $key ], '{' ) ) {
 					$number       = trim( \AyeCode\SuperDuper\Utils::replace_variables( $args[ $key ] ) );
 					$args[ $key ] = is_numeric( $number ) ? $number : ( $this->argument_defaults[ $key ] ?? '' );
@@ -153,18 +149,11 @@ trait Utilities {
 	/**
 	 * Resolve option lists given as callables.
 	 *
-	 * A field's `options` may be an array or a callable returning one. The lists
-	 * feed the settings form (editor, widget form, shortcode inserter, page
-	 * builders, REST config, AI schema), which all read the arguments after this,
-	 * so a callable is invoked here, once, and only when a form can be shown. On a
-	 * visitor's page the arguments are compiled only for the defaults, so the
-	 * callable is never run and the field gets an empty list. Everything
-	 * downstream always sees an array.
+	 * A field's `options` may be an array or a callable returning one. Callables run here,
+	 * once, and only when a form can be shown; on a visitor's page the field gets an empty list.
 	 *
-	 * Accepted: a closure (or any invokable object) or the name of a function that
-	 * exists. An array is always an option list, never a callable, so a method is
-	 * given as `fn() => $this->method()`. A plain string that is not a defined
-	 * function is left alone.
+	 * Accepted: a closure, an invokable object or the name of an existing function. An array
+	 * is always an option list, so give a method as `fn() => $this->method()`.
 	 *
 	 * @param array $arguments The compiled arguments.
 	 * @return array The arguments with every options list an array.
@@ -235,11 +224,8 @@ trait Utilities {
 	 * block-editor handle is not registered (frontend/widget context), falls back
 	 * to a lightweight registered no-src handle.
 	 *
-	 * Returns an empty string; callers that previously appended the return value
-	 * to widget HTML output will see no change in behaviour.
-	 *
 	 * @param array $rules An array of CSS rules (selector suffix → declarations).
-	 * @return string Always empty — styles are enqueued, not returned.
+	 * @return string Always empty - styles are enqueued, not returned.
 	 */
 	public function get_instance_style( $rules = array() ) {
 		if ( empty( $rules ) ) {
@@ -259,16 +245,14 @@ trait Utilities {
 			? 'super-duper-universal-block-editor'
 			: 'sd-instance-styles';
 
-		// Register a no-src handle for frontend contexts where the block-editor
-		// stylesheet isn't present (widgets, classic editor, page builders).
+		// Register a no-src handle where the block-editor stylesheet is absent.
 		if ( ! wp_style_is( $handle, 'registered' ) ) {
 			wp_register_style( $handle, false, array(), false, false );
 		}
 
 		wp_add_inline_style( $handle, $css );
 
-		// A registered handle prints nothing until it is enqueued. Block themes
-		// render blocks before the head, classic themes print it in the footer.
+		// A registered handle prints nothing until enqueued; block themes render before the head.
 		if ( ! wp_style_is( $handle, 'enqueued' ) ) {
 			wp_enqueue_style( $handle );
 		}

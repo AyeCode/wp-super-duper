@@ -24,8 +24,7 @@ trait ShortcodeInserter {
 	 * @return string The picker HTML.
 	 */
 	public static function get_picker( $editor_id = '' ) {
-		// The picker lists every registered shortcode, so it is editor-only. The JS
-		// has always sent a super_duper_picker nonce; it just was never checked.
+		// The picker lists every registered shortcode, so it is editor-only.
 		if ( wp_doing_ajax() ) {
 			check_ajax_referer( 'super_duper_picker', '_ajax_nonce' );
 		}
@@ -41,9 +40,7 @@ trait ShortcodeInserter {
 			$editor_id = 'main_content_content_vb_tiny_mce';
 		}
 
-		// Sourced from the Registry rather than the $sd_widgets global: the global only
-		// contains blocks whose constructor has already run, so on a lazy request it
-		// would list a fraction of what is actually registered.
+		// From the Registry, not the $sd_widgets global, which only holds constructed blocks.
 		$entries = \AyeCode\SuperDuper\Registry::get_entries();
 		ksort( $entries );
 		?>
@@ -57,9 +54,7 @@ trait ShortcodeInserter {
 						continue;
 					}
 
-					// The display name lives on the instance, not the registration, so it has
-					// to be resolved here. Registry caches instances and opening the picker is
-					// an explicit user action, so this cost is paid on click, not on page load.
+					// The display name lives on the instance; resolving it is paid on click, not page load.
 					$instance = \AyeCode\SuperDuper\Registry::get_instance_public( $shortcode );
 					$name     = ( $instance && ! empty( $instance->options['name'] ) ) ? $instance->options['name'] : $shortcode;
 
@@ -106,7 +101,7 @@ trait ShortcodeInserter {
 	public static function get_widget_settings() {
 		check_ajax_referer( 'super_duper_output_shortcode', '_ajax_nonce' ); // Nonce check for security
 
-		// A valid nonce is not authorisation — form() renders a widget's admin settings.
+		// A valid nonce is not authorisation - form() renders a widget's admin settings.
 		if ( ! current_user_can( 'edit_posts' ) ) {
 			wp_die( -1, 403 );
 		}
@@ -203,8 +198,7 @@ trait ShortcodeInserter {
 		</style>
 		<?php
 		if ( class_exists( 'SiteOrigin_Panels' ) ) {
-			// Use wp_add_inline_script() — hooked at wp_footer priority 10,
-			// before wp_print_footer_scripts() fires at priority 20.
+			// wp_add_inline_script() runs at wp_footer priority 10, before footer scripts at 20.
 			wp_add_inline_script( 'jquery', self::siteorigin_js() );
 		}
 		?>
@@ -285,7 +279,7 @@ trait ShortcodeInserter {
                             document.head.appendChild(script);
                         }
                     } else {
-                        // Legacy plain-HTML fallback (should not occur after this update)
+                        // Plain-HTML fallback.
                         settingsDiv.html(response);
                     }
 

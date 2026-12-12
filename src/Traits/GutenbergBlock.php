@@ -35,9 +35,7 @@ trait GutenbergBlock {
      * configuration data to it.
      */
     public function enqueue_block_assets() {
-        // 1. Enqueue the main universal JS file (this will only run once).
-        // This assumes your JS file is located at 'assets/js/super-duper-block-editor.js'.
-        // You may need to adjust the path.
+        // 1. Enqueue the main universal JS file (runs once).
 
 
         wp_enqueue_script(
@@ -48,8 +46,7 @@ trait GutenbergBlock {
                 true // Load in footer
         );
 
-        // Attach the universal editor scripts and styles once per request, even when
-        // multiple Super Duper blocks are present on the same screen.
+        // Attach the universal editor scripts and styles once per request.
         static $sd_editor_assets_loaded = false;
         if ( ! $sd_editor_assets_loaded ) {
             $sd_editor_assets_loaded = true;
@@ -96,7 +93,7 @@ trait GutenbergBlock {
         }
 
 
-        // onChangeContent() no longer used, switch to more efficient react useEffect, previewHtml
+        // onChangeContent() is rewritten to previewHtml (react useEffect).
         if ( isset( $this->options['block-edit-return'] ) && strpos($this->options['block-edit-return'], 'onChangeContent()') !== false ) {
             $this->options['block-edit-return'] = str_replace( "onChangeContent()", "previewHtml", $this->options['block-edit-return'] );
             $this->options['block-ajax-preview'] = true; // set it to ajax preview
@@ -117,8 +114,7 @@ trait GutenbergBlock {
         $arguments = $this->get_arguments();
         $arguments = self::parse_block_components( $arguments );
 
-		// Both were package-wide defaults before 3.0, and a block that never asked for them
-		// should not gain them on upgrade.
+		// A block that never asked for these should not gain them.
 		$supports = isset( $this->options['block-supports'] ) ? $this->options['block-supports'] : array();
 		if ( ! isset( $supports['renaming'] ) ) {
 			$supports['renaming'] = false;
@@ -252,7 +248,6 @@ trait GutenbergBlock {
         unset($base_config['block_component']);
         $json_config = wp_json_encode($base_config);
 
-        // --- THE FIX ---
         // Generate a JS object with both the config and the renderer function.
         $javascript = <<<JS
 (function(wp) {
@@ -283,8 +278,7 @@ JS;
     }
 
     /**
-     * Converts a legacy Super Duper 'block-label' JavaScript string
-     * into the new, safe 'labelTemplate' format.
+     * Converts a 'block-label' JavaScript string into the safe 'labelTemplate' format.
      *
      * This function parses a JavaScript ternary expression and replaces
      * JS variables and concatenation with simple placeholders.
@@ -868,9 +862,8 @@ JS;
                             $new_args = str_replace( '[%WrapClass%]"', '" + sd_build_aui_class(props.attributes)', $new_args );
                             $new_args = str_replace( '[%WrapClass%]', '+ sd_build_aui_class(props.attributes)', $new_args );
                         }
-                        // Keys such as data-bs-theme are not valid bare JS identifiers, so quote them.
-                        // A key that already carries its own quotes (if_"data-bs-target") has them removed first,
-                        // otherwise they are encoded into the property name and React drops it as an invalid attribute.
+                        // Keys such as data-bs-theme are not valid bare JS identifiers, so quote them. Existing
+                        // quotes (if_"data-bs-target") are removed first or React drops the attribute.
                         $prop_key = trim( substr( $element, 3 ), '"\'' );
                         if (! preg_match( '/^[A-Za-z_$][A-Za-z0-9_$]*$/', $prop_key ) ) {
                             $prop_key = wp_json_encode( $prop_key );

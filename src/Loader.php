@@ -28,21 +28,18 @@ class Loader {
 	public function __construct() {
 		$includes = SUPER_DUPER_INCLUDES_PATH;
 
-		// Core helper functions (build_aui_class, build_aui_styles, etc.) — cannot be autoloaded.
+		// Core helper functions (build_aui_class, build_aui_styles, etc.) - cannot be autoloaded.
 		if ( ! function_exists( 'sd_build_aui_class' ) ) {
 			require_once $includes . 'functions.php';
 			require_once $includes . 'helpers.php';
 		}
 
-		// Deprecated sd_get_* field shims — loaded separately so the core utilities
-		// are always available even when a consuming plugin has already loaded these.
+		// Deprecated sd_get_* shims, loaded separately so core utilities are always available.
 		if ( ! function_exists( 'sd_get_margin_input' ) ) {
 			require_once $includes . 'functions-deprecated.php';
 		}
 
-		// Map WP_Super_Duper → the winning copy's class so all existing
-		// `class MyWidget extends WP_Super_Duper` code continues to work.
-		// The guard prevents a duplicate-alias error if another copy got here first.
+		// Alias WP_Super_Duper to the winning copy; the guard avoids a duplicate-alias error.
 		if ( ! class_exists( 'WP_Super_Duper' ) ) {
 			if ( defined( 'SUPER_DUPER_LOAD_WIDGET' ) && SUPER_DUPER_LOAD_WIDGET === true ) {
 				class_alias( 'AyeCode\\SuperDuper\\SuperDuperWidget', 'WP_Super_Duper' );
@@ -51,9 +48,7 @@ class Loader {
 			}
 		}
 
-		// Boot the Registry at widgets_init priority 99 (before WordPress's widget
-		// factory at priority 100) so lazy shortcode closures and widget registrations
-		// are in place before any rendering begins.
+		// Boot the Registry at widgets_init:99, before the widget factory at 100.
 		add_action( 'widgets_init', [ 'AyeCode\\SuperDuper\\Registry', 'boot' ], 99 );
 
 		// A block saved under a name it has since dropped renders under its current one.
@@ -63,23 +58,19 @@ class Loader {
 		add_action( 'rest_api_init', [ 'AyeCode\\SuperDuper\\Ai\\RestApi', 'register_routes' ] );
 		add_action( 'rest_api_init', [ 'AyeCode\\SuperDuper\\DynamicData\\RestApi', 'register_routes' ] );
 
-		// The shared REST client (AyeCode.api). Registered early and never enqueued here:
-		// a product script lists the `ayecode-api` handle as a dependency.
-		// On `init` as well: a script printed before the enqueue hooks run (a setup wizard, say) would
-		// otherwise depend on an unregistered handle, and WordPress drops such a script without a word.
+		// The shared REST client (AyeCode.api) is registered, never enqueued; products depend on
+		// the handle. Also on `init`: WordPress drops a script printed with an unregistered handle.
 		add_action( 'init', [ 'AyeCode\\SuperDuper\\Rest\\ClientAssets', 'register' ], 1 );
 		add_action( 'wp_enqueue_scripts', [ 'AyeCode\\SuperDuper\\Rest\\ClientAssets', 'register' ], 1 );
 		add_action( 'admin_enqueue_scripts', [ 'AyeCode\\SuperDuper\\Rest\\ClientAssets', 'register' ], 1 );
 
-		// The abilities bridge. Core fires these two hooks only when something asks the
-		// Abilities API for its registry (an MCP client, `wp ability`), so on a normal
-		// request this is two hook registrations and the classes are never loaded.
+		// The abilities bridge. Core fires these hooks only when the Abilities API registry is
+		// asked for, so a normal request just registers two hooks.
 		add_action( 'wp_abilities_api_categories_init', [ 'AyeCode\\SuperDuper\\Abilities\\Bridge', 'register_categories' ] );
 		add_action( 'wp_abilities_api_init', [ 'AyeCode\\SuperDuper\\Abilities\\Bridge', 'register_abilities' ] );
 
-		// Registered here rather than from a block constructor. On the lazy frontend path
-		// a constructor does not run until a shortcode renders during the_content, by which
-		// point wp_head has already fired and admin-ajax has already dispatched.
+		// Registered here, not from a block constructor: on the lazy path that runs after
+		// wp_head and admin-ajax dispatch.
 		add_action( 'wp_head', [ 'AyeCode\\SuperDuper\\Utils', 'generator' ], 99 );
 		add_action( 'admin_head', [ 'AyeCode\\SuperDuper\\Utils', 'generator' ], 99 );
 

@@ -123,8 +123,7 @@ class RestApi {
 			$text = substr( $text, 0, Grammar::MAX_TAG_LENGTH * 4 );
 		}
 
-		// Utils::is_preview() reports true while this renders, so tags that need a
-		// listing can fall back to a demo one, as blocks do in the editor.
+		// is_preview() is true while this renders, so listing tags can fall back to a demo.
 		\AyeCode\SuperDuper\State::$dynamic_data_preview = true;
 
 		try {

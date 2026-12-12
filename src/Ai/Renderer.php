@@ -10,8 +10,8 @@ use AyeCode\SuperDuper\Registry;
  * The HTML-first pipeline is scored by round-tripping HTML → blocks → HTML and
  * comparing, so this needs the front end of a converted tree without a browser.
  *
- * SuperDuper blocks are not registered as server-rendered Gutenberg blocks —
- * `do_blocks()` on their comment markup produces nothing — so the tree is
+ * SuperDuper blocks are not registered as server-rendered Gutenberg blocks
+ * (`do_blocks()` on their comment markup produces nothing), so the tree is
  * rendered directly through each block's own `shortcode_output()`, bottom-up: a
  * block's children are rendered first and passed as its content, exactly as a
  * nested layout renders on the front end. Because it executes block render code
@@ -45,9 +45,7 @@ class Renderer {
 			$parts[] = self::render_node( (array) $block );
 		}
 
-		// Separate siblings with a newline so adjacent blocks do not fuse their
-		// text ("…support" + "Contact…" → "supportContact") once whitespace
-		// between tags is collapsed.
+		// Newline between siblings so adjacent text does not fuse once whitespace collapses.
 		return implode( "\n", $parts );
 	}
 
@@ -68,8 +66,7 @@ class Renderer {
 		}
 		$children = implode( "\n", $parts );
 
-		// An unknown block is transparent — emit its children so the surrounding
-		// structure still renders.
+		// An unknown block is transparent: emit its children.
 		if ( '' === $base_id ) {
 			return $children;
 		}
@@ -79,8 +76,7 @@ class Renderer {
 			return $children;
 		}
 
-		// Containers pass their rendered children as content; content blocks fall
-		// back to their own text/content attribute.
+		// Containers pass rendered children as content; content blocks use their own attribute.
 		$content = '' !== $children
 			? $children
 			: (string) ( $attrs['text'] ?? $attrs['content'] ?? '' );

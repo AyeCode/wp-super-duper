@@ -1,6 +1,6 @@
 <?php
 /**
- * RequireExpression — parity with the editor's element_require handling.
+ * RequireExpression - parity with the editor's element_require handling.
  *
  * The literal expressions below are taken verbatim from registered blocks, and
  * the final section re-parses every expression on the install so a regression
@@ -280,9 +280,7 @@ SD_Ai_Test::same(
 	RequireExpression::to_schema( 'this is not an expression' )
 );
 
-// ---------------------------------------------------------------------------
 // Every expression on this install.
-// ---------------------------------------------------------------------------
 
 SD_Ai_Test::group( 'require/corpus' );
 

@@ -51,7 +51,7 @@
 		return '[object Object]' === Object.prototype.toString.call( value );
 	}
 
-	// PHP style query pairs: a[]=1&a[]=2 for arrays, a[b]=1 for objects. Null and undefined are left out.
+	// PHP-style query pairs (a[]=1, a[b]=1); null and undefined are left out.
 	function addPairs( pairs, key, value ) {
 		if ( null === value || undefined === value ) {
 			return;
@@ -94,8 +94,7 @@
 		return url;
 	}
 
-	// Asks WordPress for a fresh nonce. Resolves with '' when there is none to be had: the
-	// session has ended, and core registers the refresh action for logged-in users only.
+	// Resolves with '' when no nonce is available (session ended, logged-out).
 	function refreshNonce() {
 		var endpoint = settings().nonceEndpoint;
 
@@ -151,8 +150,7 @@
 			headers: headers
 		};
 
-		// A plain object or an array is JSON. FormData, URLSearchParams, Blob and strings go as they are,
-		// and the browser sets their content type (with the multipart boundary for FormData).
+		// Plain objects and arrays go as JSON; other bodies are sent as they are.
 		if ( isPlainObject( body ) || Array.isArray( body ) ) {
 			headers[ 'Content-Type' ] = 'application/json';
 			body = JSON.stringify( body );
@@ -171,7 +169,7 @@
 			}
 		} );
 
-		// Only ever for a logged-in user. A logged-out nonce goes stale on a cached page and REST answers 403.
+		// Logged-in users only: a logged-out nonce goes stale on a cached page (REST gives 403).
 		if ( nonce ) {
 			headers[ 'X-WP-Nonce' ] = nonce;
 		}
@@ -221,7 +219,7 @@
 			return Promise.resolve().then( function () {
 				return send( base + String( path || '' ).replace( /^\/+/, '' ), options || {}, 0 );
 			} ).catch( function ( error ) {
-				// Anything that is not ours yet (a body JSON cannot encode, say) still leaves in the one shape.
+				// Anything else (a body JSON cannot encode, say) still leaves in the one shape.
 				throw error && 'AyeCodeApiError' === error.name ? error : apiError( NETWORK, 'The request could not be sent.', 0, null, true );
 			} );
 		}
@@ -249,8 +247,7 @@
 
 	AyeCode.api = client( '' );
 
-	// For code that can run before this deferred file, such as a bundle injected at runtime:
-	// if ( window.AyeCode && AyeCode.api ) { go(); } else { document.addEventListener( 'ayecode-api-ready', go ); }
+	// For code that runs before this deferred file: listen for 'ayecode-api-ready'.
 	if ( window.document && 'function' === typeof window.CustomEvent ) {
 		window.document.dispatchEvent( new window.CustomEvent( 'ayecode-api-ready' ) );
 	}

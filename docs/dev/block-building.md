@@ -171,7 +171,6 @@ What that does:
 
 - **Editor:** each alias is registered as a copy of the block, with the same attributes, edit view and save, and `supports.inserter` false. When a post holding it is opened, the block turns itself into the current block (no undo step), so the next save writes the current name. If the editor refuses the swap, as in a locked template, the alias still works like the block and offers the transform from the block toolbar. The alias also accepts the empty `<div>` wrapper Super Duper 2 saved for a block without `'block-wrap' => ''`.
 - **Frontend:** a Super Duper block renders from its `sd_shortcode` attribute whatever its name, so old content already prints the same output. A `render_block_data` filter (`BlockAliases::render_block_data()`) also gives an aliased block its current name before it renders, so visibility conditions and any `render_block_{$name}` filter treat it as the current block. Only blocks with an `sd_shortcode` attribute are looked at, and only the one class it names is built.
-- **Names map:** `parent`, `allowed-blocks` and the AI catalog resolve an alias to the same block.
 
 There is no server-side `register_block_type()` for a Super Duper block, so neither the current name nor an alias appears in `WP_Block_Type_Registry`.
 

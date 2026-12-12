@@ -9,7 +9,7 @@ use AyeCode\SuperDuper\Fields\StyleFields;
 use AyeCode\SuperDuper\Fields\TypographyFields;
 
 /**
- * BlockArguments — Fluent builder for Super Duper widget arguments.
+ * BlockArguments - Fluent builder for Super Duper widget arguments.
  *
  * Provides a chainable API as the modern alternative to passing an
  * 'arguments' array in the WP_Super_Duper constructor options.
@@ -43,15 +43,13 @@ class BlockArguments {
 	 */
 	private array $fields = [];
 
-	/** @var string Last group seen via add_field() — inherited by tab marker fields. */
+	/** @var string Last group seen via add_field() - inherited by tab marker fields. */
 	private string $current_group = '';
 
 	/** @var int Counter for generating unique tab close marker names. */
 	private int $tab_counter = 0;
 
-	// -------------------------------------------------------------------------
 	// Core API
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Add an arbitrary field definition.
@@ -91,9 +89,7 @@ class BlockArguments {
 		return $this->fields;
 	}
 
-	// -------------------------------------------------------------------------
 	// Field-level tab helpers
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Open a tab container and its first tab pane within the current group.
@@ -179,9 +175,7 @@ class BlockArguments {
 		return $this;
 	}
 
-	// -------------------------------------------------------------------------
 	// Design control groups
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Add margin fields (mt, mr, mb, ml).
@@ -205,10 +199,7 @@ class BlockArguments {
 	/**
 	 * Add responsive margin fields (mobile, tablet, desktop breakpoints).
 	 *
-	 * Adds mt/mr/mb/ml for each breakpoint:
-	 *   - base (mobile): mt, mr, mb, ml
-	 *   - tablet (_md):  mt_md, mr_md, mb_md, ml_md
-	 *   - desktop (_lg): mt_lg, mr_lg, mb_lg, ml_lg
+	 * Adds mt/mr/mb/ml for base, `_md` and `_lg`.
 	 *
 	 * @param string $prefix           Optional prefix applied to all field keys (e.g. 'link_' → link_mt, link_mt_md, …).
 	 * @param array  $overwrite        Global overwrite applied to every margin field.
@@ -504,10 +495,9 @@ class BlockArguments {
 	/**
 	 * Add the icon hover animation field, in the Animations group.
 	 *
-	 * Without a prefix the class builders put the chosen class on whatever element takes
-	 * the block's classes. With a prefix the block adds the saved value to the element that
-	 * should react to the hover. Either way the icon needs the animate-target class, which
-	 * sd_get_icon_args() adds for an icon printed through aui()->icon_text().
+	 * Without a prefix the class builders put the class on the element taking the block's
+	 * classes; with one the block applies it to the element that reacts. The icon needs the
+	 * animate-target class, which sd_get_icon_args() adds.
 	 *
 	 * @param string $prefix   Optional prefix for the field key.
 	 * @param array  $overwrite Field config overrides.

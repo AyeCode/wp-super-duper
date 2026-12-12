@@ -1,6 +1,6 @@
 <?php
 /**
- * Converter — HTML fragment → native block tree.
+ * Converter - HTML fragment → native block tree.
  *
  * Runs against the live BlockStrap blocks (their ai-html claims must be present)
  * so it exercises the real claim table, reverse index and nesting rules.
@@ -36,8 +36,7 @@ SD_Ai_Test::same( 'nothing dropped', array(), $report['dropped_elements'] );
 
 $section = $blocks[0] ?? array();
 SD_Ai_Test::same( 'section is a container block', 'blockstrap/blockstrap-widget-container', $section['name'] ?? null );
-// Spacing shorthands expand to the block's per-side attributes (D1), rendering
-// the longhand the scorer treats as equivalent.
+// Spacing shorthands expand to per-side attributes (D1).
 SD_Ai_Test::same( 'py-5 expands to pt', '5', $section['attributes']['pt'] ?? null );
 SD_Ai_Test::same( 'py-5 expands to pb', '5', $section['attributes']['pb'] ?? null );
 SD_Ai_Test::same( 'bg token mapped', 'body-tertiary', $section['attributes']['bg'] ?? null );
@@ -80,8 +79,7 @@ SD_Ai_Test::ok( 'inline HTML preserved in text attr', false !== strpos( (string)
 
 SD_Ai_Test::group( 'converter/spacing-shorthand' );
 
-// Spacing shorthands expand to per-side attributes (D1): px-4 → pl/pr,
-// my-3 → mt/mb, and single-side pt-5 maps directly.
+// Spacing shorthands expand to per-side attributes (D1): px-4 to pl/pr, my-3 to mt/mb.
 $r = Converter::convert( '<div class="px-4 my-3 pt-5">x</div>' );
 $d = $r['blocks'][0]['attributes'] ?? array();
 SD_Ai_Test::same( 'px-4 → pl', '4', $d['pl'] ?? null );
@@ -92,10 +90,8 @@ SD_Ai_Test::same( 'pt-5 maps to attribute', '5', $d['pt'] ?? null );
 
 SD_Ai_Test::group( 'converter/requires-spill' );
 
-// rounded-4 renders regardless of border (build_aui_class emits the radius class
-// outside the border block); the border condition is only an editor-form
-// visibility rule. On a border-0 element the radius stays a real attribute — not
-// spilled to css_class — because keeping it renders the same class (round 10).
+// rounded-4 renders regardless of border, so on a border-0 element it stays an attribute
+// rather than spilling to css_class (round 10).
 $r   = Converter::convert( '<div class="card border-0 rounded-4">x</div>' );
 $box = sd_ai_find_block( $r['blocks'], 'blockstrap/blockstrap-widget-container' )['attributes'] ?? array();
 SD_Ai_Test::same( 'rounded-4 → rounded_size attribute', '4', $box['rounded_size'] ?? null );
@@ -174,9 +170,8 @@ SD_Ai_Test::same( 'flex row → icon_position left', 'left', $c['attributes']['i
 SD_Ai_Test::same( 'wrapper heading → title', 'Licensed', $c['attributes']['title'] ?? null );
 SD_Ai_Test::same( 'wrapper paragraph → description', 'Certified pros.', $c['attributes']['description'] ?? null );
 
-// A feature card with trailing content (round 8): the chip + heading + paragraph
-// caption folds into ONE titled icon-box, and the trailing CTA is preserved as a
-// sibling — nothing is stranded, nothing is swallowed.
+// A feature card with trailing content (round 8): the caption folds into one icon-box
+// and the trailing CTA stays a sibling.
 $r = Converter::convert( '<div class="card-body d-flex flex-column"><div class="bg-primary-subtle rounded-3 p-3"><i class="fa-solid fa-star"></i></div><h3>Feature</h3><p>Copy.</p><a class="btn btn-primary" href="#">Learn more</a></div>' );
 $c = sd_ai_find_block( $r['blocks'], 'blockstrap/blockstrap-widget-icon-box' );
 SD_Ai_Test::same( 'caption folds to one icon-box', 1, sd_ai_count_blocks( $r['blocks'], 'blockstrap/blockstrap-widget-icon-box' ) );
@@ -187,8 +182,7 @@ SD_Ai_Test::same( 'no stray heading beside the box', 0, sd_ai_count_blocks( $r['
 
 SD_Ai_Test::group( 'converter/media-object-inline-label' );
 
-// Round 8: the dominant soak-failure shape — a chip beside an inline <span>/<small>
-// label. The label is the title; its classes route through the title_* family.
+// Round 8: a chip beside an inline <span>/<small> label; the label is the title.
 $r = Converter::convert( '<div class="d-flex align-items-center gap-2"><div class="d-inline-flex bg-primary-subtle text-primary-emphasis rounded-circle p-2"><i class="fa-solid fa-shield-halved"></i></div><span class="small fw-semibold text-body-emphasis">Licensed &amp; Insured</span></div>' );
 $ib = sd_ai_find_block( $r['blocks'], 'blockstrap/blockstrap-widget-icon-box' );
 $a  = $ib['attributes'] ?? array();
@@ -206,8 +200,7 @@ SD_Ai_Test::same( 'bare icon + label → icon_class', 'fa-solid fa-truck-fast', 
 SD_Ai_Test::same( 'bare icon fs-5 → icon_size', 'fs-5', $a['icon_size'] ?? null );
 SD_Ai_Test::same( 'bare icon + label → title', 'Rapid Dispatch', $a['title'] ?? null );
 
-// A label carrying inline markup and a <br> folds into a single clean title, and
-// the <br> is never dropped (round 8, item 2).
+// A label with inline markup and a <br> folds into one title; the <br> is not dropped.
 $r = Converter::convert( '<div class="d-flex align-items-center gap-2"><i class="fa-solid fa-clock text-primary"></i><span>Average On-Site Time:<br><strong>15 to 30 Minutes</strong></span></div>' );
 $a = sd_ai_find_block( $r['blocks'], 'blockstrap/blockstrap-widget-icon-box' )['attributes'] ?? array();
 SD_Ai_Test::same( 'label with <br> → one flattened title', 'Average On-Site Time: 15 to 30 Minutes', $a['title'] ?? null );
@@ -228,8 +221,7 @@ SD_Ai_Test::ok( 'trailing list survives in the render', false !== strpos( \AyeCo
 
 SD_Ai_Test::group( 'converter/status-pill' );
 
-// A status pill whose icon is not the first child (a spinner precedes it) is an
-// inline icon+text item → one icon-box, no stranded text sibling.
+// A status pill whose icon is not the first child is one icon-box, no stranded text.
 $r = Converter::convert( '<div class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill bg-danger-subtle text-danger-emphasis small fw-bold"><span class="spinner-grow spinner-grow-sm"></span><i class="fa-solid fa-bolt"></i> 24/7 Emergency Dispatch Active</div>' );
 SD_Ai_Test::same( 'status pill → one icon-box', 1, sd_ai_count_blocks( $r['blocks'], 'blockstrap/blockstrap-widget-icon-box' ) );
 $a = sd_ai_find_block( $r['blocks'], 'blockstrap/blockstrap-widget-icon-box' )['attributes'] ?? array();
@@ -239,8 +231,7 @@ SD_Ai_Test::same( 'no stray text block beside the pill box', 0, sd_ai_count_bloc
 
 SD_Ai_Test::group( 'converter/border-combo' );
 
-// Round 8: `border border-{token}` maps to the container's border attribute; the
-// bare `border` marker is absorbed, not spilled.
+// Round 8: `border border-{token}` maps to the border attribute; bare `border` is absorbed.
 $r = Converter::convert( '<div class="p-3 border border-danger-subtle">x</div>' );
 $c = $r['blocks'][0]['attributes'] ?? array();
 SD_Ai_Test::same( 'border border-danger-subtle → border attr', 'danger-subtle', $c['border'] ?? null );
@@ -248,8 +239,7 @@ SD_Ai_Test::ok( 'bare border marker not spilled', false === strpos( (string) ( $
 
 SD_Ai_Test::group( 'converter/nested-custom-elements' );
 
-// R11: a container widget (a custom element whose block declares inner_blocks !==
-// "none") recurses — its listed child custom elements become inner blocks.
+// R11: a container widget (inner_blocks !== "none") recurses into inner blocks.
 $r = Converter::convert( '<bs-navbar class="navbar-dark"><bs-navbar-brand text="Acme"></bs-navbar-brand><bs-nav><bs-nav-item text="Services" url="#services"></bs-nav-item><bs-nav-item text="About" url="#about"></bs-nav-item></bs-nav></bs-navbar>' );
 $nav = $r['blocks'][0] ?? array();
 SD_Ai_Test::same( 'top block is the navbar', 'blockstrap/blockstrap-widget-navbar', $nav['name'] ?? null );
@@ -278,8 +268,7 @@ SD_Ai_Test::same( 'leaf widget stays a leaf', array(), $r['blocks'][0]['innerBlo
 
 SD_Ai_Test::group( 'converter/vocabulary-nesting' );
 
-// R11: the vocabulary reflects nesting reality — a container block is leaf:false
-// with a derived children list; a leaf widget stays leaf:true.
+// R11: a container block is leaf:false with a children list; a leaf widget is leaf:true.
 $vocab = \AyeCode\SuperDuper\Ai\Vocabulary::vocabulary( '' );
 $by_tag = array();
 foreach ( $vocab['elements'] as $el ) {
@@ -362,9 +351,7 @@ SD_Ai_Test::ok( 'bg-white flagged in notes', ! empty( $r['report']['notes'] ) );
 
 SD_Ai_Test::group( 'converter/icon-box-composite' );
 
-// An icon + text list item decomposes into an icon-box: identity in icon_class,
-// colour in icon_color, copy in title, spacing absorbed, and type "none" so it
-// does not silently link to the homepage.
+// An icon + text list item becomes an icon-box; type "none" avoids a homepage link.
 $r  = Converter::convert( '<li class="mb-3"><i class="fa-solid fa-check me-2 text-success-emphasis"></i> Unlimited tasks</li>' );
 $ib = sd_ai_find_block( $r['blocks'], 'blockstrap/blockstrap-widget-icon-box' );
 SD_Ai_Test::ok( 'list item became an icon-box', null !== $ib );
@@ -375,8 +362,7 @@ SD_Ai_Test::same( 'item copy becomes title', 'Unlimited tasks', $a['title'] ?? n
 SD_Ai_Test::same( 'link type forced to none', 'none', $a['type'] ?? null );
 SD_Ai_Test::same( 'list-scale title_tag default', 'div', $a['title_tag'] ?? null );
 SD_Ai_Test::same( 'icon_position left', 'left', $a['icon_position'] ?? null );
-// Size and colour are neutralized (unset → neutral) so the item injects no
-// scale the source did not carry.
+// Size and colour are neutralized so the item injects no scale of its own.
 SD_Ai_Test::same( 'icon_size neutralized', '0', $a['icon_size'] ?? null );
 SD_Ai_Test::same( 'title_size neutralized', '0', $a['title_size'] ?? null );
 SD_Ai_Test::ok( 'never emits derived content attribute', ! isset( $a['content'] ) && ! isset( $a['sd_shortcode'] ) && ! isset( $a['styleid'] ) );
@@ -390,8 +376,7 @@ SD_Ai_Test::same( 'wrapping link → custom_url', 'https://x.test', $a2['custom_
 
 SD_Ai_Test::group( 'converter/defaults-neutralization' );
 
-// A plain paragraph must not inherit the text block's mb_lg default (mb-3), and
-// a plain wrapper div must pin container to empty, never the "container" default.
+// A plain paragraph keeps no mb_lg default; a plain wrapper div pins container to empty.
 $r = Converter::convert( '<p>Hello</p>' );
 $t = sd_ai_find_block( $r['blocks'], 'blockstrap/blockstrap-widget-text' );
 SD_Ai_Test::same( 'text mb_lg neutralized to empty', '', $t['attributes']['mb_lg'] ?? '__unset__' );
@@ -413,9 +398,8 @@ SD_Ai_Test::ok( 'btn not doubled in css_class', false === strpos( (string) ( $b[
 
 SD_Ai_Test::group( 'converter/fold-boundaries' );
 
-// Round 9: interactive/claimed elements are hard fold boundaries on every
-// composite path. A flex wrapper of two buttons is NOT an icon item — it converts
-// as a plain container with two bs_button children, never a fused icon-box.
+// Round 9: interactive elements are hard fold boundaries. Two buttons in a flex wrapper
+// convert as a container with two bs_button children, not an icon-box.
 $r = Converter::convert( '<div class="d-flex flex-wrap gap-3 align-items-center"><a href="tel:123" class="btn btn-primary btn-lg"><i class="fa-solid fa-phone"></i> Call Now</a><a href="#chat" class="btn btn-outline-secondary btn-lg"><i class="fa-brands fa-whatsapp"></i> Live Chat</a></div>' );
 SD_Ai_Test::same( 'button group makes no icon-box', 0, sd_ai_count_blocks( $r['blocks'], 'blockstrap/blockstrap-widget-icon-box' ) );
 SD_Ai_Test::same( 'button group → two bs_button', 2, sd_ai_count_blocks( $r['blocks'], 'blockstrap/blockstrap-widget-button' ) );
@@ -450,8 +434,7 @@ $a = sd_ai_find_block( $r['blocks'], 'blockstrap/blockstrap-widget-icon-box' )['
 SD_Ai_Test::same( 'plain wrapping link still folds', 'Linked', $a['title'] ?? null );
 SD_Ai_Test::same( 'plain wrapping link → custom_url', 'https://x.test', $a['custom_url'] ?? null );
 
-// A multi-run inline row (a trust line with bullet-separated spans) is not folded
-// into one fused-title icon-box — the runs stay as their own blocks.
+// A multi-run inline row is not folded into one icon-box; the runs stay separate.
 $r        = Converter::convert( '<div class="d-flex align-items-center gap-2"><i class="fa-solid fa-circle-check text-success"></i><span>14-day trial</span><span class="opacity-50">&bull;</span><span>No card required</span></div>' );
 $rendered = \AyeCode\SuperDuper\Ai\Renderer::render( $r['blocks'] );
 SD_Ai_Test::ok( 'trust line keeps opacity-50 separator in render', false !== strpos( $rendered, 'opacity-50' ) );
@@ -459,16 +442,14 @@ SD_Ai_Test::ok( 'trust line keeps both text runs distinct', false !== strpos( $r
 $fused = sd_ai_find_block( $r['blocks'], 'blockstrap/blockstrap-widget-icon-box' );
 SD_Ai_Test::ok( 'trust line not fused into one icon-box title', null === $fused || false === strpos( (string) ( $fused['attributes']['title'] ?? '' ), 'No card required' ) );
 
-// Round 9.1: a two-label justify row where ONE label carries its own icon must not
-// fold — two label units means separate blocks, not one fused icon-box.
+// Round 9.1: a two-label row where one label has an icon must not fold.
 $r = Converter::convert( '<div class="d-flex align-items-center justify-content-between small"><span><i class="fa-solid fa-lock me-1"></i> Your data is secure</span><span><i class="fa-solid fa-bolt text-primary me-1"></i> Immediate dispatch</span></div>' );
 $box = sd_ai_find_block( $r['blocks'], 'blockstrap/blockstrap-widget-icon-box' );
 SD_Ai_Test::ok( 'two-label row not fused into one title', null === $box || false === strpos( (string) ( $box['attributes']['title'] ?? '' ), 'Immediate dispatch' ) || false === strpos( (string) ( $box['attributes']['title'] ?? '' ), 'Your data is secure' ) );
 $both = \AyeCode\SuperDuper\Ai\Renderer::render( $r['blocks'] );
 SD_Ai_Test::ok( 'two-label row keeps both labels', false !== strpos( $both, 'Your data is secure' ) && false !== strpos( $both, 'Immediate dispatch' ) );
 
-// Round 9.1: a fa-* identity class must never appear in any css_class — a stray
-// icon that cannot be an icon_class is stripped, not spilled.
+// Round 9.1: a fa-* identity class never appears in css_class.
 $fa_leak = function ( array $blocks ) use ( &$fa_leak ) {
 	foreach ( $blocks as $b ) {
 		if ( preg_match( '/(^|\s)fa[a-z]?-/', (string) ( $b['attributes']['css_class'] ?? '' ) ) ) {
@@ -484,8 +465,7 @@ SD_Ai_Test::ok( 'no fa- identity class in any css_class (two-label row)', ! $fa_
 $r = Converter::convert( '<div class="d-flex align-items-center gap-2"><span><i class="fa-solid fa-a"></i> One</span><span><i class="fa-solid fa-b"></i> Two</span><span><i class="fa-solid fa-c"></i> Three</span></div>' );
 SD_Ai_Test::ok( 'no fa- identity class in any css_class (three-label row)', ! $fa_leak( $r['blocks'] ) );
 
-// A feature card caption folds, but a trailing CTA button is preserved (round 8
-// behaviour, now guaranteed not to swallow the button on the generalized path).
+// A feature card caption folds, but a trailing CTA button is preserved (round 8).
 $r = Converter::convert( '<div class="card-body d-flex flex-column"><div class="bg-primary-subtle rounded-3 p-3"><i class="fa-solid fa-star"></i></div><h3>Feature</h3><p>Copy.</p><a class="btn btn-primary" href="#">Learn more</a></div>' );
 SD_Ai_Test::same( 'card caption still folds to one icon-box', 1, sd_ai_count_blocks( $r['blocks'], 'blockstrap/blockstrap-widget-icon-box' ) );
 $b = sd_ai_find_block( $r['blocks'], 'blockstrap/blockstrap-widget-button' )['attributes'] ?? array();
@@ -502,8 +482,7 @@ SD_Ai_Test::ok(
 
 SD_Ai_Test::group( 'converter/enum-safety' );
 
-// The converter must never set an attribute to a value outside its enum. Build a
-// reverse index per block and check every attribute value it emits.
+// The converter must never emit a value outside an attribute's enum; check via the reverse index.
 $offenders = array();
 $check = function ( array $blocks ) use ( &$check, &$offenders ) {
 	foreach ( $blocks as $block ) {
@@ -534,7 +513,7 @@ SD_Ai_Test::ok( 'no attribute value outside its enum', empty( $offenders ), impl
 
 SD_Ai_Test::group( 'converter/responsive-mapping' );
 
-// R7.4: responsive variants map to their _md/_lg attributes (no longer verbatim).
+// R7.4: responsive variants map to their _md/_lg attributes.
 $r = Converter::convert( '<div class="mt-lg-3 pt-md-4 text-lg-start d-lg-flex">x</div>' );
 $d = $r['blocks'][0]['attributes'] ?? array();
 SD_Ai_Test::same( 'mt-lg-3 → mt_lg', '3', $d['mt_lg'] ?? null );
@@ -545,8 +524,7 @@ SD_Ai_Test::ok( 'responsive classes not left in css_class', '' === trim( (string
 
 SD_Ai_Test::group( 'converter/flex-when-display-set' );
 
-// R7.3: flex utilities map to flex_* when d-flex is present on the same element,
-// instead of spilling to css_class with the flex_* attributes left empty.
+// R7.3: flex utilities map to flex_* when d-flex is present, instead of spilling.
 $r = Converter::convert( '<div class="d-flex align-items-center justify-content-center">x</div>' );
 $d = $r['blocks'][0]['attributes'] ?? array();
 SD_Ai_Test::same( 'd-flex → display', 'd-flex', $d['display'] ?? null );
@@ -556,20 +534,19 @@ SD_Ai_Test::ok( 'flex utilities not spilled to css_class', false === strpos( (st
 
 SD_Ai_Test::group( 'converter/media-object-alignment' );
 
-// R7.1/R7.2/R7.5: the 07-contact-hero media object. A left-aligned chip + text
-// stack folds to one icon-box carrying the alignment, chip size and spill hygiene.
+// R7.1/R7.2/R7.5: the 07-contact-hero media object folds to one icon-box with alignment.
 $html = '<div class="d-flex align-items-center justify-content-center justify-content-lg-start gap-3"><div class="d-inline-flex align-items-center justify-content-center bg-primary-subtle text-primary-emphasis rounded-3 p-3 flex-shrink-0"><i class="fa-solid fa-shield-halved fs-5"></i></div><div class="text-start"><h3 class="h6 mb-0 text-body-emphasis fw-bold">Licensed &amp; Insured</h3><p class="small text-body-secondary mb-0">Full coverage protection</p></div></div>';
 $r    = Converter::convert( $html );
 $ib   = sd_ai_find_block( $r['blocks'], 'blockstrap/blockstrap-widget-icon-box' );
 $a    = $ib['attributes'] ?? array();
 
-// R7.1 — the text stack's text-start survives as alignment attributes.
+// R7.1 - the text stack's text-start survives as alignment attributes.
 SD_Ai_Test::same( 'icon_text_align from stack', 'text-start', $a['icon_text_align'] ?? null );
 SD_Ai_Test::same( 'title_text_align from stack', 'text-start', $a['title_text_align'] ?? null );
 SD_Ai_Test::same( 'desc_text_align from stack', 'text-start', $a['desc_text_align'] ?? null );
-// R7.2 — the chip's fs-5 becomes icon_size (was previously lost).
+// R7.2 - the chip's fs-5 becomes icon_size (not lost).
 SD_Ai_Test::same( 'chip fs-5 → icon_size', 'fs-5', $a['icon_size'] ?? null );
-// R7.5 — spill hygiene.
+// R7.5 - spill hygiene.
 SD_Ai_Test::same( 'chip p-3 absorbed to pt', '3', $a['pt'] ?? null );
 SD_Ai_Test::same( 'chip p-3 absorbed to pl', '3', $a['pl'] ?? null );
 SD_Ai_Test::same( 'outer mb-0 → mb 0', '0', $a['mb'] ?? null );
@@ -595,8 +572,7 @@ SD_Ai_Test::same( 'text-body-emphasis → text_color', 'body-emphasis', $t['attr
 
 SD_Ai_Test::group( 'converter/core-post-content' );
 
-// R10.0: <bs-post-content> is the one core-block exception, emitting
-// core/post-content; its interior is ignored (it renders the dynamic body).
+// R10.0: <bs-post-content> is the one core-block exception (core/post-content).
 $r  = Converter::convert( '<bs-post-content>literal copy that must be ignored</bs-post-content>' );
 $pc = $r['blocks'][0] ?? array();
 SD_Ai_Test::same( 'bs-post-content → core/post-content', 'core/post-content', $pc['name'] ?? null );
@@ -611,8 +587,7 @@ SD_Ai_Test::ok( 'vocabulary omits bs-post-content (page)', ! in_array( 'bs-post-
 
 SD_Ai_Test::group( 'converter/icon-only-button' );
 
-// R10.1: an icon-only a.btn/button is a bs_button with icon_class, not an icon-box
-// — even when it carries a chip-like rounded-circle marker.
+// R10.1: an icon-only a.btn/button is a bs_button with icon_class, not an icon-box.
 $r = Converter::convert( '<a class="btn btn-outline-secondary rounded-circle p-2" href="#"><i class="fa-brands fa-x-twitter"></i></a>' );
 SD_Ai_Test::same( 'icon-only a.btn makes no icon-box', 0, sd_ai_count_blocks( $r['blocks'], 'blockstrap/blockstrap-widget-icon-box' ) );
 $b = sd_ai_find_block( $r['blocks'], 'blockstrap/blockstrap-widget-button' )['attributes'] ?? array();
@@ -622,8 +597,7 @@ SD_Ai_Test::same( 'icon-only a.btn has no text', '', $b['text'] ?? '__unset__' )
 
 SD_Ai_Test::group( 'converter/strong-prefix-split' );
 
-// R10.2: a caption that leads with a bold run splits — bold lead (colon stripped)
-// → title, remainder → description. A mid-text bold stays emphasis, not a title.
+// R10.2: a bold lead (colon stripped) becomes the title, the rest the description.
 $r = Converter::convert( '<li class="d-flex align-items-start gap-3"><span class="bg-primary-subtle rounded-circle p-2 flex-shrink-0"><i class="fa-solid fa-check"></i></span><span><strong>Systemic Efficiency:</strong> Streamline foundational processes to reduce load.</span></li>' );
 $a = sd_ai_find_block( $r['blocks'], 'blockstrap/blockstrap-widget-icon-box' )['attributes'] ?? array();
 SD_Ai_Test::same( 'bold lead → title (colon stripped)', 'Systemic Efficiency', $a['title'] ?? null );
@@ -639,8 +613,7 @@ SD_Ai_Test::same( 'mid-text bold whole run is title', 'Streamline everything now
 
 SD_Ai_Test::group( 'converter/name-badge' );
 
-// R10: a heading followed by a trailing decorative icon (a verified badge) folds
-// into one titled icon-box, not a stranded icon-box beside the heading.
+// R10: a heading plus a trailing decorative icon folds into one titled icon-box.
 $r = Converter::convert( '<div class="d-flex align-items-center gap-2"><h3 class="h4">Elena Vance</h3><i class="fa-solid fa-circle-check text-primary"></i></div>' );
 SD_Ai_Test::same( 'name + trailing badge → one icon-box', 1, sd_ai_count_blocks( $r['blocks'], 'blockstrap/blockstrap-widget-icon-box' ) );
 $a = sd_ai_find_block( $r['blocks'], 'blockstrap/blockstrap-widget-icon-box' )['attributes'] ?? array();
@@ -650,9 +623,7 @@ SD_Ai_Test::same( 'no stray heading beside the badge box', 0, sd_ai_count_blocks
 
 SD_Ai_Test::group( 'converter/rounded-independent' );
 
-// R10.4: a border-radius renders independent of border (build_aui_class emits it
-// outside the border block), so rounded-4 on a borderless element stays a real
-// rounded_size attribute rather than spilling to css_class.
+// R10.4: rounded-4 on a borderless element stays a rounded_size attribute.
 $r   = Converter::convert( '<div class="ratio ratio-16x9 rounded-4 overflow-hidden">x</div>' );
 $box = $r['blocks'][0]['attributes'] ?? array();
 SD_Ai_Test::same( 'rounded-4 (no border) → rounded_size', '4', $box['rounded_size'] ?? null );
@@ -660,8 +631,7 @@ SD_Ai_Test::ok( 'rounded-4 not spilled to css_class', false === strpos( (string)
 
 SD_Ai_Test::group( 'converter/census-mappings' );
 
-// R12 bucket A: Bootstrap's bare `.small` is the fs-sm font-size utility — mapped
-// universally on any block whose font-size attribute accepts fs-sm.
+// R12 bucket A: bare `.small` is fs-sm, mapped on any block whose font size accepts it.
 $r = Converter::convert( '<p class="small">Fine print</p>' );
 $t = sd_ai_find_block( $r['blocks'], 'blockstrap/blockstrap-widget-text' );
 SD_Ai_Test::same( 'small → font_size fs-sm (text)', 'fs-sm', $t['attributes']['font_size'] ?? null );
@@ -697,8 +667,7 @@ SD_Ai_Test::ok( 'ratio marker not spilled', false === strpos( (string) ( $c['css
 $r = Converter::convert( '<p class="fw-medium">x</p>' );
 SD_Ai_Test::same( 'fw-medium → font_weight', 'fw-medium', sd_ai_find_block( $r['blocks'], 'blockstrap/blockstrap-widget-text' )['attributes']['font_weight'] ?? null );
 
-// R12 bucket B: the flex_align_self enum bug is fixed — align-self-* maps (and
-// renders regardless of the editor's container=="col" gate).
+// R12 bucket B: align-self-* maps and renders regardless of the container=="col" gate.
 $r = Converter::convert( '<div class="align-self-start">x</div>' );
 $c = $r['blocks'][0]['attributes'] ?? array();
 SD_Ai_Test::same( 'align-self-start → flex_align_self', 'align-self-start', $c['flex_align_self'] ?? null );
@@ -706,8 +675,7 @@ SD_Ai_Test::ok( 'align-self not spilled', false === strpos( (string) ( $c['css_c
 
 SD_Ai_Test::group( 'converter/background-style' );
 
-// R13: background declarations in style="" are consumed into the bg family;
-// only the residue is dropped + reported.
+// R13: background declarations in style="" are consumed; only the residue is reported.
 
 // 1. Gradient via background-image → custom-gradient + bg_gradient.
 $r = Converter::convert( '<section style="background-image: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%)">x</section>' );
@@ -743,14 +711,13 @@ $a = $r['blocks'][0]['attributes'] ?? array();
 SD_Ai_Test::same( 'url background → bg_image', 'https://picsum.photos/seed/x/1200/600', $a['bg_image'] ?? null );
 SD_Ai_Test::same( 'background-attachment fixed → bg_image_fixed', '1', $a['bg_image_fixed'] ?? null );
 
-// 5. Prefix generality: a block WITHOUT the field leaves the declaration in the drop
-// report (bs_button has no bg_gradient).
+// 5. Prefix generality: a block without the field leaves the declaration in the drop report.
 $r = Converter::convert( '<a class="btn btn-primary" href="#" style="background-image: linear-gradient(90deg, #fff, #000)">Go</a>' );
 $b = sd_ai_find_block( $r['blocks'], 'blockstrap/blockstrap-widget-button' )['attributes'] ?? array();
 SD_Ai_Test::ok( 'button gets no bg_gradient', ! isset( $b['bg_gradient'] ) );
 SD_Ai_Test::ok( 'unsupported background reported dropped', ! empty( $r['report']['inline_styles_dropped'] ) );
 
-// 6. Rejection guard: an unsafe value is not consumed — dropped + reported.
+// 6. Rejection guard: an unsafe value is not consumed - dropped + reported.
 $r = Converter::convert( '<div style="background-image: linear-gradient(90deg, #fff); background: expression(alert(1))">x</div>' );
 $a = $r['blocks'][0]['attributes'] ?? array();
 SD_Ai_Test::ok( 'safe gradient still consumed', ( $a['bg'] ?? '' ) === 'custom-gradient' );
@@ -785,8 +752,7 @@ foreach ( array( '#ffd166', 'rgb(255, 209, 102)', 'hsl(45, 100%, 70%)' ) as $col
 	SD_Ai_Test::same( "color {$colour} → nothing dropped", array(), $r['report']['inline_styles_dropped'] );
 }
 
-// Ordering: a transparent color: inside the gradient-text combo is a companion (absorbed
-// silently), never a custom text colour.
+// Ordering: a transparent color: inside the gradient-text combo is a companion.
 $r = Converter::convert( '<h1 style="background-image: linear-gradient(90deg, #ff512f, #dd2476); background-clip: text; color: transparent;">Hi</h1>' );
 $a = sd_ai_find_block( $r['blocks'], 'blockstrap/blockstrap-widget-heading' )['attributes'] ?? array();
 SD_Ai_Test::ok( 'combo transparent color not mapped to text_color_custom', ! isset( $a['text_color_custom'] ) );
@@ -806,8 +772,7 @@ SD_Ai_Test::ok( 'unsupported color reported dropped', false !== strpos( wp_json_
 
 SD_Ai_Test::group( 'converter/gap-on-row-repair' );
 
-// R13 addendum (2026-08-07): flex gap-* on a .row breaks the grid; rewrite to the
-// gutter family, reported under `repairs` (never as loss).
+// R13 addendum: flex gap-* on a .row is rewritten to the gutter family, as a repair.
 $r = Converter::convert( '<div class="row gap-3"><div class="col">x</div></div>' );
 $a = $r['blocks'][0]['attributes'] ?? array();
 $c = ' ' . ( $a['css_class'] ?? '' ) . ' ';
@@ -833,8 +798,7 @@ SD_Ai_Test::same( 'dedupe: single g-3, no doubling', 1, substr_count( $c, ' g-3 
 $repairs = $r['report']['repairs'];
 SD_Ai_Test::ok( 'dedupe repair records a drop (to null)', ! empty( array_filter( $repairs, static fn( $x ) => null === $x['to'] ) ) );
 
-// Guard: gap-* on a non-row element is left untouched (no repair) — it stays a valid
-// gap utility, consumed into the block's `gap` attribute.
+// Guard: gap-* on a non-row element is untouched and consumed into `gap`.
 $r = Converter::convert( '<div class="d-flex gap-3">x</div>' );
 $a = $r['blocks'][0]['attributes'] ?? array();
 SD_Ai_Test::same( 'gap-3 kept on non-row flex', 'gap-3', $a['gap'] ?? null );

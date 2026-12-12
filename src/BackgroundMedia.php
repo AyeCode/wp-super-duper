@@ -62,8 +62,7 @@ class BackgroundMedia {
 
 		$saved = (string) $tags->get_attribute( 'style' );
 
-		// An untouched focal point is the editor's default, which is not saved with the
-		// block's arguments: the position the editor wrote into the style is all there is.
+		// An untouched focal point is not saved with the block; the style already holds it.
 		if ( '' === self::position( $args ) ) {
 			$args['bg_image_xy'] = self::style_position( $saved );
 		}
@@ -147,9 +146,8 @@ class BackgroundMedia {
 			$gradient = Utils::sanitize_css_gradient( $args['bg_gradient'] ?? '' );
 			$overlay  = '' !== $gradient ? 'background-image:' . $gradient . ';' : '';
 		} elseif ( '' !== self::blend_color( $args ) ) {
-			// background-blend-mode: overlay blended the image onto the color. With the
-			// color on top, hard-light is the same blend seen from the other side. A video
-			// with no image under it is simply tinted.
+			// Overlay blended the image onto the color; with the color on top, hard-light is
+			// the same blend. A video with no image under it is just tinted.
 			$overlay = 'background-color:' . self::blend_color( $args ) . ';' . ( $has_image ? 'mix-blend-mode:hard-light;' : '' );
 		}
 
@@ -191,8 +189,7 @@ class BackgroundMedia {
 		$fixed   = ! empty( $args['bg_image_fixed'] ) && ! $video;
 		$classes = $fixed ? 'position-fixed top-0 start-0 w-100 vh-100 m-0 p-0 object-fit-cover' : self::FILL_CLASSES . ' object-fit-cover';
 		$style   = $fixed ? '' : 'border-radius:inherit;';
-		// With no focal point a CSS background starts at the top left, which is what the
-		// editor shows and what existing designs were built on. An image centers itself.
+		// With no focal point a CSS background starts top left, as the editor shows.
 		$style .= 'object-position:' . ( '' !== $position ? $position : '0% 0%' ) . ';';
 
 		$attr = [
@@ -204,8 +201,7 @@ class BackgroundMedia {
 
 		$priority = isset( $args['bg_image_priority'] ) ? (string) $args['bg_image_priority'] : '';
 
-		// Left out, core decides: the first large image of the page is prioritized and
-		// the ones further down are lazy loaded.
+		// Left out, core prioritizes the first large image and lazy loads the rest.
 		if ( 'high' === $priority ) {
 			$attr['fetchpriority'] = 'high';
 			$attr['loading']       = 'eager';
@@ -238,8 +234,7 @@ class BackgroundMedia {
 			$img .= ' />';
 		}
 
-		// A fixed image is pinned to the viewport and shows through the layer's box,
-		// which clip-path cuts it to. Unlike background-attachment this works on iOS.
+		// A fixed image is pinned to the viewport and clipped by the layer; works on iOS.
 		if ( '' !== $img && $fixed ) {
 			$img = '<div class="bg-media-fixed ' . self::FILL_CLASSES . '" style="clip-path:inset(0);">' . $img . '</div>';
 		}

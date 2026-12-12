@@ -390,7 +390,7 @@ final class LayoutFields {
 	}
 
 	/**
-	 * Aspect-ratio select field — the Bootstrap `.ratio` responsive embed wrapper.
+	 * Aspect-ratio select field - the Bootstrap `.ratio` responsive embed wrapper.
 	 * The stored value is the ratio suffix (`16x9`); the block emits
 	 * `ratio ratio-16x9`.
 	 *

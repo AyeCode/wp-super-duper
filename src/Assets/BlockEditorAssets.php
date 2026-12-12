@@ -21,14 +21,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 class BlockEditorAssets {
 
 	/**
-	 * Returns the inline JavaScript that tells the editor which AyeCode plugins are
-	 * inactive or not installed, so a core/missing block from one of them can show
-	 * what it needs instead of the generic unsupported block message.
+	 * Returns the inline JavaScript naming the AyeCode plugins that are inactive or not
+	 * installed, so a core/missing block can show what it needs.
 	 *
-	 * Active plugins are left out: a block that is still missing while its plugin is
-	 * active belongs to something else, and the core placeholder is the right one.
-	 * Action links are only included for users who can act on them, and are built with
-	 * the same nonce the Plugins screen uses so activation works from a plain link.
+	 * Active plugins are left out. Action links go only to users who can act on them, with
+	 * the Plugins screen's nonce.
 	 *
 	 * @return string
 	 */
@@ -43,8 +40,7 @@ class BlockEditorAssets {
 		$plugins      = array();
 
 		foreach ( \AyeCode\SuperDuper\Utils::missing_block_plugins() as $file => $plugin ) {
-			// A plugin installed from a zip can sit in a renamed directory; match on the
-			// main file name too so it still counts as installed and activates correctly.
+			// A zip install can sit in a renamed directory, so match on the main file name too.
 			$installed_file = isset( $installed[ $file ] ) ? $file : '';
 			if ( '' === $installed_file ) {
 				foreach ( array_keys( $installed ) as $candidate ) {
@@ -115,8 +111,7 @@ class BlockEditorAssets {
 	public static function visibility_conditions_script() {
     // --- START: Data Configuration ---
 
-    // Rule Options. Built from the same list the frontend validates against, so
-    // rule types added with the sd_visibility_rules_options filter can be picked.
+    // Rule options come from the list the frontend validates, incl. sd_visibility_rules_options.
     $rule_options = [
             ['label' => 'Select Rule...', 'value' => ''],
     ];
@@ -176,8 +171,7 @@ class BlockEditorAssets {
             ['label' => 'is not active', 'value' => 'is_not_active'],
     ];
 
-    // Installed plugins for the Plugin Active rule. Must-use plugins are keyed under
-    // mu-plugins/ so the evaluator can tell them apart from regular plugins.
+    // Installed plugins for the Plugin Active rule; mu-plugins are keyed under mu-plugins/.
     $plugin_options = [];
     if ( ! function_exists( 'get_plugins' ) ) {
         require_once ABSPATH . 'wp-admin/includes/plugin.php';
@@ -216,17 +210,14 @@ class BlockEditorAssets {
 
             const ruleOptions = <?php echo wp_json_encode($rule_options); ?>;
 
-            // A saved rule type that is no longer offered (a filter-added rule whose plugin is
-            // off, or gd_field without GeoDirectory) is kept as an option so the select does not
-            // show blank and the rule survives a resave.
+            // A saved rule type no longer offered stays an option so the select is not blank.
             const getRuleOptions = (type) => {
                 if (!type || ruleOptions.some(o => o.value === type)) return ruleOptions;
                 return [...ruleOptions, { label: type, value: type }];
             };
 
-            // Plugin Active rule. The combobox lists installed plugins and ends with a custom
-            // constant entry for code the plugin list cannot see (bundled packages, theme code,
-            // feature flags). A rule saved for a plugin not installed here keeps its raw path.
+            // Plugin Active rule: installed plugins plus a custom constant entry for code the list
+            // cannot see. A rule for a plugin not installed here keeps its raw path.
             const CUSTOM_CONSTANT = '__constant__';
             const pluginOptions = <?php echo wp_json_encode($plugin_options); ?>.map(p => ({
                 value: p.value,
@@ -609,7 +600,7 @@ class BlockEditorAssets {
                         wp.data.dispatch('core').editEntityRecord('postType', 'wp_block', block.ref, {
                             content: wp.blocks.serialize(block.blocks)
                         }).then(() => {
-                            // But don't save them, let the user do the saving themselves. Our goal is to get rid of the block error visually.
+                            // Not saved: the user saves; this only clears the block error visually.
                         })
                     }
                     if (block.recovered && block.replacedClientId) {
@@ -855,9 +846,8 @@ class BlockEditorAssets {
             if (video.type === 'file') {
                 parts.push(el('video', {key: 'video', src: video.url, autoPlay: true, muted: true, loop: true, playsInline: true, style: {...fill, objectFit: 'cover', objectPosition: x + '% ' + y + '%'}}));
             } else if (video.type === 'youtube') {
-                // YouTube's player refuses to run inside the editor's canvas, which has no
-                // address to give it, so the editor shows the video's preview image. The
-                // large one is missing for some videos, which answer with a tiny placeholder.
+                // YouTube's player refuses to run in the editor canvas, so show the preview image.
+                // The large one is missing for some videos, which return a tiny placeholder.
                 const base = 'https://i.ytimg.com/vi/' + video.id + '/';
                 parts.push(el('img', {key: 'video', src: base + 'maxresdefault.jpg', alt: '', style: {...fill, objectFit: 'cover', objectPosition: x + '% ' + y + '%'}, onLoad: (event) => {
                     if (event.target.naturalWidth < 200 && !event.target.src.includes('mqdefault')) {

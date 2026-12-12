@@ -27,7 +27,7 @@ class HtmlSanitizer {
 		$html = (string) preg_replace( '#<script\b[^>]*>.*?</script\s*>#is', '', $html );
 		$html = (string) preg_replace( '#<style\b[^>]*>.*?</style\s*>#is', '', $html );
 
-		// Unclosed tags a model might emit — remove the opening tag defensively.
+		// Unclosed tags a model might emit - remove the opening tag defensively.
 		$html = (string) preg_replace( '#<(script|style)\b[^>]*>#i', '', $html );
 
 		return $html;

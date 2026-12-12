@@ -4,7 +4,7 @@
  *
  * There is no PHPUnit in this package, so this is a plain CLI harness: it boots
  * WordPress, loads every test-*.php in this directory, and reports. Tests run
- * against the blocks actually registered on this install, which is the point —
+ * against the blocks actually registered on this install, which is the point:
  * the transformer's job is to survive real registration data, not fixtures.
  *
  * Usage:  php tests/ai/run.php [filter]
@@ -14,9 +14,7 @@ if ( 'cli' !== PHP_SAPI ) {
 	exit( 'This runner is CLI only.' );
 }
 
-// ---------------------------------------------------------------------------
 // Assertion helpers
-// ---------------------------------------------------------------------------
 
 final class SD_Ai_Test {
 
@@ -85,9 +83,7 @@ final class SD_Ai_Test {
 	}
 }
 
-// ---------------------------------------------------------------------------
 // Bootstrap WordPress
-// ---------------------------------------------------------------------------
 
 $wp_load = '';
 $dir     = __DIR__;
@@ -116,9 +112,7 @@ if ( ! did_action( 'widgets_init' ) ) {
 	do_action( 'widgets_init' );
 }
 
-// ---------------------------------------------------------------------------
 // Run
-// ---------------------------------------------------------------------------
 
 $filter = $argv[1] ?? '';
 $files  = glob( __DIR__ . '/test-*.php' );

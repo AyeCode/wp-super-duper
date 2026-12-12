@@ -8,8 +8,8 @@ namespace AyeCode\SuperDuper\Ai;
  * Given a block's raw `get_arguments()`, this builds the reverse of
  * build_aui_class: a `class string → [attribute => value]` map, so the converter
  * can turn a Bootstrap class on an HTML element back into the native attribute
- * that produces it. The map is derived entirely from the block's own schema —
- * enum option keys combined with ClassMap's prefix table and exception list — so
+ * that produces it. The map is derived entirely from the block's own schema (enum
+ * option keys combined with ClassMap's prefix table and exception list), so
  * a block that registers a new styling field is covered with no change here.
  *
  * It also resolves, by field presence rather than by hardcoded block id, the
@@ -58,16 +58,14 @@ class ReverseIndex {
 
 				$class = null !== $prefix ? $prefix . $value : $value;
 
-				// First declaration wins; enums across attributes are disjoint in
-				// practice, so this only guards the rare literal/prefix overlap.
+				// First declaration wins; enums are disjoint in practice, so this guards a rare overlap.
 				if ( ! isset( $this->index[ $class ] ) ) {
 					$this->index[ $class ] = array( $name => $value );
 				}
 			}
 		}
 
-		// Fixed classes from checkboxes / special-cased attributes, added only
-		// when the block actually declares the target attribute.
+		// Fixed classes from checkboxes and special cases, only where the block has the attribute.
 		foreach ( ClassMap::exceptions() as $class => $pair ) {
 			$attr = (string) array_key_first( $pair );
 			if ( isset( $this->arguments[ $attr ] ) && ! isset( $this->index[ $class ] ) ) {
@@ -128,8 +126,8 @@ class ReverseIndex {
 	}
 
 	/**
-	 * The neutral value for a select attribute — the option that renders no
-	 * class — preferring an empty string, then "0". Null when neither exists.
+	 * The neutral value for a select attribute - the option that renders no
+	 * class - preferring an empty string, then "0". Null when neither exists.
 	 *
 	 * @param string $name
 	 * @return string|null
@@ -182,10 +180,8 @@ class ReverseIndex {
 	/**
 	 * The block's primary text attribute and whether it accepts HTML.
 	 *
-	 * A textarea stores post-safe HTML (bs_text/bs_heading render it through
-	 * wp_kses_post), so inline markup can be preserved; a plain text field
-	 * (bs_button) stores a flat string. Resolved by the conventional field names
-	 * in priority order.
+	 * A textarea stores post-safe HTML so inline markup is kept; a text field stores a flat
+	 * string. Resolved by conventional field names in priority order.
 	 *
 	 * @return array{name: string, html: bool}|null
 	 */
@@ -209,7 +205,7 @@ class ReverseIndex {
 	}
 
 	/**
-	 * The block's icon attribute — the first field flagged as an icon picker —
+	 * The block's icon attribute (the first icon picker field),
 	 * or null if it has none.
 	 *
 	 * @return string|null

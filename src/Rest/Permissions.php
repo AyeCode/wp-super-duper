@@ -21,14 +21,10 @@ class Permissions {
 	/**
 	 * The Origin check for a route that anonymous visitors may call.
 	 *
-	 * A request that carries an `Origin` header WordPress does not allow is
-	 * refused. A request with no `Origin` header is allowed: browsers always
-	 * send one on a cross-site `fetch` POST, so an attacker's page cannot leave
-	 * it out, while mobile apps and server-side integrations send none.
-	 *
-	 * This stops cross-site posts (including login CSRF) and never goes stale
-	 * on a cached page, which a logged-out nonce does. It is not bot
-	 * protection.
+	 * A request with an `Origin` header WordPress does not allow is refused. One with no
+	 * `Origin` is allowed: browsers always send it on a cross-site `fetch` POST, while apps
+	 * and server integrations send none. It stops cross-site posts without going stale on a
+	 * cached page, but is not bot protection.
 	 *
 	 * Usable directly: `'permission_callback' => [ Permissions::class, 'public_request' ]`.
 	 *
@@ -67,10 +63,8 @@ class Permissions {
 	/**
 	 * Whether an origin is this site's own, port included.
 	 *
-	 * Core builds its allowed origins from the host alone, so a site served on
-	 * a port other than 80 or 443 (`localhost:8080`, a staging box) has its own
-	 * `Origin` header refused by is_allowed_http_origin(). The scheme is not
-	 * compared, as in core, which allows both http and https for its own host.
+	 * Core builds allowed origins from the host alone, so a site on a port other than 80 or
+	 * 443 has its own `Origin` refused. The scheme is not compared, as in core.
 	 *
 	 * @param string $origin The `Origin` header.
 	 * @return bool

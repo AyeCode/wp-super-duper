@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // AyeCode Package Loader (v1.0.1)
 ( function () {
 	// -------------------------------------------------------------------------
-	// CONFIGURATION — update these values when bumping the version.
+	// CONFIGURATION - update these values when bumping the version.
 	// -------------------------------------------------------------------------
 
 	// A unique key used to register this package in the global version registry.
@@ -36,10 +36,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 	$this_path = dirname( __FILE__ );
 
-	// PSR-4 namespace prefix — maps AyeCode\SuperDuper\ to src/.
+	// PSR-4 namespace prefix - maps AyeCode\SuperDuper\ to src/.
 	$prefix = 'AyeCode\\SuperDuper\\';
 
-	// Fully-qualified Loader class — instantiated in Step 3 after SPL autoloader is live.
+	// Fully-qualified Loader class - instantiated in Step 3 after SPL autoloader is live.
 	$loader_class = 'AyeCode\\SuperDuper\\Loader';
 
 	// Hook and priority at which the Loader class is instantiated.

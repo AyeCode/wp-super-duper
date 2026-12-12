@@ -30,14 +30,14 @@ function ayecode_sd_register( string $base_id, string $class_name, array $output
  * Return color options for use in block field definitions.
  *
  * Replaces the old sd_aui_colors() boolean-flag signature with a clean type array.
- * Pass 'none' to prepend an empty "— None —" option.
+ * Pass 'none' to prepend an empty " - None - " option.
  *
  * Examples:
- *   ayecode_get_sd_colors()                                         — core colors, flat
- *   ayecode_get_sd_colors( ['none', 'core', 'outline'] )           — with None prepended
- *   ayecode_get_sd_colors( ['core', 'outline', 'branding'] )       — with branding appended
- *   ayecode_get_sd_colors( ['core', 'subtle', 'emphasis'] )        — adaptive dark-mode colors
- *   ayecode_get_sd_colors( ['core', 'outline', 'branding'], false ) — as optgroups
+ *   ayecode_get_sd_colors() - core colors, flat
+ *   ayecode_get_sd_colors( ['none', 'core', 'outline'] ) - with None prepended
+ *   ayecode_get_sd_colors( ['core', 'outline', 'branding'] ) - with branding appended
+ *   ayecode_get_sd_colors( ['core', 'subtle', 'emphasis'] ) - adaptive dark-mode colors
+ *   ayecode_get_sd_colors( ['core', 'outline', 'branding'], false ) - as optgroups
  *
  * @param array $types   Types to include: 'none', 'transparent', 'core', 'subtle', 'emphasis',
  *                       'outline', 'outline_btn_text', 'branding'. Defaults to ['core'].
@@ -125,26 +125,17 @@ function ayecode_get_current_url( $with_query_string = true ) {
 		$request_uri = wp_parse_url( $request_uri, PHP_URL_PATH );
 	}
 
-	// esc_url_raw sanitizes (strips invalid protocols, control chars, etc.)
-	// without HTML-encoding ampersands — correct for non-display contexts.
-	// REQUEST_URI already starts with the site's own folder when WordPress lives in one
-	// (a subfolder install or a multisite subsite), so it is joined to the host alone.
-	// Joining it to the full home URL printed that folder twice.
+	// esc_url_raw() avoids HTML-encoding ampersands. REQUEST_URI already holds any
+	// subfolder, so it is joined to the host alone.
 	$home_path = (string) wp_parse_url( home_url(), PHP_URL_PATH );
 	$origin    = '' !== $home_path ? substr( home_url(), 0, -strlen( $home_path ) ) : home_url();
 
 	return esc_url_raw( untrailingslashit( $origin ) . '/' . ltrim( $request_uri, '/' ) );
 }
 
-// -----------------------------------------------------------------------------
 // Output attribute helpers
-//
-// Together with sd_build_aui_class() and sd_build_aui_styles() above these are
-// the public surface a block calls from output(). The *_attr helpers return a
-// finished attribute (or nothing); the two builders return the bare value.
-// All of them share one spacing convention: no leading space, a trailing space
-// when there is output, so they drop straight into an opening tag.
-// -----------------------------------------------------------------------------
+// *_attr helpers return a finished attribute or nothing; builders return the bare value.
+// No leading space, a trailing space when there is output.
 
 /**
  * Read the icon settings a block saved from add_icon_group().
@@ -223,9 +214,7 @@ function sd_build_aui_style_attr( $args ) {
 /**
  * Output a block's background image as a real image behind its content.
  *
- * Takes the block's finished markup, whose first tag is the wrapper, and moves the
- * background image off the wrapper's inline style into an <img> with a srcset,
- * which loads sooner and smaller than a CSS background.
+ * Moves the background image off the wrapper's inline style into an <img> with a srcset.
  *
  *     return sd_background_media( '<div ' . sd_build_aui_wrapper_attrs( $args ) . '>' . $content . '</div>', $args );
  *

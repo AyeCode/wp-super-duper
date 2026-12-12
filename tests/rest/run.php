@@ -59,9 +59,7 @@ $error_of = static function ( $result ): array {
 	return array( $result->get_error_code(), $data['status'] ?? 0 );
 };
 
-// ---------------------------------------------------------------------------
 // Permissions::public_request()
-// ---------------------------------------------------------------------------
 
 $home    = untrailingslashit( home_url() );
 $foreign = 'https://evil.example';
@@ -135,9 +133,7 @@ $same( 'route: the body is the fragment envelope', array( 'html' => '<b>ok</b>' 
 $same( 'route: foreign origin is a 403', 403, $dispatch( $foreign )->get_status() );
 $same( 'route: foreign origin code', 'ayecode_rest_forbidden_origin', $dispatch( $foreign )->get_data()['code'] ?? '' );
 
-// ---------------------------------------------------------------------------
 // Fragment
-// ---------------------------------------------------------------------------
 
 $response = Fragment::response( '<p>Hi</p>' );
 $same( 'fragment: a WP_REST_Response', true, $response instanceof WP_REST_Response );
@@ -206,9 +202,7 @@ function sd_test_rest_echo() {
 	echo 'x';
 }
 
-// ---------------------------------------------------------------------------
 // ClientAssets
-// ---------------------------------------------------------------------------
 
 wp_set_current_user( 0 );
 $settings = ClientAssets::settings();

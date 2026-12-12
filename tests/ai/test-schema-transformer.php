@@ -1,6 +1,6 @@
 <?php
 /**
- * SchemaTransformer + Catalog — native contract.
+ * SchemaTransformer + Catalog - native contract.
  *
  * Native means attribute keys and values are exactly what createBlock() accepts:
  * no responsive collapse, no enum normalization. Size is controlled by tiering.
@@ -71,8 +71,7 @@ SD_Ai_Test::ok( 'no responsive flag on text_align', ! isset( $attrs['text_align'
 SD_Ai_Test::ok( 'text_align_md survives as its own attr', isset( $attrs['text_align_md'] ) );
 SD_Ai_Test::ok( 'text_align_md keeps native value', in_array( 'text-md-start', $attrs['text_align_md']['enum'] ?? array(), true ) );
 
-// Tiering: typography and spacing are style; a breakpoint variant is never
-// promoted above its base.
+// Tiering: typography and spacing are style; a breakpoint variant never outranks its base.
 SD_Ai_Test::same( 'text_align (typography) is style', 'style', $attrs['text_align']['tier'] ?? null );
 SD_Ai_Test::same( 'text_align_md is style', 'style', $attrs['text_align_md']['tier'] ?? null );
 SD_Ai_Test::same( 'mt is style tier', 'style', $attrs['mt']['tier'] ?? null );
@@ -168,8 +167,7 @@ $img = $schemas['blocks']['bs_image']['attributes'];
 SD_Ai_Test::ok( 'img_url present', isset( $img['img_url'] ) );
 SD_Ai_Test::same( 'img_url gated on img_src=url', array( 'img_src' => 'url' ), $img['img_url']['requires'] ?? null );
 
-// /schemas carries the raw field group, disambiguating repeated labels; /catalog
-// does not.
+// /schemas carries the raw field group to disambiguate repeated labels; /catalog does not.
 SD_Ai_Test::same( 'schemas attr carries group (mt)', 'wrapper-styles', $sc['attributes']['mt']['group'] ?? null );
 
 $iconbox = Catalog::schemas( array( 'bs_iconbox' ) )['blocks']['bs_iconbox']['attributes'];

@@ -18,9 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class TypographyFields {
 
-	// -------------------------------------------------------------------------
 	// Single-field methods
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Font size select field (no custom-size option).
@@ -281,9 +279,7 @@ final class TypographyFields {
 		return self::_custom_color_field( '', $overwrite );
 	}
 
-	// -------------------------------------------------------------------------
 	// Group methods
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Return font size + custom size fields keyed by argument name.
@@ -301,8 +297,7 @@ final class TypographyFields {
 		}
 
 		if ( false !== $overwrite_custom ) {
-			// Strip field-type-specific keys that belong to the main select only, so they
-			// don't pollute the custom number input (e.g. a CSS-class 'default' like 'h2').
+			// Strip keys that belong to the main select only (e.g. a CSS-class 'default' like 'h2').
 			$custom_base = array_diff_key( $overwrite, array_flip( [ 'default', 'options' ] ) );
 			$fields[ $prefix . '_custom' ] = self::_font_size_custom_field( $prefix, array_merge( $custom_base, (array) $overwrite_custom ) );
 		}
@@ -341,8 +336,7 @@ final class TypographyFields {
 		}
 
 		if ( false !== $overwrite_custom ) {
-			// Strip field-type-specific keys that belong to the main select only, so they
-			// don't pollute the custom color picker (e.g. a CSS-class 'default' like 'primary').
+			// Strip keys that belong to the main select only (e.g. a CSS-class 'default' like 'primary').
 			$custom_base = array_diff_key( $overwrite, array_flip( [ 'default', 'options' ] ) );
 			$fields[ $prefix . '_custom' ] = self::_custom_color_field( $prefix, array_merge( $custom_base, (array) $overwrite_custom ) );
 		}
@@ -350,9 +344,7 @@ final class TypographyFields {
 		return $fields;
 	}
 
-	// -------------------------------------------------------------------------
 	// Private helpers (shared logic between single + group variants)
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Build a font-size select field definition.
@@ -362,7 +354,7 @@ final class TypographyFields {
 	 * @return array
 	 */
 	private static function _font_size_field( bool $has_custom, array $overwrite ): array {
-		// Numeric key 0 matches the legacy array structure — intentional.
+		// Numeric key 0 matches the legacy array structure - intentional.
 		$options    = [];
 		$options[]  = __( 'Inherit from parent', 'ayecode-connect' );
 		$options   += [

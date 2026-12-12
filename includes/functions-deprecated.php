@@ -286,9 +286,7 @@ function sd_get_aui_colors( $types = array(), $flatten = false ) {
 }
 
 /**
- * LEGACY WRAPPER
- * Keeps the old function signature alive but routes logic to ColorOptions::aui().
- * Always returns a flat array to maintain backward compatibility.
+ * Routes to ColorOptions::aui(), always returning a flat array.
  *
  * @deprecated 3.1.0 Use ayecode_get_sd_colors()
  * @param bool $include_branding
@@ -960,10 +958,7 @@ if ( ! function_exists( 'sd_blocks_render_blocks' ) ) {
 		if ( ! empty( $parsed_block['attrs']['sd_shortcode_close'] ) ) {
 			$content = isset( $parsed_block['attrs']['html'] ) ? $parsed_block['attrs']['html'] : $block_content;
 
-			// The plugin that registered this shortcode is gone (deactivated or removed).
-			// do_shortcode() would leave the raw [tag ...] text in the page, so drop the
-			// missing wrapper but keep whatever it was wrapping — those children may come
-			// from plugins that are still active.
+			// The registering plugin is gone: drop the missing wrapper but keep its children.
 			if ( ! shortcode_exists( sd_get_shortcode_slug( $parsed_block['attrs']['sd_shortcode'] ) ) ) {
 				return sd_missing_shortcode_notice( $parsed_block['attrs']['sd_shortcode'] ) . $content;
 			}
@@ -974,9 +969,7 @@ if ( ! function_exists( 'sd_blocks_render_blocks' ) ) {
 
 		} elseif ( ! empty( $parsed_block['attrs']['sd_shortcode'] ) ) {
 
-			// As above, but there is nothing to preserve here: $block_content is just the
-			// saved wrapper, and it carries the block's utility classes (background,
-			// padding and so on), so returning it would leave a visibly styled empty box.
+			// The saved wrapper alone would render as a styled empty box.
 			if ( ! shortcode_exists( sd_get_shortcode_slug( $parsed_block['attrs']['sd_shortcode'] ) ) ) {
 				return sd_missing_shortcode_notice( $parsed_block['attrs']['sd_shortcode'] );
 			}

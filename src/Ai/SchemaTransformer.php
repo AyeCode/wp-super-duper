@@ -11,7 +11,7 @@ use AyeCode\SuperDuper\Utils;
  * Native means: attribute keys and values are exactly what the registered block
  * accepts, because the consumer inserts with Gutenberg `createBlock()`, which
  * matches attributes against the block's registered definitions and silently
- * drops anything else. So this transformer does NOT compress — no responsive
+ * drops anything else. So this transformer does NOT compress - no responsive
  * collapse, no enum normalization. It keeps values authentic and instead cuts
  * size by tiering: every attribute is `content`, `style`, or dropped, and the
  * catalog ships content-tier only.
@@ -21,7 +21,7 @@ use AyeCode\SuperDuper\Utils;
 class SchemaTransformer {
 
 	/**
-	 * Attribute names dropped wholesale — editor/runtime plumbing an AI must
+	 * Attribute names dropped wholesale - editor/runtime plumbing an AI must
 	 * never emit, image internals (the AI uses the URL path only), and the
 	 * visibility/animation features held back for a later phase.
 	 */
@@ -107,9 +107,7 @@ class SchemaTransformer {
 		);
 	}
 
-	// -------------------------------------------------------------------------
 	// Per-argument transform
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Whether an argument is dropped entirely.
@@ -162,8 +160,7 @@ class SchemaTransformer {
 				break;
 
 			case 'checkbox':
-				// Checkboxes are string '' / '1' (or the registered on-value), never
-				// boolean — a boolean would be coerced to true/false the block rejects.
+				// Checkboxes are string '' / '1' (or the on-value), never boolean.
 				$on                    = isset( $arg['value'] ) && '' !== (string) $arg['value'] ? (string) $arg['value'] : '1';
 				$schema['json_type']   = 'string';
 				$schema['enum']        = array( '', $on );
@@ -201,9 +198,7 @@ class SchemaTransformer {
 
 		$schema['tier'] = self::tier_of( $name, $arg, $all_names );
 
-		// Token-enum attributes carry the class prefix their value is rendered
-		// with (mt "3" → mt-3), so the reverse index can rebuild the class from a
-		// value without duplicating build_aui_class's prefix table.
+		// Token enums carry their class prefix (mt "3" is mt-3) so the reverse index can rebuild it.
 		$prefix = ClassMap::prefix_for( $name );
 		if ( null !== $prefix ) {
 			$schema['class_prefix'] = $prefix;
@@ -222,7 +217,7 @@ class SchemaTransformer {
 			$schema['description'] = (string) $arg['ai-desc'];
 		}
 
-		// A placeholder that documents a format (not a sentence) — e.g. a URL example.
+		// A placeholder that documents a format (not a sentence) - e.g. a URL example.
 		if ( ! empty( $arg['placeholder'] ) && ! self::looks_like_sentence( $arg['placeholder'] ) ) {
 			$schema['hint'] = (string) $arg['placeholder'];
 		}
@@ -246,8 +241,7 @@ class SchemaTransformer {
 	 * @return string 'content' | 'style'
 	 */
 	public static function tier_of( string $name, array $arg, array $all_names ): string {
-		// A responsive breakpoint variant (mt_md, text_align_lg) whose base
-		// attribute also exists is demoted to style, keeping the catalog lean.
+		// A breakpoint variant whose base attribute exists is demoted to style.
 		foreach ( array( '_md', '_lg' ) as $suffix ) {
 			if ( substr( $name, -strlen( $suffix ) ) === $suffix ) {
 				$base = substr( $name, 0, -strlen( $suffix ) );

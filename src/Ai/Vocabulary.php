@@ -10,7 +10,7 @@ use AyeCode\SuperDuper\Registry;
  * Where the converter reads Bootstrap HTML back into blocks, this describes
  * everything a model must be told to *produce* convertible HTML: the fixed
  * authoring rules (semantic colour tokens, no inline styles, placeholder image
- * service) plus the list of custom elements — the product blocks that have no
+ * service) plus the list of custom elements - the product blocks that have no
  * native HTML equivalent and are addressed by their base_id as a tag
  * (`<gd-map>`). Native HTML needs no vocabulary; only custom elements do.
  *
@@ -115,10 +115,7 @@ class Vocabulary {
 				'leaf'       => true,
 			);
 
-			// A block that accepts inner blocks is not a leaf: it must be filled with
-			// its child elements, not left empty. When the block declares an explicit
-			// allowlist, expose the allowed children as custom-element tags so the
-			// model knows exactly what may nest inside.
+			// A block accepting inner blocks is not a leaf; expose any allowlisted children as tags.
 			$inner = Catalog::inner_blocks_of_public( $options );
 			if ( 'none' !== $inner ) {
 				$entry['leaf'] = false;

@@ -19,9 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class StyleFields {
 
-	// -------------------------------------------------------------------------
-	// Border — single-field methods
-	// -------------------------------------------------------------------------
+	// Border - single-field methods
 
 	/**
 	 * Border color select field.
@@ -241,9 +239,7 @@ final class StyleFields {
 		return $input;
 	}
 
-	// -------------------------------------------------------------------------
 	// Single-field methods
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Shadow select field.
@@ -660,15 +656,11 @@ final class StyleFields {
 	/**
 	 * Bootstrap color mode select field.
 	 *
-	 * Bootstrap 5.3 scopes its color variables to the nearest data-bs-theme
-	 * attribute, so setting it on a wrapper pins that element and everything
-	 * inside it to one mode regardless of the mode set on the html element.
-	 * The empty value inherits. There is deliberately no auto option: auto is
-	 * resolved to light or dark by script on the html element, and an element
-	 * that follows the page is exactly what inherit already does.
+	 * Bootstrap 5.3 scopes color variables to the nearest data-bs-theme, so a wrapper pins
+	 * itself and its children to one mode. Empty inherits; there is no auto option, as
+	 * inherit already follows the page.
 	 *
-	 * The value is an attribute, not a class, so sd_build_aui_class() does not
-	 * output it. A block opts in by passing it through its blockProps, e.g.
+	 * It is an attribute, not a class, so a block passes it through its blockProps, e.g.
 	 * 'if_data-bs-theme' => '["light","dark"].includes(props.attributes.color_mode) ? props.attributes.color_mode : undefined'
 	 *
 	 * @param array $overwrite Field config overrides.
@@ -701,20 +693,13 @@ final class StyleFields {
 		return $input;
 	}
 
-	// -------------------------------------------------------------------------
 	// Group methods
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Return the border and border radius field definitions keyed by argument name.
 	 *
-	 * The border style fields only show once a border is set; when $prefix is set their
-	 * element_require conditions reference the prefixed border key. The radius fields
-	 * always show, as a rounded background or image needs no border.
-	 *
-	 * The unprefixed group also gets Tablet and Desktop radius sizes (rounded_size_md,
-	 * rounded_size_lg), which the shared class builder outputs. A prefixed group is
-	 * mapped by its block, so it only gets the base size.
+	 * Border style fields show only once a border is set; radius fields always show. The
+	 * unprefixed group also gets rounded_size_md/_lg, which the shared class builder outputs.
 	 *
 	 * @param string $prefix   Optional prefix for all field keys (e.g. 'card_' → 'card_border', …).
 	 * @param array  $overwrite Per-field overwrite config applied to every field.
@@ -761,23 +746,21 @@ final class StyleFields {
 	 * @return array<string, array>
 	 */
 	public static function background_group( string $prefix = 'bg', array $overwrite = [], array $field_overwrites = [], bool $include_button_colors = false ): array {
-		// Resolve per-sub-field overwrite: merge $overwrite (global) with the per-field delta,
-		// or false if the caller explicitly passed false to omit that sub-field.
+		// Merge the global $overwrite with the per-field delta, or false to omit the sub-field.
 		$ow_color    = array_key_exists( 'color', $field_overwrites )
 			? ( false === $field_overwrites['color']    ? false : array_merge( $overwrite, (array) $field_overwrites['color'] ) )
 			: $overwrite;
 		$ow_gradient = array_key_exists( 'gradient', $field_overwrites )
 			? ( false === $field_overwrites['gradient'] ? false : array_merge( $overwrite, (array) $field_overwrites['gradient'] ) )
 			: $overwrite;
-		// on_text defaults to following gradient — disabling gradient also disables on_text unless explicitly set.
+		// on_text follows gradient: disabling gradient disables it too, unless set explicitly.
 		$ow_on_text  = array_key_exists( 'on_text', $field_overwrites )
 			? ( false === $field_overwrites['on_text']  ? false : array_merge( $overwrite, (array) $field_overwrites['on_text'] ) )
 			: $ow_gradient;
 		$ow_image    = array_key_exists( 'image', $field_overwrites )
 			? ( false === $field_overwrites['image']    ? false : array_merge( $overwrite, (array) $field_overwrites['image'] ) )
 			: $overwrite;
-		// Opacity and blur are output by the shared class builder, which only reads the
-		// unprefixed bg keys, so other prefixes (and button colors) opt in explicitly.
+		// The shared class builder reads only unprefixed bg keys, so other prefixes opt in.
 		$extras_default = ( 'bg' === $prefix && ! $include_button_colors ) ? $overwrite : false;
 		$ow_opacity     = array_key_exists( 'opacity', $field_overwrites )
 			? ( false === $field_overwrites['opacity'] ? false : array_merge( $overwrite, (array) $field_overwrites['opacity'] ) )
@@ -974,11 +957,8 @@ final class StyleFields {
 			);
 		}
 
-		// Tag the sub-fields for the editor's component dedupe. build_block_component()
-		// emits a named component the first time it is seen and every later block reuses
-		// it, so two blocks sharing a name must produce byte-identical config. That is
-		// only guaranteed when the caller took every default, so bail out on any
-		// overwrite; $prefix and $include_button_colors still vary, so both go in the name.
+		// Tag the sub-fields for the editor's component dedupe: blocks sharing a name must
+		// produce identical config, so bail on any overwrite; $prefix and the button flag go in the name.
 		$can_dedupe = is_array( $overwrite ) && empty( $field_overwrites );
 
 		if ( $can_dedupe ) {

@@ -78,10 +78,7 @@ class SuperDuper {
 	/**
 	 * Fallback for WP_Widget::get_field_id().
 	 *
-	 * WP_Widget::get_field_id() is used by the WidgetForm trait when rendering
-	 * form inputs. Since this class does not extend WP_Widget, we provide a
-	 * compatible implementation so the shortcode inserter can render widget
-	 * settings forms without a fatal error.
+	 * The WidgetForm trait needs it, and this class does not extend WP_Widget.
 	 *
 	 * @param string $field_name The field (argument) name.
 	 * @return string
@@ -94,15 +91,8 @@ class SuperDuper {
 	/**
 	 * Fallback for WP_Widget::get_field_name().
 	 *
-	 * The shortcode inserter JS (sd_build_shortcode) extracts the attribute name
-	 * via element.name.substring(indexOf('[') + 1, lastIndexOf(']')), which expects
-	 * exactly ONE bracket level: widget-{id_base}[{field_name}].
-	 * Multiselect appends [] to this, giving widget-{id_base}[{field_name}][], and
-	 * the JS then strips the trailing ][ via fieldName.slice(0, -2).
-	 *
-	 * WP_Widget::get_field_name() returns TWO levels (widget-{id}[{number}][{name}])
-	 * which the shortcode builder JS cannot parse correctly. This override returns
-	 * the single-bracket format the JS expects.
+	 * The shortcode inserter JS reads the attribute name with indexOf('[') and lastIndexOf(']'),
+	 * so it needs one bracket level, widget-{id_base}[{field_name}]. WP_Widget returns two.
 	 *
 	 * @param string $field_name The field (argument) name.
 	 * @return string

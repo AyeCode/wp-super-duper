@@ -78,8 +78,7 @@ class Renderer {
 		$value     = null;
 
 		if ( ! self::missing_required( $def, $args ) ) {
-			// The definition is the third argument, so one method can serve several tags
-			// by name. Callbacks that take two parameters are unaffected.
+			// The definition is the third argument, so one method can serve several tags.
 			$value = self::value( $def, $args, $context );
 		}
 
@@ -149,8 +148,7 @@ class Renderer {
 	 */
 	private static function value( array $def, array $args, Context $context ) {
 		if ( null === $def['cache'] ) {
-			// The definition is the third argument, so one method can serve several tags
-			// by name. Callbacks that take two parameters are unaffected.
+			// The definition is the third argument, so one method can serve several tags.
 			return call_user_func( $def['callback'], $args, $context, $def );
 		}
 
