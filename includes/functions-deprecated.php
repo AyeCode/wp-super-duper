@@ -964,7 +964,7 @@ if ( ! function_exists( 'sd_blocks_render_blocks' ) ) {
 			// do_shortcode() would leave the raw [tag ...] text in the page, so drop the
 			// missing wrapper but keep whatever it was wrapping — those children may come
 			// from plugins that are still active.
-			if ( ! shortcode_exists( $parsed_block['attrs']['sd_shortcode'] ) ) {
+			if ( ! shortcode_exists( sd_get_shortcode_slug( $parsed_block['attrs']['sd_shortcode'] ) ) ) {
 				return sd_missing_shortcode_notice( $parsed_block['attrs']['sd_shortcode'] ) . $content;
 			}
 
@@ -977,7 +977,7 @@ if ( ! function_exists( 'sd_blocks_render_blocks' ) ) {
 			// As above, but there is nothing to preserve here: $block_content is just the
 			// saved wrapper, and it carries the block's utility classes (background,
 			// padding and so on), so returning it would leave a visibly styled empty box.
-			if ( ! shortcode_exists( $parsed_block['attrs']['sd_shortcode'] ) ) {
+			if ( ! shortcode_exists( sd_get_shortcode_slug( $parsed_block['attrs']['sd_shortcode'] ) ) ) {
 				return sd_missing_shortcode_notice( $parsed_block['attrs']['sd_shortcode'] );
 			}
 

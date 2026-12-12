@@ -150,6 +150,33 @@ Entries are keyed by `base_id`; each value is `[ 'class_name' => ..., 'output_ty
 
 ---
 
+### Renaming a block
+
+A block's name is `<textdomain>/<class basename>`, lowercased with underscores as hyphens (`Ai\Catalog::block_name()`). Posts store that name, so changing the textdomain or the class name leaves every saved copy of the block under a name nothing registers: the editor shows "This block is not supported". Super Duper 2 built the name from the full class name, namespace included (`UWP_Aweber\Widgets\UWP_Aweber_Subscribe_Widget` gave `uwp-aweber/uwp-aweberwidgetsuwp-aweber-subscribe-widget`), so a v2 block whose class is now namespaced or renamed has the same problem.
+
+List the old names in `block-aliases`:
+
+```php
+parent::__construct(
+    [
+        'textdomain'    => 'uwp-aweber',
+        'class_name'    => __CLASS__, // now uwp-aweber/subscribeblock
+        'block-aliases' => [ 'uwp-aweber/uwp-aweberwidgetsuwp-aweber-subscribe-widget' ],
+        // ...
+    ]
+);
+```
+
+What that does:
+
+- **Editor:** each alias is registered as a copy of the block, with the same attributes, edit view and save, and `supports.inserter` false. When a post holding it is opened, the block turns itself into the current block (no undo step), so the next save writes the current name. If the editor refuses the swap, as in a locked template, the alias still works like the block and offers the transform from the block toolbar. The alias also accepts the empty `<div>` wrapper Super Duper 2 saved for a block without `'block-wrap' => ''`.
+- **Frontend:** a Super Duper block renders from its `sd_shortcode` attribute whatever its name, so old content already prints the same output. A `render_block_data` filter (`BlockAliases::render_block_data()`) also gives an aliased block its current name before it renders, so visibility conditions and any `render_block_{$name}` filter treat it as the current block. Only blocks with an `sd_shortcode` attribute are looked at, and only the one class it names is built.
+- **Names map:** `parent`, `allowed-blocks` and the AI catalog resolve an alias to the same block.
+
+There is no server-side `register_block_type()` for a Super Duper block, so neither the current name nor an alias appears in `WP_Block_Type_Registry`.
+
+To work out a Super Duper 2 name, apply its formula to the v2 `textdomain` and `class_name` (`__CLASS__`, namespace included): `str_replace( '_', '-', sanitize_title_with_dashes( $textdomain ) . '/' . sanitize_title_with_dashes( $class_name ) )`.
+
 ## Standard Block Structure
 
 Blocks should look the same across every AyeCode product, so a site owner who learns one
@@ -530,6 +557,7 @@ Pass to `parent::__construct()`:
 | `nested-block` | bool | No | Set `true` for blocks that contain InnerBlocks |
 | `allowed-blocks` | array | No | For nested blocks: restricts which child block types are accepted — `['namespace/child-block']` |
 | `parent` | array | No | Restricts this block to only appear as a child of specific blocks — `['namespace/parent-block']` |
+| `block-aliases` | array | No | Old names of this block that must keep working, such as the name Super Duper 2 gave it: `['my-domain/my-namespacewidgetsmy-old-widget']`. See [Renaming a block](#renaming-a-block) |
 
 ---
 

@@ -417,6 +417,11 @@ class Catalog {
 			$name    = self::block_name( $options );
 			if ( '' !== $name ) {
 				$map[ $name ] = $base_id;
+
+				// Names the block was saved under before it was renamed.
+				foreach ( \AyeCode\SuperDuper\BlockAliases::from_options( $options, $name ) as $alias ) {
+					$map[ $alias ] = $base_id;
+				}
 			}
 		}
 

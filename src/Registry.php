@@ -88,10 +88,21 @@ class Registry {
 			$needs_widget = in_array( 'widget', $output_types, true );
 
 			if ( $eager ) {
-				self::get_instance( $base_id );
+				self::load_class( $entry );
+
+				// register_widget() builds its own instance, so cache that one instead of
+				// building a second: every instance hooks its own block registration, and two
+				// made the editor register the block twice.
 				if ( $needs_widget && is_subclass_of( $class_name, 'WP_Widget' ) ) {
+					global $wp_widget_factory;
+
 					register_widget( $class_name );
+					if ( isset( $wp_widget_factory->widgets[ $class_name ] ) ) {
+						self::$instances[ $base_id ] = $wp_widget_factory->widgets[ $class_name ];
+					}
 				}
+
+				self::get_instance( $base_id );
 				continue;
 			}
 
@@ -239,13 +250,23 @@ class Registry {
 	private static function get_instance( string $base_id ): object {
 		if ( ! isset( self::$instances[ $base_id ] ) ) {
 			$entry = self::$entries[ $base_id ];
-			if ( ! empty( $entry['file_path'] ) && ! class_exists( $entry['class_name'], false ) ) {
-				require_once $entry['file_path'];
-			}
+			self::load_class( $entry );
 			$class                       = $entry['class_name'];
 			self::$instances[ $base_id ] = new $class();
 		}
 
 		return self::$instances[ $base_id ];
+	}
+
+	/**
+	 * Require an entry's class file when it was registered with one and is not loaded yet.
+	 *
+	 * @param array{class_name: string, output_types: string[], file_path: string} $entry A registered entry.
+	 * @return void
+	 */
+	private static function load_class( array $entry ): void {
+		if ( ! empty( $entry['file_path'] ) && ! class_exists( $entry['class_name'], false ) ) {
+			require_once $entry['file_path'];
+		}
 	}
 }

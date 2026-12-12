@@ -1432,6 +1432,74 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 		return wp.data.select('core/block-editor').hasSelectedInnerBlock(props.clientId, true);
 	};
 
+	/**
+	 * Register the names a block was saved under before it was renamed (`block-aliases`).
+	 *
+	 * Super Duper 2 named a block after its full class name, so a block whose class was
+	 * renamed or moved left posts holding a name nothing registered, and the editor showed
+	 * it as unsupported. Each alias is a copy of the block kept out of the inserter that
+	 * turns itself into the current block when the post is opened, so the next save writes
+	 * the current name. Where the editor refuses the swap (a locked template) the alias
+	 * still edits like the block and offers the transform by hand.
+	 */
+	function registerSuperDuperBlockAliases(name, settings, aliases) {
+		if (!Array.isArray(aliases) || !aliases.length) return;
+
+		const { useSelect, useDispatch } = wp.data;
+
+		const AliasEdit = function(props) {
+			const { clientId } = props;
+			// Hooks, not the global store: a block preview runs in its own registry.
+			const block = useSelect((select) => select('core/block-editor').getBlock(clientId), [clientId]);
+			const { replaceBlocks, __unstableMarkNextChangeAsNotPersistent: markNotPersistent } = useDispatch('core/block-editor');
+			const hasBlock = !!block;
+
+			useEffect(() => {
+				if (!block) return;
+				const replacement = blocks.switchToBlockType(block, name);
+				if (!replacement || !replacement.length) return;
+				// No undo step back to a name nothing should save again.
+				if (typeof markNotPersistent === 'function') markNotPersistent();
+				replaceBlocks(clientId, replacement);
+			}, [hasBlock]);
+
+			return el(settings.edit, props);
+		};
+
+		// Super Duper 2 saved a block without its own save output as an empty wrapper,
+		// unless the block set `block-wrap` to ''. The current save is tried first.
+		const legacyWrapperSave = function(props) {
+			const attributes = props.attributes || {};
+			const align = { left: 'alignleft', center: 'aligncenter', right: 'alignright' }[attributes.alignment] || '';
+			return el(attributes.block_wrap || 'div', useBlockProps.save({ className: align }));
+		};
+
+		const aliasSettings = {
+			...settings,
+			supports: { ...(settings.supports || {}), inserter: false },
+			example: undefined,
+			transforms: {
+				to: [{
+					type: 'block',
+					blocks: [name],
+					transform: (attributes, innerBlocks) => createBlock(name, { ...attributes }, innerBlocks),
+				}],
+			},
+			deprecated: [{
+				attributes: { alignment: { type: 'string' }, block_wrap: { type: 'string' }, ...settings.attributes },
+				supports: settings.supports,
+				save: legacyWrapperSave,
+			}],
+			edit: AliasEdit,
+		};
+
+		aliases.forEach((alias) => {
+			if (typeof alias !== 'string' || alias === name || blocks.getBlockType(alias)) return;
+			window.sdRegisteredBlocks.add(alias);
+			registerBlockType(alias, aliasSettings);
+		});
+	}
+
 	window.registerSuperDuperBlock = function(config, ajaxNonce) {
 		if (!config || !config.name) return;
 		const { name, title, description, icon: iconString, category, keywords, arguments: argsConfig, options: blockOptions } = config;
@@ -1555,7 +1623,7 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 		// ++ END: Block Transforms Implementation
 
 		window.sdRegisteredBlocks.add(name);
-		registerBlockType(name, {
+		const blockSettings = {
 			apiVersion: blockOptions['block-api-version'],
 			title, description, icon: blockIcon, category, keywords,
 			attributes: blockAttributes,
@@ -2186,7 +2254,9 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 				}
 				return null;
 			}
-		});
+		};
+		registerBlockType(name, blockSettings);
+		registerSuperDuperBlockAliases(name, blockSettings, blockOptions['block-aliases']);
 	};
 
 })(window.wp); // MODIFICATION: Removed window.jQuery from the call.

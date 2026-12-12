@@ -148,6 +148,7 @@ trait GutenbergBlock {
                         'block-label'   => isset($this->options['block-label']) ? self::maybe_convert_legacy_label_to_template( $this->options['block-label'] ) : null,
                         'block-wrap'   => isset($this->options['block-wrap']) ? esc_attr( $this->options['block-wrap'] ) : null,
                         'editHook'   => isset($this->options['block-edit-hook']) ? esc_attr( $this->options['block-edit-hook'] ) : null,
+                        'block-aliases'   => \AyeCode\SuperDuper\BlockAliases::from_options( $this->options, $block_name ),
                         'block-api-version'   => isset($this->options['block-api-version']) ? $this->options['block-api-version'] : 3,//default to v3?  //@todo we can default to v2 if any issues shown
                         'editComponent'   => $edit_component_name,
                         'saveComponent'   => $save_component_name,

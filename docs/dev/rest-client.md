@@ -193,11 +193,14 @@ yourself (a search box that cancels the previous lookup), check for
 - On a 403 with the code `rest_cookie_invalid_nonce` the client fetches
   `nonceEndpoint` once, stores the new nonce in `AyeCodeApiSettings.nonce` and
   sends the request again. Requests that fail together share one refresh.
-- If the refresh gives no nonce, the request is sent again once **with no
-  nonce**, as an anonymous request, and later requests stay anonymous. This is
-  the case of a session that has ended: WordPress registers the refresh action
-  for logged-in users only, so the endpoint answers `0` with a 400.
-- A request is retried once at most. A second failure is rejected as it came.
+- If the refresh gives no nonce, gives the nonce that was just rejected, or
+  the new nonce is rejected too, the request is sent again once **with no
+  nonce**, as an anonymous request, and later requests on the page stay
+  anonymous. This covers a session that has ended, and a visitor served a page
+  cached while a logged-in user viewed it: WordPress registers the refresh
+  action for logged-in users only, so the endpoint answers `0` with a 400.
+- A request gets one refresh and one try with no nonce at most. A failure after
+  that is rejected as it came.
 - Requests are sent with `credentials: 'same-origin'`.
 
 After a login or a logout through REST, redirect or reload. The nonce on the

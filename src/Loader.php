@@ -56,6 +56,9 @@ class Loader {
 		// are in place before any rendering begins.
 		add_action( 'widgets_init', [ 'AyeCode\\SuperDuper\\Registry', 'boot' ], 99 );
 
+		// A block saved under a name it has since dropped renders under its current one.
+		add_filter( 'render_block_data', [ 'AyeCode\\SuperDuper\\BlockAliases', 'render_block_data' ] );
+
 		add_action( 'rest_api_init', [ 'AyeCode\\SuperDuper\\RestApi', 'register_routes' ] );
 		add_action( 'rest_api_init', [ 'AyeCode\\SuperDuper\\Ai\\RestApi', 'register_routes' ] );
 		add_action( 'rest_api_init', [ 'AyeCode\\SuperDuper\\DynamicData\\RestApi', 'register_routes' ] );

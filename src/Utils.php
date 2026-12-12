@@ -1483,11 +1483,11 @@ class Utils {
 			$sql .= ' LIMIT ' . $limit;
 		}
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sql is built above from
-		// literals plus %d placeholders; prepare() is applied here in both branches.
+		// $sql is built above from literals plus %d placeholders. prepare() needs at least
+		// one placeholder, so the query without excluded pages runs as it is.
 		$pages = $exclude_pages_placeholders
-			? $wpdb->get_results( $wpdb->prepare( $sql, ...$exclude_pages ) )
-			: $wpdb->get_results( $wpdb->prepare( $sql ) );
+			? $wpdb->get_results( $wpdb->prepare( $sql, ...$exclude_pages ) ) // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+			: $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 
 		$options = ! empty( $args['default_label'] ) ? array( '' => $args['default_label'] ) : array();
 
@@ -2242,7 +2242,8 @@ class Utils {
 			$str = substr( $str, 1 );
 		}
 
-		return strtok( $str, ' ' );
+		// A tag with no attributes ("[tag]") ends at the bracket, not at a space.
+		return (string) strtok( $str, ' ]' );
 	}
 
 	/**
