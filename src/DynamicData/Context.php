@@ -35,11 +35,27 @@ class Context {
 
 	public function post(): ?\WP_Post {
 		if ( false === $this->post ) {
-			$post       = get_post( $this->post_id );
+			$post = get_post( $this->post_id );
+
+			// A draft, pending or private post only resolves for someone who may read it.
+			if ( $post instanceof \WP_Post && ! is_post_status_viewable( get_post_status( $post ) ) && ! current_user_can( 'read_post', $post->ID ) ) {
+				$post = null;
+			}
+
 			$this->post = $post instanceof \WP_Post ? $post : null;
 		}
 
 		return $this->post;
+	}
+
+	/**
+	 * The post, for a tag that prints what a post password protects: its content and
+	 * custom fields. Null until the visitor has entered the password.
+	 */
+	public function readable_post(): ?\WP_Post {
+		$post = $this->post();
+
+		return $post && ! post_password_required( $post ) ? $post : null;
 	}
 
 	/**

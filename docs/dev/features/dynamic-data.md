@@ -199,6 +199,20 @@ Renderer::forget( 'listing_count', [ 'post_type' => 'gd_place' ] );
 
 Callbacks return raw values. The renderer escapes by `returns`: `esc_html` for text, `wp_kses_post` for html, `esc_url` for url, and a numeric cast for number. Fallback text is always `esc_html`. A tag cannot supply its own escaper. The final, escaped output passes through the `sd_dynamic_data_output` filter.
 
+A value never runs as a shortcode. The page is scanned for shortcodes after a tag is
+printed, and a value can come from a visitor (`{request_parameter}`) or from whoever
+wrote a title or a custom field, so the renderer puts a word joiner (U+2060, zero
+width) after each bracket that could open one. In a url value the brackets are
+percent-encoded, and in an html value only a registered shortcode is touched.
+
+## Who can read what
+
+A tag prints what the viewer could read on the post's own page and nothing more. A
+draft, pending or private post resolves to nothing unless the viewer has `read_post`
+for it. On a post with a password, `{post_content}` and `{post_meta}` print nothing
+until the password is entered; a callback for anything else a password protects
+takes the post from `$context->readable_post()` instead of `$context->post()`.
+
 ## Meta keys
 
 | Tag | Reads | Default rule |

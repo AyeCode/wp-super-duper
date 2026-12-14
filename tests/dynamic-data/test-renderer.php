@@ -118,3 +118,65 @@ wp_delete_post( $post_id, true );
 $modifiers_of = static fn( string $name ) => $schema['tags'][ array_search( $name, $names, true ) ]['modifiers'];
 SD_DD_Test::same( 'dates take no word limit', array( 'link', 'new_tab', 'fallback' ), $modifiers_of( 'post_date' ) );
 SD_DD_Test::same( 'fallback is listed last', array( 'words', 'link', 'new_tab', 'fallback' ), $modifiers_of( 'post_title' ) );
+
+SD_DD_Test::group( 'render/shortcodes' );
+
+// A value is scanned for shortcodes after it is printed, so it must not hold one.
+add_shortcode( 'sd_dd_probe', static fn() => 'RAN' );
+$inert = static fn( string $html ) => false === strpos( do_shortcode( do_shortcode( html_entity_decode( $html, ENT_QUOTES ) ) ), 'RAN' );
+$user  = get_current_user_id();
+$probe = wp_insert_post(
+	array(
+		'post_title'   => 'Hi [sd_dd_probe] &#91;sd_dd_probe&#93;',
+		'post_content' => '<p data-list="[1,2]">Body</p>',
+		'post_status'  => 'publish',
+	)
+);
+update_post_meta( $probe, 'note', '[sd_dd_probe]' );
+$probe_ctx = new Context( $probe );
+
+SD_DD_Test::same( 'a shortcode in a title does not run', true, $inert( Renderer::render( '{post_title}', $probe_ctx ) ) );
+SD_DD_Test::same( 'a shortcode in a custom field does not run', true, $inert( Renderer::render( '{post_meta:note}', $probe_ctx ) ) );
+SD_DD_Test::same( 'a shortcode in a fallback does not run', true, $inert( Renderer::render( "{post_meta:none @fallback:'[sd_dd_probe]'}", $probe_ctx ) ) );
+SD_DD_Test::same( 'the brackets are still printed', true, false !== strpos( Renderer::render( '{post_title}', $probe_ctx ), '[' ) );
+SD_DD_Test::same( 'brackets in markup that are not a shortcode are left alone', true, false !== strpos( Renderer::render( '{post_content}', $probe_ctx ), 'data-list="[1,2]"' ) );
+
+$_GET['sd_dd_q'] = '[sd_dd_probe]';
+$_REQUEST['sd_dd_q'] = '[sd_dd_probe]';
+SD_DD_Test::same( 'a shortcode in a request parameter does not run', true, $inert( Renderer::render( '{request_parameter:sd_dd_q}', $probe_ctx ) ) );
+unset( $_GET['sd_dd_q'], $_REQUEST['sd_dd_q'] );
+remove_shortcode( 'sd_dd_probe' );
+wp_delete_post( $probe, true );
+
+SD_DD_Test::group( 'render/access' );
+
+// What a visitor may not read on the post's own page, a tag does not print either.
+$make = static fn( string $status, string $password = '' ) => wp_insert_post(
+	array(
+		'post_title'    => 'Guarded',
+		'post_content'  => 'SECRET BODY',
+		'post_status'   => $status,
+		'post_password' => $password,
+		'meta_input'    => array( 'note' => 'SECRET NOTE' ),
+	)
+);
+$tags = '{post_title}|{post_content}|{post_meta:note}';
+$text = static fn( int $id ) => trim( wp_strip_all_tags( Renderer::render( $tags, new Context( $id ) ) ) );
+
+$locked  = $make( 'publish', 'hunter2' );
+$draft   = $make( 'draft' );
+$private = $make( 'private' );
+$open    = $make( 'publish' );
+
+wp_set_current_user( 0 );
+SD_DD_Test::same( 'password: content and custom fields are held back', false, strpos( $text( $locked ), 'SECRET' ) );
+SD_DD_Test::same( 'password: the title still prints', true, false !== strpos( $text( $locked ), 'Guarded' ) );
+SD_DD_Test::same( 'draft: nothing prints for a visitor', '||', $text( $draft ) );
+SD_DD_Test::same( 'private: nothing prints for a visitor', '||', $text( $private ) );
+SD_DD_Test::same( 'published: everything prints', true, false !== strpos( $text( $open ), 'SECRET BODY' ) && false !== strpos( $text( $open ), 'SECRET NOTE' ) );
+wp_set_current_user( $user );
+SD_DD_Test::same( 'draft: prints for a user who can read it', $user ? true : false, false !== strpos( $text( $draft ), 'SECRET BODY' ) );
+
+foreach ( array( $locked, $draft, $private, $open ) as $id ) {
+	wp_delete_post( $id, true );
+}

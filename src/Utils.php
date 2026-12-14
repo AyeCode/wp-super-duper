@@ -1593,8 +1593,36 @@ class Utils {
 	 * @return string Rendered HTML content.
 	 */
 	public static function get_page_content( $page_id ) {
-		$content = $page_id > 0 ? get_post_field( 'post_content', (int) $page_id ) : '';
+		static $rendering = [];
 
+		$page_id = (int) $page_id;
+		$page    = $page_id > 0 ? get_post( $page_id ) : null;
+		$content = '';
+
+		// The ID comes from a block setting, so anyone who can write a post chooses it:
+		// only a published page with no password is shown, never a draft or a private post.
+		// A page that shows itself, directly or through another, is rendered once.
+		if ( $page && 'page' === $page->post_type && 'publish' === $page->post_status && '' === $page->post_password && empty( $rendering[ $page_id ] ) ) {
+			$content = $page->post_content;
+		}
+
+		$rendering[ $page_id ] = true;
+
+		try {
+			return self::render_page_content( $content, $page_id );
+		} finally {
+			unset( $rendering[ $page_id ] );
+		}
+	}
+
+	/**
+	 * The body of get_page_content(), split out so the re-entry guard is always released.
+	 *
+	 * @param string $content The page's raw content, or '' when it may not be shown.
+	 * @param int    $page_id The page ID.
+	 * @return string Rendered HTML content.
+	 */
+	private static function render_page_content( string $content, int $page_id ): string {
 		$bypass_content = apply_filters( 'sd_bypass_page_content', '', $content, $page_id );
 		if ( $bypass_content ) {
 			return $bypass_content;
@@ -1690,7 +1718,9 @@ class Utils {
 					case 'message':
 						$valid_type = true;
 						if ( isset( $output_condition['message'] ) ) {
-							$content = '' != $output_condition['message'] ? __( stripslashes( $output_condition['message'] ), 'ayecode-connect' ) : $output_condition['message'];
+							// The message is written by whoever wrote the post, and it sits in JSON inside
+							// the block's JSON, where the filter WordPress runs on save cannot see its tags.
+							$content = wp_kses_post( stripslashes( (string) $output_condition['message'] ) );
 							if ( ! empty( $output_condition['message_type'] ) ) {
 								$content = aui()->alert(
 									[

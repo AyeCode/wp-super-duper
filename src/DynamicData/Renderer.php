@@ -85,7 +85,7 @@ class Renderer {
 		$fallback = isset( $modifiers['fallback'] ) ? (string) $modifiers['fallback'] : '';
 
 		if ( null === $value || false === $value || '' === $value || ! is_scalar( $value ) ) {
-			return esc_html( $fallback );
+			return self::no_shortcodes( esc_html( $fallback ) );
 		}
 
 		$returns = $def['returns'];
@@ -102,7 +102,7 @@ class Renderer {
 		$output = self::escape( $value, $returns );
 
 		if ( '' === $output ) {
-			return esc_html( $fallback );
+			return self::no_shortcodes( esc_html( $fallback ) );
 		}
 
 		if ( 'number' === $returns && ! empty( $modifiers['thousands'] ) ) {
@@ -131,7 +131,55 @@ class Renderer {
 		 * @param array   $args    Resolved args.
 		 * @param Context $context Render context.
 		 */
-		return (string) apply_filters( 'sd_dynamic_data_output', $output, $parsed, $args, $context );
+		return self::no_shortcodes( (string) apply_filters( 'sd_dynamic_data_output', $output, $parsed, $args, $context ), $returns );
+	}
+
+	/**
+	 * Make a resolved value inert to the shortcode parser.
+	 *
+	 * A tag's output lands in block content that WordPress scans for shortcodes
+	 * afterwards, and a value can come from a visitor ({request_parameter}) or from
+	 * someone who only wrote a title or a custom field.
+	 *
+	 * An entity is not enough: do_shortcode() itself turns `&#91;` back into a bracket
+	 * when it finishes, and blocks decode entities in their text before printing it.
+	 * So a word joiner (U+2060, zero width, no line break) goes after each bracket that
+	 * could open a shortcode. The text looks the same and no tag name follows the
+	 * bracket any more. In a URL the brackets are percent-encoded instead.
+	 *
+	 * @param string $output  Escaped tag output.
+	 * @param string $returns text | html | url | number.
+	 * @return string
+	 */
+	private static function no_shortcodes( string $output, string $returns = 'text' ): string {
+		if ( false === strpos( $output, '[' ) && false === strpos( $output, '&' ) ) {
+			return $output;
+		}
+
+		if ( 'url' === $returns ) {
+			return str_replace( [ '[', ']' ], [ '%5B', '%5D' ], $output );
+		}
+
+		// A bracket written as an entity, however many times it was encoded, is a bracket
+		// by the time a later pass reads it.
+		$output = (string) preg_replace( '/&(?:amp;)*(?:#0*91|#x0*5b|lbrack|lsqb);/i', '[', $output );
+
+		// Markup (a post's content, a description) can hold brackets that are not text,
+		// such as a JSON list in a data attribute, so there only a bracket that opens a
+		// registered shortcode is touched.
+		if ( 'html' === $returns ) {
+			global $shortcode_tags;
+
+			if ( empty( $shortcode_tags ) ) {
+				return $output;
+			}
+
+			$names = implode( '|', array_map( 'preg_quote', array_keys( $shortcode_tags ) ) );
+
+			return (string) preg_replace( '/\[(?=[\[\/]*(?:' . $names . ')(?![\w-]))/', "[\u{2060}", $output );
+		}
+
+		return (string) preg_replace( '/\[(?=[\[\/]*\w)/', "[\u{2060}", $output );
 	}
 
 	/**

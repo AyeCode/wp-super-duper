@@ -427,6 +427,11 @@ per request. Filter: `sd_get_template_part_by_slug`.
 The content of a page with shortcodes and blocks rendered. Filters: `sd_bypass_page_content`
 (return a non-empty string to replace the content before rendering) and `sd_get_page_content`.
 
+Only a published page with no password is shown: the ID usually comes from a block
+setting, so whoever wrote the post chooses it. Any other post gives an empty string
+(the two filters still run, so a product can supply content of its own). A page that
+shows itself, directly or through another page, is rendered once.
+
 ### `sd_get_template_part_content( $template_part )`
 
 The same for a template part, by slug. Filters: `sd_bypass_template_part_content` and

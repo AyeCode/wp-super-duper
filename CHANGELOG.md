@@ -1,6 +1,12 @@
 # Changelog
 
 ## [3.0.10-beta] — 2026-09-TBD
+- Security: a block visibility message is filtered as post HTML before it is printed; a contributor could store script in it, because the message sits in JSON inside the block's JSON where the filter WordPress runs on save cannot see it - FIXED
+- Security: a value printed by a dynamic data tag can no longer run a shortcode; a visitor could run any registered shortcode through `{request_parameter}`, and an author through a title or a custom field - FIXED
+- Security: the background video script only loads a YouTube or Vimeo player address and an http or https file; any element with the `bg-media-video` class could make it load a `javascript:` address - FIXED
+- Security: `Permissions::public_request()` refuses a GET that asks to be run as another method (`?_method=POST` or `X-HTTP-Method-Override`) when it has no `Origin` header; another site could run a visitor route that way without sending a POST - FIXED
+- Security: the "show a page" visibility output and `sd_get_page_content()` only show a published page with no password, and a page that shows itself is rendered once; a contributor could print any draft or private post by its ID - FIXED
+- Security: dynamic data tags print nothing for a post the viewer may not read, and `{post_content}` and `{post_meta}` print nothing until a post's password is entered - FIXED
 - Widget form: a field's `custom_attributes` are escaped as HTML attributes, the shortcode inserter's button labels and nonces are escaped, and the template page list no longer calls `prepare()` on a query with no placeholder, which raised a notice on a site with no front page set - FIXED
 - Code formatted to the coding standard, with Yoda conditions, dead code removed and the reason noted wherever output is printed without an escaping function; no change to what any block prints - CHANGED
 - Abilities: Super Duper's own routes are offered as abilities through the bridge (`src/Abilities/Map.php`): `super-duper/blocks-list`, `blocks-get`, `ai-catalog`, `ai-schemas`, `ai-vocabulary` and `ai-convert`; filter `ayecode_sd_abilities` removes one - ADDED

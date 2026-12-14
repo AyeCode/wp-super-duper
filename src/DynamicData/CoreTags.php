@@ -261,7 +261,7 @@ class CoreTags {
 	 * @return string|null
 	 */
 	public static function post_content( array $args, Context $context ) {
-		$post = $context->post();
+		$post = $context->readable_post();
 		if ( ! $post || isset( self::$rendering_content[ $post->ID ] ) ) {
 			return null;
 		}
@@ -300,7 +300,7 @@ class CoreTags {
 	 * @return string|int|float|null
 	 */
 	public static function post_meta( array $args, Context $context ) {
-		$post = $context->post();
+		$post = $context->readable_post();
 
 		return $post ? self::meta_value( 'post', $post->ID, (string) $args['key'] ) : null;
 	}

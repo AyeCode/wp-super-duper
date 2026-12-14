@@ -43,9 +43,25 @@
 		}
 	}
 
+	// The only players this script loads. Any element can carry the class and the
+	// data attributes, including one typed into a post, so the address is checked here.
+	var players = /^https:\/\/(www\.youtube-nocookie\.com\/embed\/|player\.vimeo\.com\/video\/)/;
+
+	function isHttp( url ) {
+		try {
+			return /^https?:$/.test( new URL( url, window.location.href ).protocol );
+		} catch ( e ) {
+			return false;
+		}
+	}
+
 	function embed( el ) {
 		var frame = document.createElement( 'iframe' );
-		var src   = el.dataset.embed;
+		var src   = el.dataset.embed || '';
+
+		if ( ! players.test( src ) ) {
+			return;
+		}
 
 		if ( 'youtube' === el.dataset.provider ) {
 			src += '&origin=' + encodeURIComponent( window.location.origin );
@@ -89,6 +105,10 @@
 
 		if ( 'VIDEO' === el.tagName ) {
 			if ( ! el.getAttribute( 'src' ) ) {
+				if ( ! isHttp( el.dataset.src || '' ) ) {
+					return;
+				}
+
 				el.addEventListener( 'playing', function () {
 					show( el );
 				}, { once: true } );

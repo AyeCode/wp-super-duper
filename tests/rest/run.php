@@ -69,6 +69,26 @@ $foreign = 'https://evil.example';
 unset( $_SERVER['HTTP_ORIGIN'] );
 $same( 'origin: absent is allowed', true, Permissions::public_request() );
 
+// A GET that asks to be run as a POST: what another site's link or image can send.
+$method_before             = $_SERVER['REQUEST_METHOD'] ?? null;
+$_SERVER['REQUEST_METHOD'] = 'GET';
+$_GET['_method']           = 'POST';
+$same( 'origin: absent on a GET run as POST is a 403', array( 'ayecode_rest_forbidden_origin', 403 ), $error_of( Permissions::public_request( new WP_REST_Request( 'POST', '/x/v1/y' ) ) ) );
+unset( $_GET['_method'] );
+$_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'] = 'DELETE';
+$same( 'origin: absent on a GET with a method override header is a 403', array( 'ayecode_rest_forbidden_origin', 403 ), $error_of( Permissions::public_request( new WP_REST_Request( 'DELETE', '/x/v1/y' ) ) ) );
+unset( $_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'] );
+$same( 'origin: absent on a POST dispatched inside a GET page is allowed', true, Permissions::public_request( new WP_REST_Request( 'POST', '/x/v1/y' ) ) );
+$_SERVER['REQUEST_METHOD'] = 'POST';
+$same( 'origin: absent on a real POST (an app) is allowed', true, Permissions::public_request( new WP_REST_Request( 'POST', '/x/v1/y' ) ) );
+$_SERVER['REQUEST_METHOD'] = 'GET';
+$same( 'origin: absent on a real GET is allowed', true, Permissions::public_request( new WP_REST_Request( 'GET', '/x/v1/y' ) ) );
+if ( null === $method_before ) {
+	unset( $_SERVER['REQUEST_METHOD'] );
+} else {
+	$_SERVER['REQUEST_METHOD'] = $method_before;
+}
+
 $_SERVER['HTTP_ORIGIN'] = $home;
 $same( 'origin: the site itself is allowed', true, Permissions::public_request() );
 

@@ -22,9 +22,10 @@ class Permissions {
 	 * The Origin check for a route that anonymous visitors may call.
 	 *
 	 * A request that carries an `Origin` header WordPress does not allow is
-	 * refused. A request with no `Origin` header is allowed: browsers always
-	 * send one on a cross-site `fetch` POST, so an attacker's page cannot leave
-	 * it out, while mobile apps and server-side integrations send none.
+	 * refused. A request with no `Origin` header is allowed, because mobile apps
+	 * and server-side integrations send none, with one exception: a GET that asks
+	 * to be run as another method. Browsers send `Origin` on every cross-site
+	 * POST, but not on a GET, and WordPress would run `?_method=POST` as a POST.
 	 *
 	 * This stops cross-site posts (including login CSRF) and never goes stale
 	 * on a cached page, which a logged-out nonce does. It is not bot
@@ -50,13 +51,52 @@ class Permissions {
 
 		// No header at all: an app, a server-side integration or a same-origin GET.
 		if ( '' === $origin ) {
-			return true;
+			return self::is_overridden_get( $request ) ? self::forbidden() : true;
 		}
 
 		if ( is_allowed_http_origin( $origin ) || self::is_own_origin( $origin ) ) {
 			return true;
 		}
 
+		return self::forbidden();
+	}
+
+	/**
+	 * Whether a request with no `Origin` header is a GET made to run as another method.
+	 *
+	 * A browser leaves `Origin` off a plain GET: a link, an image, a form with
+	 * method get. WordPress lets `?_method=POST` (or the X-HTTP-Method-Override
+	 * header) turn that GET into any method, so another site's page could run a
+	 * visitor route without ever sending a POST. Nothing legitimate needs it: this
+	 * package's client and every form send the real method.
+	 *
+	 * Only the request the browser sent is judged. A route dispatched inside PHP
+	 * (rest_do_request(), an ability) carries no override and is left alone.
+	 *
+	 * @param \WP_REST_Request|null $request The request, when the caller has one.
+	 * @return bool
+	 */
+	private static function is_overridden_get( $request ) {
+		if ( ! $request instanceof \WP_REST_Request || in_array( strtoupper( (string) $request->get_method() ), [ 'GET', 'HEAD' ], true ) ) {
+			return false;
+		}
+
+		$sent = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : '';
+
+		if ( ! in_array( $sent, [ 'GET', 'HEAD' ], true ) ) {
+			return false;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only checks that the override is present.
+		return isset( $_GET['_method'] ) || isset( $_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'] );
+	}
+
+	/**
+	 * The error for a request that is refused.
+	 *
+	 * @return \WP_Error
+	 */
+	private static function forbidden() {
 		return new \WP_Error(
 			'ayecode_rest_forbidden_origin',
 			__( 'Sorry, requests from this origin are not allowed.', 'ayecode-connect' ),

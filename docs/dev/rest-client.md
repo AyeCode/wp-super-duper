@@ -221,7 +221,10 @@ The permission check for a route that anonymous visitors may call. Returns
 `true`, or a `WP_Error` with code `ayecode_rest_forbidden_origin` and status
 `403` when the request carries an `Origin` header that
 [`is_allowed_http_origin()`](https://developer.wordpress.org/reference/functions/is_allowed_http_origin/)
-rejects. A request with no `Origin` header is allowed.
+rejects. A request with no `Origin` header is allowed, with one exception: a GET
+that asks to be run as another method (`?_method=POST` or the
+`X-HTTP-Method-Override` header) is refused, because a browser sends no `Origin`
+on a cross-site GET and WordPress would run it as a POST.
 
 It takes the argument WordPress passes to a `permission_callback`, so it can be
 used directly:
