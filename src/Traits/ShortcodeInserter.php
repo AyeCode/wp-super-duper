@@ -76,15 +76,16 @@ trait ShortcodeInserter {
 			<div id='sd-shortcode-output-actions'>
 				<?php if ( '' != $editor_id ) : ?>
 					<button class="button sd-insert-shortcode-button" onclick="sd_insert_shortcode(<?php if ( ! empty( $editor_id ) ) {
-						echo "'" . esc_js( $editor_id ) . "'"; } ?>)"><?php _e( 'Insert shortcode', 'ayecode-connect' ); ?></button>
+						echo "'" . esc_js( $editor_id ) . "'"; } ?>)"><?php esc_html_e( 'Insert shortcode', 'ayecode-connect' ); ?></button>
 				<?php endif; ?>
-				<button class="button" onclick="sd_copy_to_clipboard()"><?php _e( 'Copy shortcode', 'ayecode-connect' ); ?></button>
+				<button class="button" onclick="sd_copy_to_clipboard()"><?php esc_html_e( 'Copy shortcode', 'ayecode-connect' ); ?></button>
 			</div>
 		</div>
 		<?php
 		$html = ob_get_clean();
 
 		if ( wp_doing_ajax() ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The picker markup buffered above, escaped where it is built.
 			echo $html;
 			$should_die = true;
 			$dont_die   = [ 'parent_tag', 'avia_request' ];
@@ -161,6 +162,7 @@ trait ShortcodeInserter {
 			echo '<span id="insert-media-button">';
 		}
 
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The button's own markup, built in shortcode_button().
 		echo self::shortcode_button( 'this', 'true' );
 
 		if ( function_exists( 'cornerstone_plugin_init' ) && ! is_admin() ) {
@@ -178,12 +180,13 @@ trait ShortcodeInserter {
 	 * @return string The button HTML.
 	 */
 	public static function shortcode_button( $id = '', $search_for_id = '' ) {
+		// Both are JavaScript expressions, not strings: `this`, `true`, or an id quoted by the calling script.
+		$picker_args = $id . ( $search_for_id ? ',' . $search_for_id : '' );
+
 		ob_start();
 		?>
 		<span class="sd-lable-shortcode-inserter">
-			<a onclick="sd_ajax_get_picker(<?php echo $id;
-			if ( $search_for_id ) {
-				echo ',' . $search_for_id; } ?>);" href="#TB_inline?width=100%&amp;height=550&amp;inlineId=super-duper-content-ajaxed" class="thickbox button super-duper-content-open" title="<?php esc_attr_e( 'Add Shortcode', 'ayecode-connect' ); ?>">
+			<a onclick="sd_ajax_get_picker(<?php echo $picker_args; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JavaScript expressions from the caller, see above. ?>);" href="#TB_inline?width=100%&amp;height=550&amp;inlineId=super-duper-content-ajaxed" class="thickbox button super-duper-content-open" title="<?php esc_attr_e( 'Add Shortcode', 'ayecode-connect' ); ?>">
 				<span style="vertical-align: middle;line-height: 18px;font-size: 20px;" class="dashicons dashicons-screenoptions"></span>
 			</a>
 			<div id="super-duper-content-ajaxed" style="display:none;"><span><?php esc_html_e( 'Loading', 'ayecode-connect' ); ?></span></div>
@@ -213,6 +216,7 @@ trait ShortcodeInserter {
 		?>
 		<script>
 			<?php if ( ! empty( $insert_shortcode_function ) ) {
+				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- A JavaScript function body passed in by the page builder integration.
 				echo $insert_shortcode_function;
 			} else { ?>
 			function sd_insert_shortcode($editor_id) {
@@ -266,7 +270,7 @@ trait ShortcodeInserter {
 				const data = {
 					'action': 'super_duper_get_widget_settings',
 					'shortcode': shortcode,
-					'_ajax_nonce': '<?php echo wp_create_nonce( 'super_duper_output_shortcode' ); ?>'
+					'_ajax_nonce': '<?php echo esc_js( wp_create_nonce( 'super_duper_output_shortcode' ) ); ?>'
 				};
 				jQuery.post(ajaxurl, data, function(response) {
 					const settingsDiv = jQuery('#TB_ajaxContent .sd-shortcode-settings');
@@ -340,7 +344,7 @@ trait ShortcodeInserter {
 				const data = {
 					'action': 'super_duper_get_picker',
 					'editor_id': id,
-					'_ajax_nonce': '<?php echo wp_create_nonce( 'super_duper_picker' ); ?>'
+					'_ajax_nonce': '<?php echo esc_js( wp_create_nonce( 'super_duper_picker' ) ); ?>'
 				};
 				jQuery.post(ajaxurl, data, function(response) {
 					jQuery('#TB_ajaxContent').html(response);
@@ -350,6 +354,7 @@ trait ShortcodeInserter {
 			}
 
 			function sd_shortcode_button(id) {
+				<?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The button's own markup, built in shortcode_button(). ?>
 				return id ? '<?php echo self::shortcode_button( "\\'' + id + '\\'" ); ?>' : '<?php echo self::shortcode_button(); ?>';
 			}
 

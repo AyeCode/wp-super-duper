@@ -290,7 +290,7 @@ trait Utilities {
 				if ( is_array( $val ) ) {
 					$attributes .= $key . ': {' . $this->array_to_attributes( $val, $html ) . '},';
 				} else {
-					$attributes .= $html ? " $key='$val' " : "'$key': '$val',";
+					$attributes .= $html ? ' ' . esc_attr( $key ) . "='" . esc_attr( $val ) . "' " : "'$key': '$val',";
 				}
 			}
 		}
@@ -319,6 +319,7 @@ trait Utilities {
 	 * @return bool True if it's a block content AJAX call.
 	 */
 	public function is_block_content_call() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only detects which request this is; the handler checks the nonce.
 		return wp_doing_ajax() && isset( $_REQUEST['action'] ) && 'super_duper_output_shortcode' == $_REQUEST['action'];
 	}
 
@@ -326,6 +327,7 @@ trait Utilities {
 	 * Handle media_buttons hook to prevent conflicts.
 	 */
 	public function wp_media_buttons() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only detects the UpSolution builder request; nothing is changed.
 		if ( defined( 'US_CORE_DIR' ) && ! empty( $_REQUEST['action'] ) && 'us_ajax_hb_get_ebuilder_html' == $_REQUEST['action'] ) {
 			\AyeCode\SuperDuper\State::$insert_button_done = true;
 		}

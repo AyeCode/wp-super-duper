@@ -106,7 +106,9 @@ class BricksElement extends \Bricks\Element {
 
 		do_action( 'super_duper_before_render_bricks_element', $settings, $this->widget, $this );
 
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Bricks returns the attribute string already escaped.
 		echo '<div ' . $this->render_attributes( '_root' ) . '>';
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The block's rendered HTML, escaped where it is built.
 		echo $this->widget->output( $settings );
 		echo '</div>';
 	}
@@ -240,6 +242,7 @@ class BricksElement extends \Bricks\Element {
 add_action(
 	'wp_enqueue_scripts',
 	function () {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only detects the Bricks builder screen; nothing is changed.
 		if ( isset( $_GET['bricks'] ) && $_GET['bricks'] && bricks_is_builder_main() ) {
 			wp_add_inline_script(
 				'bricks-builder',

@@ -24,6 +24,7 @@ trait WidgetForm {
 	 */
 	public function form( $instance ) {
 		$this->instance = $instance;
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed markup around an esc_attr() value.
 		echo $this->widget_advanced_toggle();
 		echo '<p>' . esc_html( $this->options['widget_ops']['description'] ) . '</p>';
 		$arguments_raw = $this->get_arguments();
@@ -38,6 +39,7 @@ trait WidgetForm {
 					$hide       = $panel_count ? ' style="display:none;" ' : '';
 					$icon_class = $panel_count ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
 					echo "<button onclick='jQuery(this).find(\"i\").toggleClass(\"fas fa-chevron-up fas fa-chevron-down\");jQuery(this).next().slideToggle();' type='button' class='sd-toggle-group-button'>" . esc_html( $key ) . " <i style='float:right;' class='" . esc_attr( $icon_class ) . "'></i></button>";
+					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $hide is a fixed style attribute or empty.
 					echo "<div class='sd-toggle-group' " . $hide . '>';
 					foreach ( $args as $k => $a ) {
 						$this->widget_inputs_row_start( $k, $a );
@@ -82,6 +84,11 @@ trait WidgetForm {
 		}
 		return $instance;
 	}
+
+	// The form fields below print pieces that are escaped where they are built: the placeholder
+	// and custom attributes (esc_attr), the title (esc_html or a fixed svg), the description
+	// (wp_kses_post), selected() and the element_require string (esc_attr).
+	// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
 
 	/**
 	 * Builds the individual inputs for the widget options form.
@@ -199,6 +206,8 @@ trait WidgetForm {
 			}
 		}
 	}
+	// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
+
 	public function widget_inputs_row_end( $key, $args ) {
 		if ( ! empty( $args['row'] ) ) {
 				// Maybe close

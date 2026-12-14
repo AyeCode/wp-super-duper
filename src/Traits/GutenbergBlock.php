@@ -357,7 +357,7 @@ JS;
 					...customFunctions
 				} = props;
 
-				return <?php echo $elements; ?>;
+				return <?php echo $elements; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JavaScript source built from the block definition. ?>;
 			}
 
 			window.sdBlockEditComponents['<?php echo esc_js( $name ); ?>'] = <?php echo esc_js( $name ); ?>;
@@ -407,7 +407,7 @@ JS;
 					...globals
 
 				} = props;
-				return <?php echo $elements; ?>;
+				return <?php echo $elements; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JavaScript source built from the block definition. ?>;
 			}
 
 			window.sdBlockSaveComponents['<?php echo esc_js( $name ); ?>'] = <?php echo esc_js( $name ); ?>;
@@ -532,6 +532,11 @@ JS;
 
 		return $tabs;
 	}
+
+	// The methods below print JavaScript source for the block editor, built from the block's own
+	// definition (its block-output template, row and tab settings). The values are written by the
+	// block's developer, never read from a request, and escaping them as HTML would break the script.
+	// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
 
 	public function block_row_start( $key, $args ) {
 		// check for row
@@ -873,4 +878,5 @@ JS;
 			}
 		}
 	}
+	// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 }

@@ -48,6 +48,9 @@ class Utils {
 	 * @return bool
 	 */
 	public static function is_preview(): bool {
+		// These request flags only tell which page builder is asking, so a block can show its
+		// preview. Nothing is changed on the strength of them, and each builder verifies its own request.
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended
 		// Check for Elementor
 		if ( isset( $_REQUEST['elementor-preview'] ) || ( is_admin() && isset( $_REQUEST['action'] ) && 'elementor' == $_REQUEST['action'] ) || ( isset( $_REQUEST['action'] ) && 'elementor_ajax' == $_REQUEST['action'] ) ) {
 			return true;
@@ -94,6 +97,7 @@ class Utils {
 		}
 
 		return false;
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 
 	/**
@@ -1505,16 +1509,20 @@ class Utils {
 
 		$sql .= ' ORDER BY post_title ASC';
 
-		$limit = (int) apply_filters( 'sd_template_page_options_limit', 500, $args );
+		$values = $exclude_pages;
+		$limit  = (int) apply_filters( 'sd_template_page_options_limit', 500, $args );
 		if ( $limit > 0 ) {
-			$sql .= ' LIMIT ' . $limit;
+			$sql     .= ' LIMIT %d';
+			$values[] = $limit;
 		}
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sql is built above from
-		// literals plus %d placeholders; prepare() is applied here in both branches.
-		$pages = $exclude_pages_placeholders
-			? $wpdb->get_results( $wpdb->prepare( $sql, ...$exclude_pages ) )
-			: $wpdb->get_results( $wpdb->prepare( $sql ) );
+		// $sql is built above from literals and %d placeholders only. prepare() refuses a
+		// query with no placeholder, so it is skipped when there is nothing to bind.
+		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared
+		$pages = $values
+			? $wpdb->get_results( $wpdb->prepare( $sql, ...$values ) )
+			: $wpdb->get_results( $sql );
+		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
 
 		$options = ! empty( $args['default_label'] ) ? [ '' => $args['default_label'] ] : [];
 

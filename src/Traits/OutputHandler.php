@@ -91,6 +91,7 @@ trait OutputHandler {
 				$content = \AyeCode\SuperDuper\Utils::decode_shortcodes( $content );
 			}
 
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The shortcode's rendered HTML for the editor preview.
 			echo $content;
 		}
 		wp_die();
@@ -206,15 +207,19 @@ trait OutputHandler {
 			$before_widget = ! empty( $args['before_widget'] ) ? str_replace( $class_original, $class, $args['before_widget'] ) : '';
 			$before_widget = apply_filters( 'wp_super_duper_before_widget', $before_widget, $args, $instance, $this );
 			$before_widget = apply_filters( 'wp_super_duper_before_widget_' . $this->base_id, $before_widget, $args, $instance, $this );
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Sidebar markup from the theme's register_sidebar().
 			echo $before_widget;
 
 			if ( $this->is_elementor_widget_output() ) {
 				$class = apply_filters( 'wp_super_duper_div_classname', $class, $args, $this );
 				$attrs = apply_filters( 'wp_super_duper_div_attrs', '', $args, $this );
+				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $attrs is an attribute string from the wp_super_duper_div_attrs filter.
 				echo "<span class='" . esc_attr( $class ) . "' " . $attrs . '>';
 			}
 
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- output_title() returns it through wp_kses_post().
 			echo $this->output_title( $args, $instance );
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The block's rendered HTML, escaped where it is built.
 			echo $output;
 
 			if ( $this->is_elementor_widget_output() ) {
@@ -224,14 +229,18 @@ trait OutputHandler {
 			$after_widget = ! empty( $args['after_widget'] ) ? $args['after_widget'] : '';
 			$after_widget = apply_filters( 'wp_super_duper_after_widget', $after_widget, $args, $instance, $this );
 			$after_widget = apply_filters( 'wp_super_duper_after_widget_' . $this->base_id, $after_widget, $args, $instance, $this );
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Sidebar markup from the theme's register_sidebar().
 			echo $after_widget;
 
 		} elseif ( \AyeCode\SuperDuper\Utils::is_preview() && empty( $output ) ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed markup around an esc_html() name.
 			echo $this->preview_placeholder_text( '{{' . $this->base_id . '}}' );
 		} elseif ( $output && $no_wrap ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The block's rendered HTML, escaped where it is built.
 			echo $output;
 		}
 		$final_output = ob_get_clean();
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The widget's finished HTML, each part escaped where it is built.
 		echo apply_filters( 'wp_super_duper_widget_output', $final_output, $instance, $args, $this );
 	}
 
@@ -516,7 +525,10 @@ trait OutputHandler {
 	 * @return string The placeholder HTML.
 	 */
 	public function preview_placeholder_text( $name = '' ) {
-		return "<div style='background:#0185ba33;padding: 10px;border: 4px #ccc dashed;'>" . sprintf( esc_html__( 'Placeholder for: %s', 'ayecode-connect' ), esc_html( $name ) ) . '</div>';
+		/* translators: %s: the block's placeholder name. */
+		$text = sprintf( esc_html__( 'Placeholder for: %s', 'ayecode-connect' ), esc_html( $name ) );
+
+		return "<div style='background:#0185ba33;padding: 10px;border: 4px #ccc dashed;'>" . $text . '</div>';
 	}
 
 	/**

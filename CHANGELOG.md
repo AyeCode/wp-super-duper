@@ -1,6 +1,8 @@
 # Changelog
 
 ## [3.0.10-beta] — 2026-09-TBD
+- Widget form: a field's `custom_attributes` are escaped as HTML attributes, the shortcode inserter's button labels and nonces are escaped, and the template page list no longer calls `prepare()` on a query with no placeholder, which raised a notice on a site with no front page set - FIXED
+- Code formatted to the coding standard, with Yoda conditions, dead code removed and the reason noted wherever output is printed without an escaping function; no change to what any block prints - CHANGED
 - Abilities: Super Duper's own routes are offered as abilities through the bridge (`src/Abilities/Map.php`): `super-duper/blocks-list`, `blocks-get`, `ai-catalog`, `ai-schemas`, `ai-vocabulary` and `ai-convert`; filter `ayecode_sd_abilities` removes one - ADDED
 - REST: the two routes that return HTML are under `/render/` (`ayecode/v3/render/dynamic-data-preview` and `ayecode/v3/render/ai-blocks`), and every route argument declares its type and description and is validated against it - CHANGED
 - AI schema: the block title's styling (size, color, weight, border, spacing) is left out of the catalog and sent with the block's own schema like every other style setting; it was most of a titled block's catalog entry, and the catalog for 113 blocks drops from 245 KB to 124 KB - CHANGED
