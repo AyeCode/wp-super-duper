@@ -806,13 +806,7 @@ class Utils {
 			}
 		}
 
-		if ( ! empty( $args['sticky_offset_top'] ) && $args['sticky_offset_top'] !== '' ) {
-			$styles['top'] = absint( $args['sticky_offset_top'] ) . 'px';
-		}
-
-		if ( ! empty( $args['sticky_offset_bottom'] ) && $args['sticky_offset_bottom'] !== '' ) {
-			$styles['bottom'] = absint( $args['sticky_offset_bottom'] ) . 'px';
-		}
+		$styles = array_merge( $styles, self::sticky_offset_styles( $args ) );
 
 		// A custom size or color stays saved after its select moves off "custom", so it only
 		// applies while the select says so. Callers that pass the custom value alone still get it.
@@ -852,6 +846,52 @@ class Utils {
 		}
 
 		return $style_string;
+	}
+
+	/**
+	 * The sticky offset declarations for build_aui_styles().
+	 *
+	 * The mobile value is a plain `top` or `bottom`, exactly as it was before the offsets
+	 * took a value per screen, so content saved with one value is unchanged. An inline
+	 * style cannot hold a media query, so the tablet and desktop values are printed as
+	 * custom properties and a rule in the AyeCode UI stylesheet applies them from 768px
+	 * and 992px. The top offset also repeats its mobile value as a custom property once
+	 * a larger screen has one: that rule adds the admin toolbar height to it.
+	 *
+	 * Keep in sync with sd_sticky_offset_styles() in src/Assets/BlockEditorAssets.php.
+	 *
+	 * @param array $args Settings array from a widget/shortcode instance.
+	 * @return array<string, string> CSS property => value.
+	 */
+	private static function sticky_offset_styles( array $args ): array {
+		$styles = [];
+
+		foreach ( [ 'top', 'bottom' ] as $side ) {
+			$key    = 'sticky_offset_' . $side;
+			$base   = ! empty( $args[ $key ] ) ? absint( $args[ $key ] ) . 'px' : '';
+			$larger = [];
+
+			foreach ( [ 'md', 'lg' ] as $size ) {
+				$value = $args[ $key . '_' . $size ] ?? '';
+
+				// 0 is a value here: it takes a larger screen back to no offset.
+				if ( is_numeric( $value ) ) {
+					$larger[ '--aui-sticky-' . $side . '-' . $size ] = absint( $value ) . 'px';
+				}
+			}
+
+			if ( '' !== $base ) {
+				$styles[ $side ] = $base;
+
+				if ( 'top' === $side && $larger ) {
+					$styles['--aui-sticky-top'] = $base;
+				}
+			}
+
+			$styles = array_merge( $styles, $larger );
+		}
+
+		return $styles;
 	}
 
 	/**

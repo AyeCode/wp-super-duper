@@ -111,7 +111,7 @@ When using `border_group()` with a prefix, the condition is updated automaticall
 |---|---|
 | `container( array $overwrite = [] )` | Container width / type select |
 | `position( array $overwrite = [] )` | Position class select (static, relative, absolute, fixed, sticky) |
-| `sticky_offset( string $side, array $overwrite = [] )` | Sticky offset number — `$side`: `'top'` or `'bottom'` |
+| `sticky_offset( string $side, array $overwrite = [] )` | Sticky offset number, `$side`: `'top'` or `'bottom'`. Pass `'device_type' => 'Tablet'` or `'Desktop'` in `$overwrite` for the `_md` and `_lg` variants |
 | `col( array $overwrite = [] )` | Bootstrap column width select |
 | `row_cols( array $overwrite = [] )` | Row columns select |
 | `absolute_position( array $overwrite = [] )` | Absolute position select |

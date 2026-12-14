@@ -237,6 +237,7 @@ produce inline styles:
 | `bg_image_fixed` | `background-attachment` | none needed |
 | `bg_image_xy` | `background-position` | numeric |
 | `sticky_offset_top`, `sticky_offset_bottom` | `top`, `bottom` | integer |
+| `sticky_offset_top_md`, `sticky_offset_top_lg`, `sticky_offset_bottom_md`, `sticky_offset_bottom_lg` | `--aui-sticky-top-md` and so on, custom properties the AyeCode UI stylesheet applies from 768px and 992px | integer |
 | `font_size_custom` | `font-size` in rem | numeric |
 | `text_color_custom` | `color` | color |
 | `font_line_height` | `line-height` | length |

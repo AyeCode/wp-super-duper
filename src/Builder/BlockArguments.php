@@ -461,15 +461,23 @@ class BlockArguments {
 	}
 
 	/**
-	 * Add sticky-offset fields (top and bottom offsets, shown when position is sticky).
+	 * Add sticky-offset fields (top and bottom offsets, shown when position is sticky),
+	 * each with a mobile, tablet (_md) and desktop (_lg) value.
 	 *
 	 * @param string $prefix   Optional prefix for field keys.
 	 * @param array  $overwrite Per-field overwrite config.
 	 * @return static
 	 */
 	public function add_sticky_offset_group( string $prefix = '', array $overwrite = [] ): self {
-		$this->fields[ $prefix . 'sticky_offset_top' ]    = LayoutFields::sticky_offset( 'top', $overwrite );
-		$this->fields[ $prefix . 'sticky_offset_bottom' ] = LayoutFields::sticky_offset( 'bottom', $overwrite );
+		$devices = [ '' => 'Mobile', '_md' => 'Tablet', '_lg' => 'Desktop' ];
+
+		foreach ( $devices as $suffix => $device ) {
+			$device_overwrite = array_merge( $overwrite, [ 'device_type' => $device ] );
+
+			$this->fields[ $prefix . 'sticky_offset_top' . $suffix ]    = LayoutFields::sticky_offset( 'top', $device_overwrite );
+			$this->fields[ $prefix . 'sticky_offset_bottom' . $suffix ] = LayoutFields::sticky_offset( 'bottom', $device_overwrite );
+		}
+
 		return $this;
 	}
 

@@ -108,11 +108,23 @@ final class LayoutFields {
 	/**
 	 * Sticky offset number input for one side.
 	 *
+	 * Pass 'device_type' => 'Tablet' or 'Desktop' in $overwrite for the per-screen variants.
+	 * A screen with no value uses the next smaller one that has a value.
+	 *
 	 * @param string $side      'top' | 'bottom'
 	 * @param array  $overwrite Field config overrides.
 	 * @return array
 	 */
 	public static function sticky_offset( string $side, array $overwrite = [] ): array {
+		$device_size = '';
+		if ( ! empty( $overwrite['device_type'] ) ) {
+			if ( 'Tablet' === $overwrite['device_type'] ) {
+				$device_size = '_md';
+			} elseif ( 'Desktop' === $overwrite['device_type'] ) {
+				$device_size = '_lg';
+			}
+		}
+
 		$defaults = [
 			'type'            => 'number',
 			'title'           => __( 'Sticky offset', 'ayecode-connect' ),
@@ -120,7 +132,7 @@ final class LayoutFields {
 			'desc_tip'        => true,
 			'group'           => 'wrapper-styles',
 			'element_require' => '[%position%]=="position-sticky" || [%position%]=="sticky-top"',
-			'ai-desc'         => 'Pixels from the viewport edge, e.g. the height of a sticky header above.',
+			'ai-desc'         => 'Pixels from the viewport edge, usually the height of the sticky header above. Header height can differ per screen: the unsuffixed value is mobile and up, _md is 768px and up, _lg is 992px and up, and an empty one uses the next smaller.',
 		];
 
 		if ( 'top' === $side ) {
@@ -128,6 +140,7 @@ final class LayoutFields {
 			$defaults['icon']  = 'box-top';
 			$defaults['row']   = [
 				'title' => __( 'Sticky offset', 'ayecode-connect' ),
+				'desc'  => __( 'Usually the height of the sticky header above. A header can be a different height on each screen size, so set the offset for each.', 'ayecode-connect' ),
 				'key'   => 'sticky-offset',
 				'open'  => true,
 				'class' => 'text-center',
@@ -146,7 +159,7 @@ final class LayoutFields {
 		$clean = $overwrite;
 		unset( $clean['device_type'] );
 		if ( empty( $clean ) ) {
-			$input['block_component'] = 'sd_get_sticky_offset_input_' . $side;
+			$input['block_component'] = 'sd_get_sticky_offset_input_' . $side . $device_size;
 		}
 
 		return $input;

@@ -1,6 +1,8 @@
 # Changelog
 
 ## [3.0.10-beta] — 2026-09-TBD
+- Sticky offsets (`add_sticky_offset_group()`) take a value per screen size: `sticky_offset_top_md`, `sticky_offset_top_lg`, `sticky_offset_bottom_md` and `sticky_offset_bottom_lg` join the existing two, which are now the mobile value; the larger ones print as `--aui-sticky-*` custom properties that AyeCode UI applies, and a block saved with one value prints what it did before - ADDED
+- Block editor: a settings row can show one help text under it (`row.desc`) - ADDED
 - Abilities bridge: a GET ability takes `_fields`, the standard REST field picker, so an agent can ask for a few fields of each item instead of the whole item (10 GeoDirectory places: 61 KB down to 1.6 KB) - ADDED
 - Abilities bridge (`src/Abilities/`): a product adds a map on `ayecode_abilities_map` and each entry (route, method, effect, description) becomes one WordPress ability that runs the route with `rest_do_request()`; the input schema is the route's arguments and the permission is the route's own callback, a logged-in user is required, abilities are offered to MCP clients and `wp ability run` and not on core's REST run endpoint, routes under `/render/` are refused, and `Abilities\Bridge::is_dispatching()` tells an internal dispatch from a browser request. Nothing loads until the Abilities API builds its registry. Action `ayecode_abilities_route` fires before a route's arguments are read, for a product that builds them on demand. See docs/dev/abilities.md - ADDED
 - Per instance block styles (`get_instance_style()`) were registered but never enqueued, so they did not print on the front end; GD > Single Taxonomies category pills had no category color and showed as blank - FIXED

@@ -120,7 +120,7 @@ class My_Widget extends WP_Super_Duper {
 
 | Method | Description |
 |---|---|
-| `add_sticky_offset_group( string $prefix = '', array $overwrite = [] ): self` | Sticky offset top and bottom fields (shown when position is sticky) |
+| `add_sticky_offset_group( string $prefix = '', array $overwrite = [] ): self` | Sticky offset top and bottom fields, each with a mobile, tablet (`_md`) and desktop (`_lg`) value (shown when position is sticky) |
 | `add_visibility_conditions( string $prefix = '', array $overwrite = [] ): self` | Block visibility conditions field |
 | `add_advanced_group( string $prefix = '', array $overwrite = [] ): self` | Additional CSS class(es) and custom block name — standard "Advanced" tab fields |
 | `add_class_and_anchor( string $prefix = '', array $overwrite = [] ): self` | Additional CSS class(es), HTML anchor, and custom block name fields |

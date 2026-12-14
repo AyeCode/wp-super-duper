@@ -631,7 +631,7 @@ Standard three-tab layout (Content / Styles / Advanced):
 |--------|-----------|-------------|
 | `add_position()` | `add_position( string $prefix = '', array $overwrite = [] ): self` | Position class select (static/relative/absolute/fixed/sticky) |
 | `add_layout_group()` | `add_layout_group( string $prefix = '', array $overwrite = [] ): self` | Container width + position class together |
-| `add_sticky_offset_group()` | `add_sticky_offset_group( string $prefix = '', array $overwrite = [] ): self` | Sticky offset top and bottom (shown when position is `sticky` or `sticky-top`) |
+| `add_sticky_offset_group()` | `add_sticky_offset_group( string $prefix = '', array $overwrite = [] ): self` | Sticky offset top and bottom, each per screen size (shown when position is `position-sticky` or `sticky-top`) |
 
 ### Icon Methods
 
@@ -825,9 +825,14 @@ Creates 2 fields with default `group: 'wrapper-styles'`:
 
 ### `add_sticky_offset_group( $prefix = '', $overwrite = [] )`
 
-Creates 2 fields with default `group: 'wrapper-styles'`:
-- `{$prefix}sticky_offset_top` — Sticky offset top number (element_require: `[%position%]=="sticky" || [%position%]=="sticky-top"`)
-- `{$prefix}sticky_offset_bottom` — Sticky offset bottom number (element_require: `[%position%]=="sticky" || [%position%]=="sticky-top"`)
+Creates 6 fields with default `group: 'wrapper-styles'`, a top and a bottom offset for each screen size, shown one pair at a time behind the device switcher (element_require: `[%position%]=="position-sticky" || [%position%]=="sticky-top"`):
+- `{$prefix}sticky_offset_top`, `{$prefix}sticky_offset_bottom`: mobile and up
+- `{$prefix}sticky_offset_top_md`, `{$prefix}sticky_offset_bottom_md`: tablet, 768px and up
+- `{$prefix}sticky_offset_top_lg`, `{$prefix}sticky_offset_bottom_lg`: desktop, 992px and up
+
+A screen with no value uses the next smaller one that has a value. The offset is usually the height of a sticky header above, which differs per screen. A value saved before the per-screen fields existed is the mobile value, so it still applies at every width.
+
+`sd_build_aui_styles()` prints the mobile value as a plain `top` or `bottom` and the larger ones as custom properties (`--aui-sticky-top-md`, `--aui-sticky-top-lg`, `--aui-sticky-bottom-md`, `--aui-sticky-bottom-lg`), because an inline style cannot hold a media query. The AyeCode UI stylesheet has the rules that apply them. When a top offset has a tablet or desktop value, the mobile value is also printed as `--aui-sticky-top` and those rules add the admin toolbar height to the top offset from 601px up. A block with only the single mobile value prints exactly what it always did and gets no toolbar correction.
 
 Works with both the standard `add_position()` value (`position-sticky` renders as `sticky`) and blocks that store `sticky-top` directly (e.g. navbars). No element_require override is needed for either case.
 

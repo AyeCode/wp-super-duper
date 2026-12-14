@@ -2006,7 +2006,7 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 								? el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } }, ...labelParts)
 								: rowTitle;
 							const rowClassName = rowClass ? `sd-control-row ${rowClass}` : 'sd-control-row';
-							return el(BaseControl, { key: rowKey, label: labelContent },
+							return el(BaseControl, { key: rowKey, label: labelContent, help: arg.row.desc || undefined },
 								el('div', { className: rowClassName, style: { display: 'flex', gap: '8px', alignItems: 'flex-end' } }, rowElements)
 							);
 						} else if (arg.template) {

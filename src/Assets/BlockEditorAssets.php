@@ -707,6 +707,50 @@ class BlockEditorAssets {
 
 
         /**
+         * The sticky offset styles: the mobile value as a plain top or bottom, the tablet
+         * and desktop values as custom properties that a rule in the AyeCode UI stylesheet
+         * applies from 768px and 992px.
+         *
+         * Keep in sync with Utils::sticky_offset_styles().
+         *
+         * @param {Object} $args The block attributes.
+         * @returns {Object} Style properties.
+         */
+        function sd_sticky_offset_styles($args) {
+            const $styles = {};
+            const px = function (value) {
+                return Math.abs(parseInt(value, 10) || 0) + 'px';
+            };
+
+            ['top', 'bottom'].forEach(function (side) {
+                const key = 'sticky_offset_' + side;
+                const base = $args[key] !== undefined && $args[key] !== '' ? px($args[key]) : '';
+                const larger = {};
+
+                ['md', 'lg'].forEach(function (size) {
+                    const value = $args[key + '_' + size];
+
+                    // 0 is a value here: it takes a larger screen back to no offset.
+                    if (value !== undefined && value !== null && value !== '' && !isNaN(value)) {
+                        larger['--aui-sticky-' + side + '-' + size] = px(value);
+                    }
+                });
+
+                if (base !== '') {
+                    $styles[side] = base;
+
+                    if (side === 'top' && Object.keys(larger).length) {
+                        $styles['--aui-sticky-top'] = base;
+                    }
+                }
+
+                Object.assign($styles, larger);
+            });
+
+            return $styles;
+        }
+
+        /**
 		 * This needs to be kept in sync with the PHP version in includes/functions.php
          *
          * @param $args
@@ -768,15 +812,8 @@ class BlockEditorAssets {
             }
 
 
-            // sticky offset top
-            if ($args['sticky_offset_top'] !== undefined && $args['sticky_offset_top'] !== '') {
-                $styles['top'] = Math.abs(parseInt($args['sticky_offset_top'], 10) || 0) + 'px';
-            }
-
-            // sticky offset bottom
-            if ($args['sticky_offset_bottom'] !== undefined && $args['sticky_offset_bottom'] !== '') {
-                $styles['bottom'] = Math.abs(parseInt($args['sticky_offset_bottom'], 10) || 0) + 'px';
-            }
+            // sticky offsets, a value per screen
+            Object.assign($styles, sd_sticky_offset_styles($args));
 
             // font size
             if ($args['font_size'] === undefined || $args['font_size'] === 'custom') {
