@@ -1,6 +1,7 @@
 <?php
 
 namespace AyeCode\SuperDuper\Traits;
+
 /**
  * WP Super Duper Initializer Trait
  *
@@ -30,7 +31,7 @@ trait Initializer {
 		// that forces WordPress to instantiate the class on every page load, so a class has
 		// to ask for it. Keep this in sync with the tuple passed to ayecode_sd_register().
 		if ( empty( $options['output_types'] ) ) {
-			$options['output_types'] = array( 'block', 'shortcode' );
+			$options['output_types'] = [ 'block', 'shortcode' ];
 		}
 
 		$this->base_id = $options['base_id'];
@@ -42,17 +43,17 @@ trait Initializer {
 		$this->id = $options['base_id'];
 
 		// Filter the options before processing.
-		$options = apply_filters( "wp_super_duper_options", $options );
-		$options = apply_filters( "wp_super_duper_options_{$this->base_id}", $options );
-		$options = $this->add_name_from_key( $options );
+		$options       = apply_filters( 'wp_super_duper_options', $options );
+		$options       = apply_filters( "wp_super_duper_options_{$this->base_id}", $options );
+		$options       = $this->add_name_from_key( $options );
 		$this->options = $options;
 
-		$this->arguments = isset( $options['arguments'] ) ? $options['arguments'] : array();
+		$this->arguments = isset( $options['arguments'] ) ? $options['arguments'] : [];
 
 		// Nested blocks cannot function as widgets.
 		if ( ! empty( $this->options['nested-block'] ) ) {
 			if ( empty( $this->options['output_types'] ) ) {
-				$this->options['output_types'] = array('shortcode','block');
+				$this->options['output_types'] = [ 'shortcode', 'block' ];
 			} elseif ( ( $key = array_search( 'widget', $this->options['output_types'] ) ) !== false ) {
 				unset( $this->options['output_types'][ $key ] );
 			}
@@ -68,28 +69,28 @@ trait Initializer {
 			$this->register_shortcode();
 
 			if ( function_exists( 'fusion_builder_map' ) ) {
-				add_action( 'init', array( $this, 'register_fusion_element' ) );
+				add_action( 'init', [ $this, 'register_fusion_element' ] );
 			}
 			if ( class_exists( '\Bricks\Elements', false ) ) {
-				add_action( 'init', array( $this, 'load_bricks_element_class' ) );
+				add_action( 'init', [ $this, 'load_bricks_element_class' ] );
 			}
 
-//			global $oooonce;
-//			if ( !empty($this->options['base_id']) && (
-//				$this->options['base_id'] === 'bs_text'
-//				|| $this->options['base_id'] === 'super_card'
-//				|| $this->options['base_id'] === 'bs_search'
-//				|| $this->options['base_id'] === 'bs_container'
-//				)
-//			) {
-//				// @todo testing
-////				echo '@@@'.$this->options['base_id'];exit;
-////				add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_block_assets' ] );
-//				add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_block_assets' ] );
-//			}elseif ( empty( $this->options['output_types'] ) || in_array( 'block', $this->options['output_types'] ) ) {
-//				if(! $oooonce) add_action( 'admin_enqueue_scripts', array( $this, 'register_block' ) );
-//				$oooonce = true;
-//			}
+			//          global $oooonce;
+			//          if ( !empty($this->options['base_id']) && (
+			//              $this->options['base_id'] === 'bs_text'
+			//              || $this->options['base_id'] === 'super_card'
+			//              || $this->options['base_id'] === 'bs_search'
+			//              || $this->options['base_id'] === 'bs_container'
+			//              )
+			//          ) {
+			//              // @todo testing
+			////                echo '@@@'.$this->options['base_id'];exit;
+			////                add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_block_assets' ] );
+			//              add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_block_assets' ] );
+			//          }elseif ( empty( $this->options['output_types'] ) || in_array( 'block', $this->options['output_types'] ) ) {
+			//              if(! $oooonce) add_action( 'admin_enqueue_scripts', array( $this, 'register_block' ) );
+			//              $oooonce = true;
+			//          }
 
 			// The editor only loads in wp-admin, so the hook can only fire there. On a
 			// visitor's page it would be one dead hook entry per rendered block type.
@@ -113,26 +114,26 @@ trait Initializer {
 				wp_add_inline_style( 'widgets', $this->widget_css() );
 			}
 
-			add_action( 'elementor/editor/after_enqueue_styles', array( $this, 'elementor_editor_styles' ) );
+			add_action( 'elementor/editor/after_enqueue_styles', [ $this, 'elementor_editor_styles' ] );
 
 			// Shortcode inserter button hooks.
-			add_action( 'media_buttons', array( $this, 'wp_media_buttons' ), 1 );
-			add_action( 'media_buttons', array( __CLASS__, 'shortcode_insert_button' ) );
+			add_action( 'media_buttons', [ $this, 'wp_media_buttons' ], 1 );
+			add_action( 'media_buttons', [ __CLASS__, 'shortcode_insert_button' ] );
 
 			if ( function_exists( 'generate_sections_sections_metabox' ) ) {
-				add_action( 'generate_sections_metabox', array( __CLASS__, 'shortcode_insert_button_script' ) );
+				add_action( 'generate_sections_metabox', [ __CLASS__, 'shortcode_insert_button_script' ] );
 			}
 			if ( function_exists( 'et_builder_is_tb_admin_screen' ) && et_builder_is_tb_admin_screen() ) {
 				add_thickbox();
-				add_action( 'admin_footer', array( __CLASS__, 'shortcode_insert_button_script' ) );
+				add_action( 'admin_footer', [ __CLASS__, 'shortcode_insert_button_script' ] );
 			}
 
 			if ( \AyeCode\SuperDuper\Utils::is_preview() ) {
-				add_action( 'wp_footer', array( __CLASS__, 'shortcode_insert_button_script' ) );
-				add_action( 'elementor/editor/after_enqueue_scripts', array( __CLASS__, 'shortcode_insert_button_script' ) );
+				add_action( 'wp_footer', [ __CLASS__, 'shortcode_insert_button_script' ] );
+				add_action( 'elementor/editor/after_enqueue_scripts', [ __CLASS__, 'shortcode_insert_button_script' ] );
 			}
 
-			add_action( 'wp_print_footer_scripts', array( __CLASS__, 'maybe_cornerstone_builder' ) );
+			add_action( 'wp_print_footer_scripts', [ __CLASS__, 'maybe_cornerstone_builder' ] );
 
 			// The AJAX handlers and the generator meta tag are registered by Loader at
 			// plugins_loaded. They must not depend on a block having been instantiated.
@@ -158,7 +159,7 @@ trait Initializer {
 	 *
 	 * @var array<string, true>
 	 */
-	private static $front_end_option_keys = array(
+	private static $front_end_option_keys = [
 		'base_id'      => true,
 		'name'         => true,
 		'class_name'   => true,
@@ -168,5 +169,5 @@ trait Initializer {
 		'no_wrap'      => true,
 		'nested-block' => true,
 		'arguments'    => true,
-	);
+	];
 }

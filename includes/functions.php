@@ -234,7 +234,7 @@ function sd_build_aui_style_attr( $args ) {
  * @param array  $image Optional. `id` and/or `url` of an image to show in place of the one in $args.
  * @return string The markup, unchanged when the settings show no image.
  */
-function sd_background_media( $html, $args, $image = array() ) {
+function sd_background_media( $html, $args, $image = [] ) {
 	return \AyeCode\SuperDuper\BackgroundMedia::apply( (string) $html, (array) $args, (array) $image );
 }
 

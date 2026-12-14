@@ -1,6 +1,7 @@
 <?php
 
 namespace AyeCode\SuperDuper\Traits;
+
 /**
  * WP Super Duper Utilities Trait
  *
@@ -212,7 +213,7 @@ trait Utilities {
 			$content_dir = wp_normalize_path( untrailingslashit( WP_CONTENT_DIR ) );
 			$content_url = untrailingslashit( content_url() );
 
-			$file_dir = str_replace( "/includes/traits", "", wp_normalize_path( dirname( __FILE__ ) ) );
+			$file_dir  = str_replace( '/includes/traits', '', wp_normalize_path( __DIR__ ) );
 			$this->url = trailingslashit( str_replace( $content_dir, $content_url, $file_dir ) );
 		}
 		return $this->url;
@@ -241,7 +242,7 @@ trait Utilities {
 	 * @param array $rules An array of CSS rules (selector suffix → declarations).
 	 * @return string Always empty: styles are enqueued, not returned.
 	 */
-	public function get_instance_style( $rules = array() ) {
+	public function get_instance_style( $rules = [] ) {
 		if ( empty( $rules ) ) {
 			return '';
 		}
@@ -262,7 +263,7 @@ trait Utilities {
 		// Register a no-src handle for frontend contexts where the block-editor
 		// stylesheet isn't present (widgets, classic editor, page builders).
 		if ( ! wp_style_is( $handle, 'registered' ) ) {
-			wp_register_style( $handle, false, array(), false, false );
+			wp_register_style( $handle, false, [], false, false );
 		}
 
 		wp_add_inline_style( $handle, $css );
@@ -306,9 +307,9 @@ trait Utilities {
 	 */
 	public function block_props_replace( $string, $no_wrap = false ) {
 		if ( $no_wrap ) {
-			$string = str_replace( array( "[%", "%]", "%:checked]" ), array( "props.attributes.", "", "" ), $string );
+			$string = str_replace( [ '[%', '%]', '%:checked]' ], [ 'props.attributes.', '', '' ], $string );
 		} else {
-			$string = str_replace( array( "![%", "[%", "%]", "%:checked]" ), array( "'+!props.attributes.", "'+props.attributes.", "+'", "+'" ), $string );
+			$string = str_replace( [ '![%', '[%', '%]', '%:checked]' ], [ "'+!props.attributes.", "'+props.attributes.", "+'", "+'" ], $string );
 		}
 		return $string;
 	}
@@ -340,13 +341,13 @@ trait Utilities {
 	 */
 	public function generate_block_transforms( $block_name, array $config ) {
 		$js = "transforms: {\n";
-		foreach ( ['from', 'to'] as $direction ) {
+		foreach ( [ 'from', 'to' ] as $direction ) {
 			if ( empty( $config[ $direction ] ) ) {
 				continue;
 			}
-			$entry   = $config[ $direction ];
-			$blocks  = $entry['blocks'];
-			$arg_map = $entry['args'];
+			$entry       = $config[ $direction ];
+			$blocks      = $entry['blocks'];
+			$arg_map     = $entry['args'];
 			$destructure = '{ ' . implode( ', ', array_keys( $arg_map ) ) . ' }';
 
 			$js .= "    $direction: [\n";
@@ -356,7 +357,7 @@ trait Utilities {
 			$js .= "            transform: ( $destructure ) => {\n";
 			$js .= "                return wp.blocks.createBlock( '{$block_name}', {\n";
 			foreach ( $arg_map as $src => $tgt ) {
-				$js .= "                    " . ( ( $src === $tgt ) ? $src : "$tgt: $src" ) . ",\n";
+				$js .= '                    ' . ( ( $src === $tgt ) ? $src : "$tgt: $src" ) . ",\n";
 			}
 			$js .= "                } );\n";
 			$js .= "            },\n";

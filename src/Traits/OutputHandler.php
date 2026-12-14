@@ -1,6 +1,7 @@
 <?php
 
 namespace AyeCode\SuperDuper\Traits;
+
 /**
  * WP Super Duper Output Handler Trait
  *
@@ -27,19 +28,19 @@ trait OutputHandler {
 	 *
 	 * @var array<string, bool>
 	 */
-	protected static $sd_scripts_done = array();
+	protected static $sd_scripts_done = [];
 
 	/**
 	 * Register the parent shortcode and its AJAX handler for block previews.
 	 */
 	public function register_shortcode() {
-		add_shortcode( $this->base_id, array( $this, 'shortcode_output' ) );
+		add_shortcode( $this->base_id, [ $this, 'shortcode_output' ] );
 
 		// The block preview request is answered by Registry::handle_ajax_shortcode() at
 		// priority 1, which resolves the one class it needs; this per-instance handler
 		// is kept for AJAX requests only, where it can at least fire.
 		if ( wp_doing_ajax() ) {
-			add_action( 'wp_ajax_super_duper_output_shortcode', array( $this, 'render_shortcode' ) );
+			add_action( 'wp_ajax_super_duper_output_shortcode', [ $this, 'render_shortcode' ] );
 		}
 	}
 
@@ -64,28 +65,28 @@ trait OutputHandler {
 		}
 
 		if ( isset( $_POST['shortcode'] ) && $_POST['shortcode'] ) {
-			$is_preview = \AyeCode\SuperDuper\Utils::is_preview();
+			$is_preview       = \AyeCode\SuperDuper\Utils::is_preview();
 			$shortcode_name   = sanitize_title_with_dashes( wp_unslash( $_POST['shortcode'] ) );
-			$attributes_array = isset( $_POST['attributes'] ) && is_array( $_POST['attributes'] ) ? wp_unslash( $_POST['attributes'] ) : array();
+			$attributes_array = isset( $_POST['attributes'] ) && is_array( $_POST['attributes'] ) ? wp_unslash( $_POST['attributes'] ) : [];
 			$attributes       = '';
 
 			if ( ! empty( $attributes_array ) ) {
 				foreach ( $attributes_array as $key => $value ) {
 					if ( is_array( $value ) ) {
-						$value = implode( ",", $value );
+						$value = implode( ',', $value );
 					}
 					// An empty string is kept: it is a setting emptied on purpose (a select put on
 					// None), and the front end renders it that way. Dropping it made the preview
 					// fall back to the setting's default, so None showed as the default colour.
 					if ( ! empty( $value ) || $value === '0' || $value === '' ) { // Allow '0' as a value
-						$value = $is_preview ? \AyeCode\SuperDuper\Utils::encode_shortcodes( $value ) : $value;
-						$attributes .= " " . esc_attr( sanitize_key( $key ) ) . "='" . esc_attr( $value ) . "'";
+						$value       = $is_preview ? \AyeCode\SuperDuper\Utils::encode_shortcodes( $value ) : $value;
+						$attributes .= ' ' . esc_attr( sanitize_key( $key ) ) . "='" . esc_attr( $value ) . "'";
 					}
 				}
 			}
 
-			$shortcode = "[" . esc_attr( $shortcode_name ) . $attributes . "]";
-			$content = do_shortcode( $shortcode );
+			$shortcode = '[' . esc_attr( $shortcode_name ) . $attributes . ']';
+			$content   = do_shortcode( $shortcode );
 
 			if ( ! empty( $content ) && $is_preview ) {
 				$content = \AyeCode\SuperDuper\Utils::decode_shortcodes( $content );
@@ -103,14 +104,14 @@ trait OutputHandler {
 	 * @param string $content The enclosed content, if any.
 	 * @return string The rendered HTML.
 	 */
-	public function shortcode_output( $args = array(), $content = '' ) {
+	public function shortcode_output( $args = [], $content = '' ) {
 		// Registry caches a single instance per base_id, and a block may render another
 		// block of the same type inside its own output(). argument_values() writes
 		// $this->instance, which get_instance_hash() and get_instance_style() read back,
 		// so without this save/restore a nested render would leave the outer render
 		// reading the inner one's state and emitting the wrong sdel- hash.
-		$previous_instance = $this->instance;
-		$previous_actions  = $this->title_actions;
+		$previous_instance   = $this->instance;
+		$previous_actions    = $this->title_actions;
 		$this->title_actions = '';
 
 		try {
@@ -129,10 +130,10 @@ trait OutputHandler {
 	 * @param string $content The enclosed content, if any.
 	 * @return string The rendered HTML.
 	 */
-	private function render_shortcode_output( $args = array(), $content = '' ) {
+	private function render_shortcode_output( $args = [], $content = '' ) {
 		$_instance = $args;
-		$args = $this->argument_values( $args );
-		$args = \AyeCode\SuperDuper\Utils::string_to_bool( $args );
+		$args      = $this->argument_values( $args );
+		$args      = \AyeCode\SuperDuper\Utils::string_to_bool( $args );
 
 		if ( ! empty( $content ) ) {
 			$args['html'] = $content;
@@ -145,17 +146,17 @@ trait OutputHandler {
 			}
 		}
 
-		$class = isset( $this->options['widget_ops']['classname'] ) ? esc_attr( $this->options['widget_ops']['classname'] ) : '';
-		$class .= " sdel-" . $this->get_instance_hash();
-		$class = apply_filters( 'wp_super_duper_div_classname', $class, $args, $this );
-		$class = apply_filters( 'wp_super_duper_div_classname_' . $this->base_id, $class, $args, $this );
+		$class  = isset( $this->options['widget_ops']['classname'] ) ? esc_attr( $this->options['widget_ops']['classname'] ) : '';
+		$class .= ' sdel-' . $this->get_instance_hash();
+		$class  = apply_filters( 'wp_super_duper_div_classname', $class, $args, $this );
+		$class  = apply_filters( 'wp_super_duper_div_classname_' . $this->base_id, $class, $args, $this );
 
 		$attrs = apply_filters( 'wp_super_duper_div_attrs', '', $args, $this );
 		$attrs = apply_filters( 'wp_super_duper_div_attrs_' . $this->base_id, '', $args, $this );
 
-		$shortcode_args = array();
+		$shortcode_args = [];
 		$output         = '';
-		$no_wrap        = isset( $this->options['no_wrap'] ) && $this->options['no_wrap'] ? true : (isset( $args['no_wrap'] ) && $args['no_wrap']);
+		$no_wrap        = isset( $this->options['no_wrap'] ) && $this->options['no_wrap'] ? true : ( isset( $args['no_wrap'] ) && $args['no_wrap'] );
 		$main_content   = $this->output( $args, $shortcode_args, $content );
 
 		if ( $main_content ) {
@@ -165,7 +166,7 @@ trait OutputHandler {
 		if ( $main_content && ! $no_wrap ) {
 			$output .= '<div class="' . esc_attr( $class ) . '" ' . $attrs . '>';
 			if ( ! empty( $args['title'] ) || $this->get_title_actions( $args ) ) {
-				$output .= $this->output_title( array(), $args );
+				$output .= $this->output_title( [], $args );
 			}
 			$output .= $main_content;
 			$output .= '</div>';
@@ -173,8 +174,8 @@ trait OutputHandler {
 			$output .= $main_content;
 		}
 
-		if ( \AyeCode\SuperDuper\Utils::is_preview() && empty($output) ) {
-			$output = $this->preview_placeholder_text( "{{" . $this->base_id . "}}" );
+		if ( \AyeCode\SuperDuper\Utils::is_preview() && empty( $output ) ) {
+			$output = $this->preview_placeholder_text( '{{' . $this->base_id . '}}' );
 		}
 
 		return apply_filters( 'wp_super_duper_widget_output', $output, $args, $shortcode_args, $this );
@@ -187,11 +188,11 @@ trait OutputHandler {
 	 * @param array $instance The settings for the particular instance of the widget.
 	 */
 	public function widget( $args, $instance ) {
-		$args = is_array( $args ) ? $args : array();
-		$argument_values = $this->argument_values( $instance );
-		$argument_values = \AyeCode\SuperDuper\Utils::string_to_bool( $argument_values );
+		$args                = is_array( $args ) ? $args : [];
+		$argument_values     = $this->argument_values( $instance );
+		$argument_values     = \AyeCode\SuperDuper\Utils::string_to_bool( $argument_values );
 		$this->title_actions = '';
-		$output = $this->output( $argument_values, $args );
+		$output              = $this->output( $argument_values, $args );
 
 		if ( $output ) {
 			$this->maybe_enqueue_scripts();
@@ -201,7 +202,7 @@ trait OutputHandler {
 		ob_start();
 		if ( $output && ! $no_wrap ) {
 			$class_original = $this->options['widget_ops']['classname'];
-			$class = $this->options['widget_ops']['classname'] . " sdel-" . $this->get_instance_hash();
+			$class          = $this->options['widget_ops']['classname'] . ' sdel-' . $this->get_instance_hash();
 
 			$before_widget = ! empty( $args['before_widget'] ) ? str_replace( $class_original, $class, $args['before_widget'] ) : '';
 			$before_widget = apply_filters( 'wp_super_duper_before_widget', $before_widget, $args, $instance, $this );
@@ -211,14 +212,14 @@ trait OutputHandler {
 			if ( $this->is_elementor_widget_output() ) {
 				$class = apply_filters( 'wp_super_duper_div_classname', $class, $args, $this );
 				$attrs = apply_filters( 'wp_super_duper_div_attrs', '', $args, $this );
-				echo "<span class='" . esc_attr( $class ) . "' " . $attrs . ">";
+				echo "<span class='" . esc_attr( $class ) . "' " . $attrs . '>';
 			}
 
 			echo $this->output_title( $args, $instance );
 			echo $output;
 
 			if ( $this->is_elementor_widget_output() ) {
-				echo "</span>";
+				echo '</span>';
 			}
 
 			$after_widget = ! empty( $args['after_widget'] ) ? $args['after_widget'] : '';
@@ -226,8 +227,8 @@ trait OutputHandler {
 			$after_widget = apply_filters( 'wp_super_duper_after_widget_' . $this->base_id, $after_widget, $args, $instance, $this );
 			echo $after_widget;
 
-		} elseif ( \AyeCode\SuperDuper\Utils::is_preview() && empty($output) ) {
-			echo $this->preview_placeholder_text( "{{" . $this->base_id . "}}" );
+		} elseif ( \AyeCode\SuperDuper\Utils::is_preview() && empty( $output ) ) {
+			echo $this->preview_placeholder_text( '{{' . $this->base_id . '}}' );
 		} elseif ( $output && $no_wrap ) {
 			echo $output;
 		}
@@ -243,7 +244,7 @@ trait OutputHandler {
 	 * @param string $content     The enclosed shortcode content.
 	 * @return string The main content HTML.
 	 */
-	public function output( $args = array(), $widget_args = array(), $content = '' ) {
+	public function output( $args = [], $widget_args = [], $content = '' ) {
 		// This method should be overridden by the child class.
 		return '';
 	}
@@ -298,7 +299,7 @@ trait OutputHandler {
 		} else {
 			// Priority 20: core plugins register their handles from a wp_enqueue_scripts:10
 			// callback added on init:10, so 10 wins or loses on hook order alone.
-			add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_scripts' ), 20 );
+			add_action( 'wp_enqueue_scripts', [ $this, 'enqueue_scripts' ], 20 );
 		}
 	}
 
@@ -309,7 +310,7 @@ trait OutputHandler {
 	 * @param array $instance The instance settings.
 	 * @return string The rendered title HTML.
 	 */
-	public function output_title( $args, $instance = array() ) {
+	public function output_title( $args, $instance = [] ) {
 		$output  = '';
 		$actions = $this->get_title_actions( $instance );
 
@@ -324,7 +325,7 @@ trait OutputHandler {
 				$reveal .= ' aui-reveal-delay-' . absint( $instance['entrance_delay'] );
 			}
 		}
-		$title   = isset( $instance['title'] ) && is_scalar( $instance['title'] ) ? (string) $instance['title'] : '';
+		$title = isset( $instance['title'] ) && is_scalar( $instance['title'] ) ? (string) $instance['title'] : '';
 
 		// The title is text the author typed for visitors to read, so it takes dynamic
 		// data tags. They are resolved here, on the setting itself and before any
@@ -352,10 +353,10 @@ trait OutputHandler {
 			} else {
 				// A block or a shortcode has no theme wrapper, and a title is a heading,
 				// so with no tag chosen it is an h2. The style settings apply either way.
-				$allowed_tags = array( 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'span', 'div', 'p' );
+				$allowed_tags = [ 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'span', 'div', 'p' ];
 				$title_tag    = ! empty( $instance['widget_title_tag'] ) && in_array( $instance['widget_title_tag'], $allowed_tags, true ) ? $instance['widget_title_tag'] : 'h2';
 
-				$title_classes = array();
+				$title_classes = [];
 
 				if ( ! empty( $instance['widget_title_size_class'] ) ) {
 					$title_classes[] = sanitize_html_class( $instance['widget_title_size_class'] );
@@ -386,7 +387,7 @@ trait OutputHandler {
 
 				// Margins and paddings, with the Bootstrap 5 start and end names. The
 				// settings offer a number, "auto", or n1 to n5 for a negative margin.
-				$spacing = array(
+				$spacing = [
 					'mt' => 'mt',
 					'mr' => 'me',
 					'mb' => 'mb',
@@ -395,7 +396,7 @@ trait OutputHandler {
 					'pr' => 'pe',
 					'pb' => 'pb',
 					'pl' => 'ps',
-				);
+				];
 
 				foreach ( $spacing as $key => $prefix ) {
 					$value = isset( $instance[ 'widget_title_' . $key . '_class' ] ) && is_scalar( $instance[ 'widget_title_' . $key . '_class' ] ) ? (string) $instance[ 'widget_title_' . $key . '_class' ] : '';
@@ -447,7 +448,7 @@ trait OutputHandler {
 	 * @param array $instance The instance settings.
 	 * @return string
 	 */
-	public function get_title_actions( $instance = array() ) {
+	public function get_title_actions( $instance = [] ) {
 		/**
 		 * Filters the content on the end side of a block's title row.
 		 *
@@ -484,20 +485,20 @@ trait OutputHandler {
 	 * @return array The processed argument values.
 	 */
 	public function argument_values( $instance ) {
-		$argument_values = array();
+		$argument_values = [];
 		$this->instance  = $instance;
 
 		if ( null === $this->argument_defaults ) {
 			$arguments = ! empty( $this->arguments ) ? $this->arguments : $this->get_arguments();
 
-			$this->argument_defaults = array();
+			$this->argument_defaults = [];
 			foreach ( $arguments as $key => $args ) {
 				$this->argument_defaults[ $key ] = isset( $args['default'] ) ? $args['default'] : '';
 			}
 
 			if ( $this->is_front_end_render() ) {
 				// Back to the constructor state, so a later get_arguments() rebuilds the full set.
-				$this->arguments              = isset( $this->options['arguments'] ) ? $this->options['arguments'] : array();
+				$this->arguments              = isset( $this->options['arguments'] ) ? $this->options['arguments'] : [];
 				$this->_arguments_initialized = false;
 			}
 		}
@@ -516,7 +517,7 @@ trait OutputHandler {
 	 * @return string The placeholder HTML.
 	 */
 	public function preview_placeholder_text( $name = '' ) {
-		return "<div style='background:#0185ba33;padding: 10px;border: 4px #ccc dashed;'>" . sprintf( esc_html__( 'Placeholder for: %s', 'ayecode-connect' ), esc_html( $name ) ) . "</div>";
+		return "<div style='background:#0185ba33;padding: 10px;border: 4px #ccc dashed;'>" . sprintf( esc_html__( 'Placeholder for: %s', 'ayecode-connect' ), esc_html( $name ) ) . '</div>';
 	}
 
 	/**

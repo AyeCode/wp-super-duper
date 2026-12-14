@@ -35,7 +35,7 @@ class SD_Hello_World extends WP_Super_Duper {
 		 * CLASSIC APPROACH — pass an 'arguments' array in the constructor options (below).
 		 */
 
-		$options = array(
+		$options = [
 			'textdomain'     => 'ayecode-connect',
 			// textdomain of the plugin/theme (used to prefix the Gutenberg block)
 			'block-icon'     => 'fas fa-globe-americas',
@@ -45,42 +45,41 @@ class SD_Hello_World extends WP_Super_Duper {
 			// the category for the block, 'common', 'formatting', 'layout', 'widgets', 'embed'.
 			'block-keywords' => "['hello','world']",
 			// used in the block search, MAX 3
-			'block-output'   => array( // the block visual output elements as an array
-//				array(
-//					'element' => 'p',
-//					'title'   => __( 'Placeholder', 'ayecode-connect' ),
-//					'class'   => '[%className%]',
-//					'content' => 'Hello: [%after_text%]' // block properties can be added by wrapping them in [%name%]
-//				)
-				array(
+			'block-output'   => [ // the block visual output elements as an array
+		//              array(
+		//                  'element' => 'p',
+		//                  'title'   => __( 'Placeholder', 'ayecode-connect' ),
+		//                  'class'   => '[%className%]',
+		//                  'content' => 'Hello: [%after_text%]' // block properties can be added by wrapping them in [%name%]
+		//              )
+				[
 					'element'       => 'BlocksProps',
 					'inner_element' => 'p',
-					'blockProps'    => array(
-						'className'               => '[%WrapClass%]',
-//						'content' => 'Hello: [%after_text%]'
-//						'if_dangerouslySetInnerHTML' => '{__html: blockstrap_build_shape(props.attributes) }',
-					),
-					'content' => 'Hello: [%after_text%]' // block properties can be added by wrapping them in [%name%]
+					'blockProps'    => [
+						'className' => '[%WrapClass%]',
+		//                      'content' => 'Hello: [%after_text%]'
+		//                      'if_dangerouslySetInnerHTML' => '{__html: blockstrap_build_shape(props.attributes) }',
+					],
+					'content'       => 'Hello: [%after_text%]', // block properties can be added by wrapping them in [%name%]
 
-
-				),
-			),
-			'block-wrap'    => '', // You can specify the type of element to wrap the block `div` or `span` etc.. Or blank for no wrap at all.
+				],
+			],
+			'block-wrap'     => '', // You can specify the type of element to wrap the block `div` or `span` etc.. Or blank for no wrap at all.
 			'class_name'     => __CLASS__,
 			// The calling class name
 			'base_id'        => 'hello_world',
 			// this is used as the widget id and the shortcode id.
 			'name'           => __( 'Hello World', 'ayecode-connect' ),
 			// the name of the widget/block
-			'widget_ops'     => array(
+			'widget_ops'     => [
 				'classname'   => 'hello-world-class',
 				// widget class
 				'description' => esc_html__( 'This is an example that will take a text parameter and output it after `Hello:`.', 'ayecode-connect' ),
 				// widget description
-			),
-			'no_wrap'       => true, // This will prevent the widget being wrapped in the containing widget class div.
-			'arguments'      => array( // these are the arguments that will be used in the widget, shortcode and block settings.
-				'after_text' => array( // this is the input name=''
+			],
+			'no_wrap'        => true, // This will prevent the widget being wrapped in the containing widget class div.
+			'arguments'      => [ // these are the arguments that will be used in the widget, shortcode and block settings.
+				'after_text' => [ // this is the input name=''
 					'title'       => __( 'Text after hello:', 'ayecode-connect' ),
 					// input title
 					'desc'        => __( 'This is the text that will appear after `Hello:`.', 'ayecode-connect' ),
@@ -93,11 +92,11 @@ class SD_Hello_World extends WP_Super_Duper {
 					// if the input should show the widget description text as a tooltip.
 					'default'     => 'World',
 					// the input default value.
-					'advanced'    => false
+					'advanced'    => false,
 					// not yet implemented
-				),
-			)
-		);
+				],
+			],
+		];
 
 		parent::__construct( $options );
 	}
@@ -112,7 +111,7 @@ class SD_Hello_World extends WP_Super_Duper {
 	 *
 	 * @return string
 	 */
-	public function output( $args = array(), $widget_args = array(), $content = '' ) {
+	public function output( $args = [], $widget_args = [], $content = '' ) {
 
 		/**
 		 * @var string $after_text
@@ -127,18 +126,19 @@ class SD_Hello_World extends WP_Super_Duper {
 			$another_input = '';
 		}
 
-		return "Helllo: " . $after_text . "" . $another_input;
-
+		return 'Helllo: ' . $after_text . '' . $another_input;
 	}
-
 }
 
 // Register it. Classes are never instantiated directly — Super Duper stores the
 // registration and builds the class only when a block, shortcode or widget is
 // actually rendered. Runs before the registry boots at widgets_init:99.
-add_action( 'widgets_init', function () {
-	ayecode_sd_register( 'hello_world', 'SD_Hello_World', array( 'block', 'shortcode', 'widget' ) );
-} );
+add_action(
+	'widgets_init',
+	function () {
+		ayecode_sd_register( 'hello_world', 'SD_Hello_World', [ 'block', 'shortcode', 'widget' ] );
+	}
+);
 
 
 /**
@@ -153,7 +153,7 @@ function _my_extra_arguments( $options ) {
 	/*
 	 * Add a new input option.
 	 */
-	$options['arguments']['another_input'] = array(
+	$options['arguments']['another_input'] = [
 		'name'        => 'another_input', // this is the input name=''
 		'title'       => __( 'Another input:', 'ayecode-connect' ), // input title
 		'desc'        => __( 'This is an input added via filter.', 'ayecode-connect' ), // input description
@@ -161,13 +161,13 @@ function _my_extra_arguments( $options ) {
 		'placeholder' => 'Placeholder text', // the input placeholder text.
 		'desc_tip'    => true, // if the input should show the widget description text as a tooltip.
 		'default'     => '', // the input default value.
-		'advanced'    => false // not yet implemented
-	);
+		'advanced'    => false, // not yet implemented
+	];
 
 	/*
 	 * Output the new option in the block output also.
 	 */
-	$options['block-output']['element::p']['content'] = $options['block-output']['element::p']['content'] . " [%another_input%]";;
+	$options['block-output']['element::p']['content'] = $options['block-output']['element::p']['content'] . ' [%another_input%]';
 
 	return $options;
 }

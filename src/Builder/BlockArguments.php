@@ -107,7 +107,7 @@ class BlockArguments {
 	 * @return static
 	 */
 	public function open_tabs( string $key, string $title, string $class = '' ): self {
-		$marker = '__tab_open_' . $key;
+		$marker                  = '__tab_open_' . $key;
 		$this->fields[ $marker ] = [
 			'type'  => '_tab_marker',
 			'name'  => $marker,
@@ -132,7 +132,7 @@ class BlockArguments {
 	 * @return static
 	 */
 	public function open_tab( string $key, string $title, string $class = '' ): self {
-		$marker = '__tab_' . $key;
+		$marker                  = '__tab_' . $key;
 		$this->fields[ $marker ] = [
 			'type'  => '_tab_marker',
 			'name'  => $marker,
@@ -153,7 +153,7 @@ class BlockArguments {
 	 * @return static
 	 */
 	public function close_tab(): self {
-		$marker = '__tab_close_' . ( ++$this->tab_counter );
+		$marker                  = '__tab_close_' . ( ++$this->tab_counter );
 		$this->fields[ $marker ] = [
 			'type'  => '_tab_marker',
 			'name'  => $marker,
@@ -169,12 +169,15 @@ class BlockArguments {
 	 * @return static
 	 */
 	public function close_tabs(): self {
-		$marker = '__tabs_close_' . ( ++$this->tab_counter );
+		$marker                  = '__tabs_close_' . ( ++$this->tab_counter );
 		$this->fields[ $marker ] = [
 			'type'  => '_tab_marker',
 			'name'  => $marker,
 			'group' => $this->current_group,
-			'tab'   => [ 'close' => 1, 'tabs_close' => 1 ],
+			'tab'   => [
+				'close'      => 1,
+				'tabs_close' => 1,
+			],
 		];
 		return $this;
 	}
@@ -219,7 +222,12 @@ class BlockArguments {
 	 * @return static
 	 */
 	public function add_responsive_margins( string $prefix = '', array $overwrite = [], bool $include_negatives = true, array $per_field = [ 'mb_lg' => [ 'default' => '3' ] ] ): self {
-		$side_map = [ 'mt' => 'top', 'mr' => 'right', 'mb' => 'bottom', 'ml' => 'left' ];
+		$side_map = [
+			'mt' => 'top',
+			'mr' => 'right',
+			'mb' => 'bottom',
+			'ml' => 'left',
+		];
 
 		foreach ( $side_map as $key => $side ) {
 			$this->fields[ $prefix . $key ] = SpacingFields::margin( $side, array_merge( $overwrite, [ 'device_type' => 'Mobile' ], $per_field[ $key ] ?? [] ), $include_negatives );
@@ -264,7 +272,12 @@ class BlockArguments {
 	 * @return static
 	 */
 	public function add_responsive_paddings( string $prefix = '', array $overwrite = [], array $per_field = [] ): self {
-		$side_map = [ 'pt' => 'top', 'pr' => 'right', 'pb' => 'bottom', 'pl' => 'left' ];
+		$side_map = [
+			'pt' => 'top',
+			'pr' => 'right',
+			'pb' => 'bottom',
+			'pl' => 'left',
+		];
 
 		foreach ( $side_map as $key => $side ) {
 			$this->fields[ $prefix . $key ] = SpacingFields::padding( $side, array_merge( $overwrite, [ 'device_type' => 'Mobile' ], $per_field[ $key ] ?? [] ) );
@@ -369,56 +382,70 @@ class BlockArguments {
 		$fo = $field_overwrites;
 
 		if ( ( $fo['color'] ?? null ) !== false ) {
-			$this->add_fields( TypographyFields::text_color_group(
-				$prefix . 'text_color',
-				array_merge( $overwrite, is_array( $fo['color'] ?? null ) ? $fo['color'] : [] )
-			) );
+			$this->add_fields(
+				TypographyFields::text_color_group(
+					$prefix . 'text_color',
+					array_merge( $overwrite, is_array( $fo['color'] ?? null ) ? $fo['color'] : [] )
+				)
+			);
 		}
 
 		if ( ( $fo['font_size'] ?? null ) !== false ) {
-			$this->add_fields( TypographyFields::font_size_group(
-				$prefix . 'font_size',
-				array_merge( $overwrite, is_array( $fo['font_size'] ?? null ) ? $fo['font_size'] : [] )
-			) );
+			$this->add_fields(
+				TypographyFields::font_size_group(
+					$prefix . 'font_size',
+					array_merge( $overwrite, is_array( $fo['font_size'] ?? null ) ? $fo['font_size'] : [] )
+				)
+			);
 		}
 
 		if ( ( $fo['font_weight'] ?? null ) !== false ) {
-			$this->add_field( $prefix . 'font_weight',
-				TypographyFields::font_weight( array_merge( $overwrite, is_array( $fo['font_weight'] ?? null ) ? $fo['font_weight'] : [] ) ) );
+			$this->add_field(
+				$prefix . 'font_weight',
+				TypographyFields::font_weight( array_merge( $overwrite, is_array( $fo['font_weight'] ?? null ) ? $fo['font_weight'] : [] ) )
+			);
 		}
 
 		if ( ( $fo['font_case'] ?? null ) !== false ) {
-			$this->add_field( $prefix . 'font_case',
-				TypographyFields::font_case( array_merge( $overwrite, is_array( $fo['font_case'] ?? null ) ? $fo['font_case'] : [] ) ) );
+			$this->add_field(
+				$prefix . 'font_case',
+				TypographyFields::font_case( array_merge( $overwrite, is_array( $fo['font_case'] ?? null ) ? $fo['font_case'] : [] ) )
+			);
 		}
 
-//		if ( ( $fo['font_italic'] ?? null ) !== false ) {
-//			$this->add_field( $prefix . 'font_italic',
-//				TypographyFields::font_italic( array_merge( $overwrite, is_array( $fo['font_italic'] ?? null ) ? $fo['font_italic'] : [] ) ) );
-//		}
+		//      if ( ( $fo['font_italic'] ?? null ) !== false ) {
+		//          $this->add_field( $prefix . 'font_italic',
+		//              TypographyFields::font_italic( array_merge( $overwrite, is_array( $fo['font_italic'] ?? null ) ? $fo['font_italic'] : [] ) ) );
+		//      }
 
 		if ( ( $fo['line_height'] ?? null ) !== false ) {
-			$this->add_field( $prefix . 'font_line_height',
-				TypographyFields::line_height( array_merge( $overwrite, is_array( $fo['line_height'] ?? null ) ? $fo['line_height'] : [] ) ) );
+			$this->add_field(
+				$prefix . 'font_line_height',
+				TypographyFields::line_height( array_merge( $overwrite, is_array( $fo['line_height'] ?? null ) ? $fo['line_height'] : [] ) )
+			);
 		}
 
 		$has_justify = ( $fo['text_justify'] ?? null ) !== false;
-		$has_align   = ( $fo['text_align']   ?? null ) !== false;
+		$has_align   = ( $fo['text_align'] ?? null ) !== false;
 
 		if ( $has_justify ) {
-			$this->add_field( $prefix . 'text_justify',
-				TypographyFields::text_justify( array_merge( $overwrite, is_array( $fo['text_justify'] ?? null ) ? $fo['text_justify'] : [] ) ) );
+			$this->add_field(
+				$prefix . 'text_justify',
+				TypographyFields::text_justify( array_merge( $overwrite, is_array( $fo['text_justify'] ?? null ) ? $fo['text_justify'] : [] ) )
+			);
 		}
 
 		if ( $has_align ) {
-			$this->add_fields( TypographyFields::text_align_group(
-				$prefix . 'text_align',
-				array_merge(
-					$overwrite,
-					is_array( $fo['text_align'] ?? null ) ? $fo['text_align'] : [],
-					$has_justify ? [ 'element_require' => '[%' . $prefix . 'text_justify%]==""' ] : [] // only wire when text_justify is present
+			$this->add_fields(
+				TypographyFields::text_align_group(
+					$prefix . 'text_align',
+					array_merge(
+						$overwrite,
+						is_array( $fo['text_align'] ?? null ) ? $fo['text_align'] : [],
+						$has_justify ? [ 'element_require' => '[%' . $prefix . 'text_justify%]==""' ] : [] // only wire when text_justify is present
+					)
 				)
-			) );
+			);
 		}
 
 		return $this;
@@ -469,7 +496,11 @@ class BlockArguments {
 	 * @return static
 	 */
 	public function add_sticky_offset_group( string $prefix = '', array $overwrite = [] ): self {
-		$devices = [ '' => 'Mobile', '_md' => 'Tablet', '_lg' => 'Desktop' ];
+		$devices = [
+			''    => 'Mobile',
+			'_md' => 'Tablet',
+			'_lg' => 'Desktop',
+		];
 
 		foreach ( $devices as $suffix => $device ) {
 			$device_overwrite = array_merge( $overwrite, [ 'device_type' => $device ] );

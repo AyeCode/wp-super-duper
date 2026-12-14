@@ -128,7 +128,10 @@ final class ShapeFields {
 				'placeholder'       => '',
 				'default'           => '200',
 				'desc_tip'          => true,
-				'custom_attributes' => [ 'min' => 100, 'max' => 300 ],
+				'custom_attributes' => [
+					'min' => 100,
+					'max' => 300,
+				],
 				'group'             => 'shape-divider',
 				'element_require'   => $not_empty_er,
 			]
@@ -139,7 +142,10 @@ final class ShapeFields {
 			'title'             => __( 'Height', 'ayecode-connect' ),
 			'default'           => '100',
 			'desc_tip'          => true,
-			'custom_attributes' => [ 'min' => 0, 'max' => 500 ],
+			'custom_attributes' => [
+				'min' => 0,
+				'max' => 500,
+			],
 			'group'             => 'shape-divider',
 			'element_require'   => $not_empty_er,
 		];

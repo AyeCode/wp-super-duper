@@ -21,17 +21,17 @@ class SuperDuperWidget extends \WP_Widget {
 	/**
 	 * Import all shared logic from the traits.
 	 */
-	use Traits\Initializer,
-		Traits\GutenbergBlock,
-		Traits\PageBuilders,
-		Traits\ShortcodeInserter,
-		Traits\WidgetForm,
-		Traits\OutputHandler,
-		Traits\Utilities;
+	use Traits\Initializer;
+	use Traits\GutenbergBlock;
+	use Traits\PageBuilders;
+	use Traits\ShortcodeInserter;
+	use Traits\WidgetForm;
+	use Traits\OutputHandler;
+	use Traits\Utilities;
 
 	// --- Class Properties ---
 
-	public $version = SUPER_DUPER_VER;
+	public $version                   = SUPER_DUPER_VER;
 	public $font_awesome_icon_version = '5.11.2';
 	public $block_code;
 	public $options;
@@ -54,10 +54,10 @@ class SuperDuperWidget extends \WP_Widget {
 
 	public $settings_hash;
 	public $id;
-	public $arguments = array();
-	public $instance  = array();
+	public $arguments = [];
+	public $instance  = [];
 	private $class_name;
-	public $dynamic_fields = array();
+	public $dynamic_fields = [];
 	public $url            = '';
 
 	/**
@@ -117,7 +117,7 @@ class SuperDuperWidget extends \WP_Widget {
 			return parent::get_field_id( $field_name );
 		}
 
-		$field_name = ltrim( str_replace( array( '[]', '[', ']' ), array( '', '-', '' ), $field_name ), '-' );
+		$field_name = ltrim( str_replace( [ '[]', '[', ']' ], [ '', '-', '' ], $field_name ), '-' );
 		return 'widget-' . $this->id_base . '--' . $field_name;
 	}
 }

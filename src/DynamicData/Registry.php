@@ -38,18 +38,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Registry {
 
-	const RETURNS = array( 'text', 'html', 'url', 'number' );
+	const RETURNS = [ 'text', 'html', 'url', 'number' ];
 
-	const ARG_TYPES = array( 'text', 'number', 'toggle', 'select', 'combobox', 'date_format' );
+	const ARG_TYPES = [ 'text', 'number', 'toggle', 'select', 'combobox', 'date_format' ];
 
 	/** @var array<string, array{label: string, priority: int}> */
-	private static array $groups = array();
+	private static array $groups = [];
 
 	/** @var array<string, array> */
-	private static array $tags = array();
+	private static array $tags = [];
 
 	/** @var array<string, array{callback: callable, capability: string}> */
-	private static array $sources = array();
+	private static array $sources = [];
 
 	private static bool $loaded = false;
 
@@ -57,10 +57,10 @@ class Registry {
 	 * Register a group in the picker sidebar. Lower priority sorts first.
 	 */
 	public static function register_group( string $key, string $label, int $priority = 50 ): void {
-		self::$groups[ sanitize_key( $key ) ] = array(
+		self::$groups[ sanitize_key( $key ) ] = [
 			'label'    => $label,
 			'priority' => $priority,
-		);
+		];
 	}
 
 	/**
@@ -98,10 +98,10 @@ class Registry {
 	 * @param string   $capability Capability needed to read it.
 	 */
 	public static function register_source( string $key, callable $callback, string $capability = 'edit_posts' ): void {
-		self::$sources[ sanitize_key( $key ) ] = array(
+		self::$sources[ sanitize_key( $key ) ] = [
 			'callback'   => $callback,
 			'capability' => $capability,
-		);
+		];
 	}
 
 	/**
@@ -138,13 +138,13 @@ class Registry {
 	 * @return array<string, array>
 	 */
 	public static function modifiers(): array {
-		return array(
+		return [
 			'words'     => self::normalize_arg(
-				array(
+				[
 					'key'   => 'words',
 					'label' => __( 'Limit words', 'ayecode-connect' ),
 					'type'  => 'number',
-				)
+				]
 			),
 			'round'     => self::normalize_arg(
 				[
@@ -163,28 +163,28 @@ class Registry {
 				]
 			),
 			'link'      => self::normalize_arg(
-				array(
+				[
 					'key'   => 'link',
 					'label' => __( 'Link it', 'ayecode-connect' ),
 					'type'  => 'toggle',
-				)
+				]
 			),
 			'new_tab'   => self::normalize_arg(
-				array(
+				[
 					'key'   => 'new_tab',
 					'label' => __( 'Open link in a new tab', 'ayecode-connect' ),
 					'type'  => 'toggle',
-				)
+				]
 			),
 			'fallback'  => self::normalize_arg(
-				array(
+				[
 					'key'   => 'fallback',
 					'label' => __( 'Fallback text', 'ayecode-connect' ),
 					'type'  => 'text',
 					'help'  => __( 'Shown when the value is empty.', 'ayecode-connect' ),
-				)
+				]
 			),
-		);
+		];
 	}
 
 	/**
@@ -207,24 +207,24 @@ class Registry {
 			}
 
 			// A named value wins over the shorthand when both are given.
-			$given += array( $def['primary'] => $parsed['primary'] );
+			$given += [ $def['primary'] => $parsed['primary'] ];
 		}
 
-		$args = array();
+		$args = [];
 		foreach ( $def['args'] as $arg ) {
 			$args[ $arg['key'] ] = self::cast( $arg, $given[ $arg['key'] ] ?? null );
 		}
 
-		$modifiers = array();
+		$modifiers = [];
 		$all       = self::modifiers();
 		foreach ( $def['modifiers'] as $key ) {
 			$modifiers[ $key ] = self::cast( $all[ $key ], $given[ $key ] ?? null );
 		}
 
-		return array(
+		return [
 			'args'      => $args,
 			'modifiers' => $modifiers,
-		);
+		];
 	}
 
 	/**
@@ -241,33 +241,33 @@ class Registry {
 			static fn( $a, $b ) => $a['priority'] <=> $b['priority']
 		);
 
-		$out_groups = array();
+		$out_groups = [];
 		foreach ( $groups as $key => $group ) {
-			$out_groups[] = array(
+			$out_groups[] = [
 				'key'   => $key,
 				'label' => $group['label'],
-			);
+			];
 		}
 
-		$out_tags = array();
+		$out_tags = [];
 		foreach ( self::$tags as $tag ) {
-			$out_tags[] = array(
+			$out_tags[] = [
 				'name'        => $tag['name'],
 				'label'       => $tag['label'],
 				'group'       => $tag['group'],
 				'description' => $tag['description'],
 				'returns'     => $tag['returns'],
 				'primary'     => $tag['primary'],
-				'args'        => array_map( array( static::class, 'resolve_arg' ), $tag['args'] ),
+				'args'        => array_map( [ static::class, 'resolve_arg' ], $tag['args'] ),
 				'modifiers'   => $tag['modifiers'],
-			);
+			];
 		}
 
-		return array(
+		return [
 			'groups'    => $out_groups,
 			'tags'      => $out_tags,
 			'modifiers' => self::modifiers(),
-		);
+		];
 	}
 
 	/**
@@ -281,7 +281,7 @@ class Registry {
 		self::$loaded = true;
 
 		// Core goes first so anything registered afterwards can replace it.
-		$early = array( self::$groups, self::$tags, self::$sources );
+		$early = [ self::$groups, self::$tags, self::$sources ];
 		CoreTags::register();
 		self::$groups  = array_merge( self::$groups, $early[0] );
 		self::$tags    = array_merge( self::$tags, $early[1] );
@@ -304,9 +304,9 @@ class Registry {
 		$returns = in_array( $def['returns'] ?? '', self::RETURNS, true ) ? $def['returns'] : 'text';
 		$link    = isset( $def['link'] ) && is_callable( $def['link'] ) ? $def['link'] : null;
 
-		$args    = array();
+		$args    = [];
 		$primary = null;
-		foreach ( (array) ( $def['args'] ?? array() ) as $arg ) {
+		foreach ( (array) ( $def['args'] ?? [] ) as $arg ) {
 			if ( empty( $arg['key'] ) ) {
 				continue;
 			}
@@ -318,8 +318,8 @@ class Registry {
 		}
 
 		// In the order the picker shows them, fallback last.
-		$suitable = array();
-		if ( in_array( $returns, array( 'text', 'html' ), true ) ) {
+		$suitable = [];
+		if ( in_array( $returns, [ 'text', 'html' ], true ) ) {
 			$suitable[] = 'words';
 		}
 		if ( 'number' === $returns ) {
@@ -339,7 +339,7 @@ class Registry {
 		// Args shadow modifiers of the same name.
 		$modifiers = array_values( array_diff( $modifiers, array_keys( $args ) ) );
 
-		return array(
+		return [
 			'name'        => $name,
 			'label'       => (string) ( $def['label'] ?? $name ),
 			'group'       => sanitize_key( $def['group'] ?? 'other' ),
@@ -352,7 +352,7 @@ class Registry {
 			'callback'    => $def['callback'],
 			'cache'       => isset( $def['cache'] ) ? max( 0, (int) $def['cache'] ) : null,
 			'vary'        => isset( $def['vary'] ) && ( is_array( $def['vary'] ) || is_callable( $def['vary'] ) ) ? $def['vary'] : [],
-		);
+		];
 	}
 
 	/**
@@ -374,12 +374,12 @@ class Registry {
 	private static function normalize_arg( array $arg ): array {
 		$type = in_array( $arg['type'] ?? '', self::ARG_TYPES, true ) ? $arg['type'] : 'text';
 
-		$options = $arg['options'] ?? array();
+		$options = $arg['options'] ?? [];
 		if ( ! is_callable( $options ) ) {
 			$options = self::option_list( (array) $options );
 		}
 
-		return array(
+		return [
 			'key'         => sanitize_key( $arg['key'] ),
 			'label'       => (string) ( $arg['label'] ?? $arg['key'] ),
 			'type'        => $type,
@@ -390,7 +390,7 @@ class Registry {
 			'source'      => isset( $arg['source'] ) ? sanitize_key( $arg['source'] ) : '',
 			'placeholder' => (string) ( $arg['placeholder'] ?? '' ),
 			'help'        => (string) ( $arg['help'] ?? '' ),
-		);
+		];
 	}
 
 	/**
@@ -398,12 +398,12 @@ class Registry {
 	 * @return array<int, array{value: string, label: string}>
 	 */
 	private static function option_list( array $options ): array {
-		$out = array();
+		$out = [];
 		foreach ( $options as $value => $label ) {
-			$out[] = array(
+			$out[] = [
 				'value' => (string) $value,
 				'label' => (string) $label,
-			);
+			];
 		}
 
 		return $out;
@@ -436,7 +436,7 @@ class Registry {
 
 		switch ( $arg['type'] ) {
 			case 'toggle':
-				return true === $value || ! in_array( strtolower( (string) $value ), array( '0', 'false', 'no', 'off', '' ), true );
+				return true === $value || ! in_array( strtolower( (string) $value ), [ '0', 'false', 'no', 'off', '' ], true );
 
 			case 'number':
 				return is_numeric( $value ) ? $value + 0 : $arg['default'];

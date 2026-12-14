@@ -20,7 +20,7 @@ namespace AyeCode\SuperDuper\Ai;
 class ReverseIndex {
 
 	/** @var array<string, array<string, string>> class => [attr => value] */
-	private array $index = array();
+	private array $index = [];
 
 	/** @var array<string, array> The block's raw arguments. */
 	private array $arguments;
@@ -51,7 +51,7 @@ class ReverseIndex {
 				continue;
 			}
 
-			foreach ( self::option_keys( $arg['options'] ?? array() ) as $value ) {
+			foreach ( self::option_keys( $arg['options'] ?? [] ) as $value ) {
 				if ( '' === $value ) {
 					continue;
 				}
@@ -61,7 +61,7 @@ class ReverseIndex {
 				// First declaration wins; enums across attributes are disjoint in
 				// practice, so this only guards the rare literal/prefix overlap.
 				if ( ! isset( $this->index[ $class ] ) ) {
-					$this->index[ $class ] = array( $name => $value );
+					$this->index[ $class ] = [ $name => $value ];
 				}
 			}
 		}
@@ -156,10 +156,10 @@ class ReverseIndex {
 	public function enum_values( string $name ): array {
 		$arg = $this->arguments[ $name ] ?? null;
 		if ( null === $arg || 'select' !== ( $arg['type'] ?? '' ) ) {
-			return array();
+			return [];
 		}
 
-		return self::option_keys( $arg['options'] ?? array() );
+		return self::option_keys( $arg['options'] ?? [] );
 	}
 
 	/**
@@ -176,7 +176,7 @@ class ReverseIndex {
 			return isset( $this->arguments[ $name ] );
 		}
 
-		return in_array( $value, self::option_keys( $arg['options'] ?? array() ), true );
+		return in_array( $value, self::option_keys( $arg['options'] ?? [] ), true );
 	}
 
 	/**
@@ -190,18 +190,18 @@ class ReverseIndex {
 	 * @return array{name: string, html: bool}|null
 	 */
 	public function text_attr(): ?array {
-		foreach ( array( 'text', 'title', 'content' ) as $name ) {
+		foreach ( [ 'text', 'title', 'content' ] as $name ) {
 			$arg = $this->arguments[ $name ] ?? null;
 			if ( null === $arg ) {
 				continue;
 			}
 
 			$type = $arg['type'] ?? 'text';
-			if ( in_array( $type, array( 'text', 'textarea' ), true ) ) {
-				return array(
+			if ( in_array( $type, [ 'text', 'textarea' ], true ) ) {
+				return [
 					'name' => $name,
 					'html' => 'textarea' === $type,
-				);
+				];
 			}
 		}
 
@@ -238,11 +238,11 @@ class ReverseIndex {
 			return null;
 		}
 
-		return array(
+		return [
 			'src'  => 'img_url',
 			'mode' => isset( $this->arguments['img_src'] ) ? 'img_src' : null,
 			'alt'  => isset( $this->arguments['img_alt'] ) ? 'img_alt' : null,
-		);
+		];
 	}
 
 	/**
@@ -256,10 +256,10 @@ class ReverseIndex {
 			return null;
 		}
 
-		return array(
+		return [
 			'url'  => 'custom_url',
 			'type' => isset( $this->arguments['type'] ) ? 'type' : null,
-		);
+		];
 	}
 
 	/**
@@ -270,7 +270,7 @@ class ReverseIndex {
 	 * @return string[]
 	 */
 	private static function option_keys( array $options ): array {
-		$keys = array();
+		$keys = [];
 
 		foreach ( $options as $key => $label ) {
 			if ( is_array( $label ) ) {

@@ -42,9 +42,9 @@ class Converter {
 	 *
 	 * @var array<string, string> dash-tag => core block name.
 	 */
-	const CORE_ELEMENTS = array(
+	const CORE_ELEMENTS = [
 		'bs-post-content' => 'core/post-content',
-	);
+	];
 
 	/**
 	 * Attributes whose element_require is an editor-form visibility rule only:
@@ -55,7 +55,7 @@ class Converter {
 	 *
 	 * @var string[]
 	 */
-	const RENDER_INDEPENDENT_ATTRS = array(
+	const RENDER_INDEPENDENT_ATTRS = [
 		'rounded',
 		'rounded_size',
 		'rounded_size_md',
@@ -64,16 +64,16 @@ class Converter {
 		'flex_align_self',
 		'flex_align_self_md',
 		'flex_align_self_lg',
-	);
+	];
 
 	/** @var array The loss/coverage report accumulated during the walk. */
 	private array $report;
 
 	/** @var array<int, array{tag:string,class:?string,base_id:string,spec:int}> Claim table. */
-	private array $claims = array();
+	private array $claims = [];
 
 	/** @var array<string, string> dash-tag => base_id for custom-element blocks. */
-	private array $custom_map = array();
+	private array $custom_map = [];
 
 	/** @var string base_id of the block a plain text element falls back to. */
 	private string $text_fallback = '';
@@ -85,13 +85,13 @@ class Converter {
 	private string $icon_block = '';
 
 	/** @var array<string, ReverseIndex> base_id => index (lazy). */
-	private array $indexes = array();
+	private array $indexes = [];
 
 	/** @var array<string, array> base_id => block options (lazy). */
-	private array $options = array();
+	private array $options = [];
 
 	/** @var array<string, string> base_id => full block name (lazy). */
-	private array $names = array();
+	private array $names = [];
 
 	/** @var int Elements processed, for the node ceiling. */
 	private int $node_count = 0;
@@ -117,7 +117,7 @@ class Converter {
 		$clean = HtmlSanitizer::strip_dangerous_blocks( $html );
 		$root  = $this->parse( $clean );
 
-		$blocks = null === $root ? array() : $this->walk( $root->childNodes, 1, '' );
+		$blocks = null === $root ? [] : $this->walk( $root->childNodes, 1, '' );
 		$blocks = self::strip_internal( $blocks );
 
 		$this->report['elements_converted'] = max(
@@ -125,10 +125,10 @@ class Converter {
 			$this->report['elements_total'] - count( $this->report['dropped_elements'] )
 		);
 
-		return array(
+		return [
 			'blocks' => $blocks,
 			'report' => $this->report,
-		);
+		];
 	}
 
 	// -------------------------------------------------------------------------
@@ -141,7 +141,7 @@ class Converter {
 	 * AI-eligible block is addressable as a custom element by its base_id.
 	 */
 	private function build_maps(): void {
-		$html_filter = (array) apply_filters( 'ayecode_sd_ai_html', array() );
+		$html_filter = (array) apply_filters( 'ayecode_sd_ai_html', [] );
 
 		foreach ( Registry::get_entries() as $base_id => $entry ) {
 			$instance = Registry::get_instance_public( $base_id );
@@ -149,16 +149,16 @@ class Converter {
 				continue;
 			}
 
-			$options                   = $instance->options ?? array();
+			$options                   = $instance->options ?? [];
 			$this->options[ $base_id ] = $options;
 
 			// Native claims mean the block represents that HTML element (a heading
 			// is <h2>); they disqualify it as a custom element. Fallback claims are
 			// safety nets (a hand-built <form> → bs_contact) that add a claim
 			// without hiding the block's own custom element (<bs-contact>).
-			$native   = $html_filter[ $base_id ] ?? ( $options['ai-html'] ?? array() );
+			$native   = $html_filter[ $base_id ] ?? ( $options['ai-html'] ?? [] );
 			$native   = array_values( array_filter( array_map( 'strval', (array) $native ) ) );
-			$fallback = array_values( array_filter( array_map( 'strval', (array) ( $options['ai-html-fallback'] ?? array() ) ) ) );
+			$fallback = array_values( array_filter( array_map( 'strval', (array) ( $options['ai-html-fallback'] ?? [] ) ) ) );
 
 			if ( empty( $native ) ) {
 				$this->custom_map[ str_replace( '_', '-', $base_id ) ] = $base_id;
@@ -168,12 +168,12 @@ class Converter {
 				$dot  = strpos( $selector, '.' );
 				$ctag = false === $dot ? $selector : substr( $selector, 0, $dot );
 
-				$this->claims[] = array(
+				$this->claims[] = [
 					'tag'     => $ctag,
 					'class'   => false === $dot ? null : substr( $selector, $dot + 1 ),
 					'base_id' => $base_id,
 					'spec'    => false === $dot ? 0 : 1,
-				);
+				];
 
 				// The block that claims <p> is where stray inline text lands.
 				if ( 'p' === $ctag && '' === $this->text_fallback ) {
@@ -221,7 +221,7 @@ class Converter {
 	 */
 	private function block_name( string $base_id ): string {
 		if ( ! isset( $this->names[ $base_id ] ) ) {
-			$this->names[ $base_id ] = Catalog::block_name( $this->options[ $base_id ] ?? array() );
+			$this->names[ $base_id ] = Catalog::block_name( $this->options[ $base_id ] ?? [] );
 		}
 
 		return $this->names[ $base_id ];
@@ -277,7 +277,7 @@ class Converter {
 	 * @return array
 	 */
 	private function walk( \DOMNodeList $nodes, int $depth, string $parent_role ): array {
-		$blocks = array();
+		$blocks = [];
 
 		foreach ( $nodes as $node ) {
 			if ( ! $node instanceof \DOMElement ) {
@@ -344,7 +344,7 @@ class Converter {
 				// text-bearing inline element (badge span, small print) becomes a
 				// text block; an empty but styled element (a decorative dot) keeps
 				// its classes on the generic container; only a bare empty leaf drops.
-				$has_classes = array() !== self::classes_of( $node );
+				$has_classes = [] !== self::classes_of( $node );
 				if ( self::has_element_children( $node ) ) {
 					if ( '' !== $this->container_fallback && $has_classes ) {
 						$blocks[] = $this->build_container( $node, $this->container_fallback, $tag, $depth );
@@ -385,17 +385,17 @@ class Converter {
 	 */
 	private function resolve( \DOMElement $node, string $tag ): ?array {
 		if ( isset( self::CORE_ELEMENTS[ $tag ] ) ) {
-			return array(
+			return [
 				'kind'    => 'core',
 				'base_id' => self::CORE_ELEMENTS[ $tag ],
-			);
+			];
 		}
 
 		if ( false !== strpos( $tag, '-' ) && isset( $this->custom_map[ $tag ] ) ) {
-			return array(
+			return [
 				'kind'    => 'custom',
 				'base_id' => $this->custom_map[ $tag ],
-			);
+			];
 		}
 
 		$classes = self::classes_of( $node );
@@ -405,10 +405,10 @@ class Converter {
 				continue;
 			}
 			if ( null === $claim['class'] || in_array( $claim['class'], $classes, true ) ) {
-				return array(
+				return [
 					'kind'    => 'claimed',
 					'base_id' => $claim['base_id'],
-				);
+				];
 			}
 		}
 
@@ -429,7 +429,7 @@ class Converter {
 	 */
 	private function build_leaf( \DOMElement $node, string $base_id, string $tag ): array {
 		$idx   = $this->index( $base_id );
-		$attrs = array();
+		$attrs = [];
 
 		// A standalone icon element: decompose its classes into the icon block's
 		// dedicated attributes (identity vs colour vs size vs absorbed spacing)
@@ -442,7 +442,7 @@ class Converter {
 			return $this->finish( $base_id, $attrs );
 		}
 
-		$sources = array();
+		$sources = [];
 		$classes = self::classes_of( $node );
 
 		// A button decomposes its Bootstrap variant classes into the block's own
@@ -498,7 +498,7 @@ class Converter {
 	 * @return string[] Remaining classes.
 	 */
 	private function decompose_button( array $classes, ReverseIndex $idx, array &$attrs ): array {
-		$remaining = array();
+		$remaining = [];
 
 		foreach ( $classes as $class ) {
 			if ( 'btn' === $class ) {
@@ -540,7 +540,7 @@ class Converter {
 	 * @return string[] Remaining classes.
 	 */
 	private function decompose_badge( array $classes, ReverseIndex $idx, array &$attrs ): array {
-		$remaining = array();
+		$remaining = [];
 
 		foreach ( $classes as $class ) {
 			if ( 'badge' === $class ) {
@@ -573,7 +573,7 @@ class Converter {
 	 */
 	private function build_container( \DOMElement $node, string $base_id, string $tag, int $depth ): array {
 		$idx     = $this->index( $base_id );
-		$attrs   = array();
+		$attrs   = [];
 		$classes = self::classes_of( $node );
 
 		// Repair invalid flex `gap-*` on a `.row` before role inference strips the
@@ -594,7 +594,7 @@ class Converter {
 			$attrs['html_tag'] = $tag;
 		}
 
-		$sources = array();
+		$sources = [];
 		$attrs   = array_merge( $attrs, $this->consume_class_list( $classes, $idx, $sources ) );
 		$this->consume_element_attributes( $node, $idx, $tag, $attrs );
 
@@ -615,7 +615,7 @@ class Converter {
 				}
 			}
 			$block['innerBlocks'] = array_merge(
-				array( $iconbox ),
+				[ $iconbox ],
 				$this->walk( $node->childNodes, $depth + 1, $role )
 			);
 		} else {
@@ -639,11 +639,11 @@ class Converter {
 			$this->note( sprintf( 'Ignored contents of <%s>: it renders the dynamic post body itself.', strtolower( $node->tagName ) ) );
 		}
 
-		return array(
+		return [
 			'name'        => $block_name,
-			'attributes'  => array(),
-			'innerBlocks' => array(),
-		);
+			'attributes'  => [],
+			'innerBlocks' => [],
+		];
 	}
 
 	/**
@@ -660,7 +660,7 @@ class Converter {
 	 */
 	private function build_custom( \DOMElement $node, string $base_id, int $depth = 0 ): array {
 		$idx     = $this->index( $base_id );
-		$sources = array();
+		$sources = [];
 		$attrs   = $this->consume_classes( $node, $idx, $sources );
 
 		foreach ( $node->attributes as $attribute ) {
@@ -671,10 +671,10 @@ class Converter {
 				continue;
 			}
 			if ( 'style' === $name ) {
-				$this->report['inline_styles_dropped'][] = array(
+				$this->report['inline_styles_dropped'][] = [
 					'tag'   => strtolower( $node->tagName ),
 					'style' => $value,
-				);
+				];
 				continue;
 			}
 			if ( HtmlSanitizer::is_event_handler( $name ) ) {
@@ -715,11 +715,11 @@ class Converter {
 
 		if ( $depth >= self::MAX_DEPTH ) {
 			$this->note( sprintf( 'Truncated nested widget <%s> at the depth limit.', $parent_tag ) );
-			return array();
+			return [];
 		}
 
 		$allowed = $this->allowed_child_ids( $base_id );
-		$inner   = array();
+		$inner   = [];
 
 		foreach ( self::element_children( $node ) as $child ) {
 			if ( $this->node_count >= self::MAX_NODES ) {
@@ -731,7 +731,7 @@ class Converter {
 			$child_tag  = strtolower( $child->tagName );
 			$resolution = $this->resolve( $child, $child_tag );
 
-			if ( null === $resolution || ! in_array( $resolution['kind'], array( 'custom', 'core' ), true ) ) {
+			if ( null === $resolution || ! in_array( $resolution['kind'], [ 'custom', 'core' ], true ) ) {
 				$this->note( sprintf( 'Ignored non-widget child <%s> of <%s>.', $child_tag, $parent_tag ) );
 				continue;
 			}
@@ -759,7 +759,7 @@ class Converter {
 	 * @return string[]|null
 	 */
 	private function allowed_child_ids( string $base_id ): ?array {
-		$allowed = $this->options[ $base_id ]['allowed-blocks'] ?? array();
+		$allowed = $this->options[ $base_id ]['allowed-blocks'] ?? [];
 		if ( empty( $allowed ) ) {
 			return null;
 		}
@@ -796,7 +796,7 @@ class Converter {
 		}
 
 		$icon    = $this->first_fa_icon( $node );
-		$inline  = array( 'i', 'span', 'small', 'strong', 'em', 'b', 'u', 'br' );
+		$inline  = [ 'i', 'span', 'small', 'strong', 'em', 'b', 'u', 'br' ];
 		$anchors = 0;
 		foreach ( $node->getElementsByTagName( '*' ) as $descendant ) {
 			$dtag = strtolower( $descendant->tagName );
@@ -848,7 +848,7 @@ class Converter {
 	 */
 	private function build_divider( \DOMElement $node ): array {
 		$idx     = $this->index( $this->text_fallback );
-		$sources = array();
+		$sources = [];
 		$attrs   = $this->consume_class_list( self::classes_of( $node ), $idx, $sources );
 
 		$attrs['css_class'] = trim( ( $attrs['css_class'] ?? '' ) . ' border-top' );
@@ -869,7 +869,7 @@ class Converter {
 	 */
 	private function build_text_node( string $text ): array {
 		$idx   = $this->index( $this->text_fallback );
-		$attrs = array();
+		$attrs = [];
 
 		$target = $idx->text_attr();
 		if ( null !== $target ) {
@@ -905,7 +905,7 @@ class Converter {
 
 		// Only-inline content (the icon, maybe nested spans), and a chip marker.
 		foreach ( $node->getElementsByTagName( '*' ) as $descendant ) {
-			if ( ! in_array( strtolower( $descendant->tagName ), array( 'i', 'span', 'svg', 'path' ), true ) ) {
+			if ( ! in_array( strtolower( $descendant->tagName ), [ 'i', 'span', 'svg', 'path' ], true ) ) {
 				return false;
 			}
 		}
@@ -931,7 +931,7 @@ class Converter {
 		$base_id = $this->icon_block;
 		$idx     = $this->index( $base_id );
 
-		$sources              = array();
+		$sources              = [];
 		$attrs                = $this->chip_attributes( $node, $idx, $sources );
 		$attrs['title']       = '';
 		$attrs['description'] = '';
@@ -953,14 +953,14 @@ class Converter {
 	 */
 	private function chip_attributes( \DOMElement $node, ReverseIndex $idx, array &$sources ): array {
 		$icon  = 'i' === strtolower( $node->tagName ) ? $node : $this->first_fa_icon( $node );
-		$attrs = null !== $icon ? $this->decompose_icon( self::classes_of( $icon ), $idx, (string) $idx->icon_attr() ) : array();
+		$attrs = null !== $icon ? $this->decompose_icon( self::classes_of( $icon ), $idx, (string) $idx->icon_attr() ) : [];
 
 		// A bare icon has no wrapper chip styling to fold in.
 		if ( $node === $icon ) {
 			return $attrs;
 		}
 
-		$remaining = array();
+		$remaining = [];
 		$filled    = false;
 
 		foreach ( self::classes_of( $node ) as $class ) {
@@ -973,7 +973,7 @@ class Converter {
 				$attrs['icon_color'] = $m[1];
 				continue;
 			}
-			if ( in_array( $class, array( 'rounded-circle', 'rounded-pill' ), true ) ) {
+			if ( in_array( $class, [ 'rounded-circle', 'rounded-pill' ], true ) ) {
 				$attrs['icon_rounded_size'] = 'rounded-circle' === $class ? 'circle' : 'pill';
 				$filled                     = true;
 				continue;
@@ -1052,7 +1052,7 @@ class Converter {
 		// no element children of its own) is the stack itself, NOT a wrapper.
 		$wrapper = null;
 		if ( 1 === count( $rest )
-			&& in_array( strtolower( $rest[0]->tagName ), array( 'div', 'span' ), true )
+			&& in_array( strtolower( $rest[0]->tagName ), [ 'div', 'span' ], true )
 			&& self::has_block_children( $rest[0] ) ) {
 			// A wrapper groups the copy: a div or span holding block children (a
 			// heading/paragraph, or two <div> caption rows). Its whole content must
@@ -1082,16 +1082,16 @@ class Converter {
 		// ends the run and stays as a following sibling: the caption still folds so
 		// nothing is stranded, and nothing beyond it is swallowed. In the wrapper
 		// form the entire wrapper must be caption, or the fold is abandoned.
-		$line_tags        = array( 'span', 'small', 'strong', 'b', 'em', 'div' );
+		$line_tags        = [ 'span', 'small', 'strong', 'b', 'em', 'div' ];
 		$title_el         = null;
 		$title_is_heading = false;
 		$desc_el          = null;
-		$consumed_copy    = array();
+		$consumed_copy    = [];
 		foreach ( $stack as $element ) {
 			$stag = strtolower( $element->tagName );
 			$done = false;
 
-			if ( in_array( $stag, array( 'h1', 'h2', 'h3', 'h4', 'h5', 'h6' ), true ) ) {
+			if ( in_array( $stag, [ 'h1', 'h2', 'h3', 'h4', 'h5', 'h6' ], true ) ) {
 				if ( null !== $title_el ) {
 					$done = true;
 				} else {
@@ -1141,10 +1141,10 @@ class Converter {
 		// holds the copy) or the contiguous caption siblings. build_container removes
 		// these before walking so any following list/CTA still converts as a sibling.
 		$consumed = null !== $wrapper
-			? array( $first, $wrapper )
-			: array_merge( array( $first ), $consumed_copy );
+			? [ $first, $wrapper ]
+			: array_merge( [ $first ], $consumed_copy );
 
-		return array(
+		return [
 			'icon'             => $first,
 			'wrapper'          => $wrapper,
 			'title_el'         => $title_el,
@@ -1152,7 +1152,7 @@ class Converter {
 			'desc_el'          => $desc_el,
 			'layout'           => $layout,
 			'consumed'         => $consumed,
-		);
+		];
 	}
 
 	/**
@@ -1171,7 +1171,7 @@ class Converter {
 		// css_class are single-valued, so their leftover utilities are collected
 		// into one merged css_class (the scorer expands it either way) rather than
 		// each consume overwriting the last.
-		$spill = array();
+		$spill = [];
 		$attrs = $this->fold_chip( $media['icon'], $idx, $spill );
 
 		// The title comes from the heading, an inline label, or the first text line
@@ -1252,7 +1252,7 @@ class Converter {
 				continue;
 			}
 			$applied = false;
-			foreach ( array( 'icon_text_align', 'title_text_align', 'desc_text_align' ) as $family ) {
+			foreach ( [ 'icon_text_align', 'title_text_align', 'desc_text_align' ] as $family ) {
 				$attr = $family . $suffix;
 				if ( $idx->has_attribute( $attr ) && $idx->is_valid_value( $attr, $class ) ) {
 					$attrs[ $attr ] = $class;
@@ -1277,21 +1277,21 @@ class Converter {
 	 */
 	private function fold_chip( \DOMElement $node, ReverseIndex $idx, array &$spill ): array {
 		$icon  = 'i' === strtolower( $node->tagName ) ? $node : $this->first_fa_icon( $node );
-		$attrs = null !== $icon ? $this->decompose_icon( self::classes_of( $icon ), $idx, (string) $idx->icon_attr() ) : array();
+		$attrs = null !== $icon ? $this->decompose_icon( self::classes_of( $icon ), $idx, (string) $idx->icon_attr() ) : [];
 
 		if ( $node === $icon ) {
 			return $attrs;
 		}
 
 		$filled    = false;
-		$remaining = array();
+		$remaining = [];
 		foreach ( self::classes_of( $node ) as $class ) {
 			if ( preg_match( '/^bg-(.+)$/', $class, $m ) && $idx->is_valid_value( 'icon_bg', $m[1] ) ) {
 				$attrs['icon_bg'] = $m[1];
 				$filled           = true;
 			} elseif ( preg_match( '/^text-(.+)$/', $class, $m ) && $idx->is_valid_value( 'icon_color', $m[1] ) ) {
 				$attrs['icon_color'] = $m[1];
-			} elseif ( in_array( $class, array( 'rounded-circle', 'rounded-pill' ), true ) ) {
+			} elseif ( in_array( $class, [ 'rounded-circle', 'rounded-pill' ], true ) ) {
 				$attrs['icon_rounded_size'] = 'rounded-circle' === $class ? 'circle' : 'pill';
 				$filled                     = true;
 			} elseif ( preg_match( '/^rounded-(\d)$/', $class, $m ) && $idx->is_valid_value( 'icon_rounded_size', $m[1] ) ) {
@@ -1314,7 +1314,7 @@ class Converter {
 		// The chip's padding and other spacing consume into per-side attributes
 		// (p-3 → pt/pr/pb/pl) rather than riding css_class, so the folded icon-box
 		// keeps an empty css_class while the spacing still renders.
-		$chip_sources = array();
+		$chip_sources = [];
 		$consumed     = $this->consume_class_list( $remaining, $idx, $chip_sources );
 		if ( isset( $consumed['css_class'] ) ) {
 			$spill = array_merge( $spill, preg_split( '/\s+/', $consumed['css_class'] ) );
@@ -1344,7 +1344,7 @@ class Converter {
 				$attrs[ $prefix . '_size' ] = 'small' === $class ? 'fs-sm' : $class;
 			} elseif ( preg_match( '/^(fw-|fst-)/', $class ) && $idx->is_valid_value( $prefix . '_font_weight', $class ) ) {
 				$attrs[ $prefix . '_font_weight' ] = $class;
-			} elseif ( in_array( $class, array( 'text-uppercase', 'text-lowercase', 'text-capitalize' ), true ) && $idx->is_valid_value( $prefix . '_font_case', $class ) ) {
+			} elseif ( in_array( $class, [ 'text-uppercase', 'text-lowercase', 'text-capitalize' ], true ) && $idx->is_valid_value( $prefix . '_font_case', $class ) ) {
 				$attrs[ $prefix . '_font_case' ] = $class;
 			} elseif ( preg_match( '/^mb-(\d+)$/', $class, $m ) && $idx->has_attribute( $prefix . '_pb' ) && $idx->is_valid_value( $prefix . '_pb', $m[1] ) ) {
 				// An explicit bottom margin (including mb-0) maps to the part's
@@ -1409,8 +1409,8 @@ class Converter {
 		// wrapper's and chip's own flex/gap layout classes (d-flex, align-items-*,
 		// gap-*) are reproduced by the icon-box template, so they are absorbed like
 		// chip internals rather than spilled.
-		$classes  = array();
-		$absorbed = array();
+		$classes  = [];
+		$absorbed = [];
 		foreach ( self::descendant_classes( $node ) as $class ) {
 			if ( self::is_chip_layout_class( $class ) ) {
 				$absorbed[] = $class;
@@ -1422,7 +1422,7 @@ class Converter {
 			$this->note( sprintf( 'Absorbed layout utilities "%s": the icon-box lays out its own icon and copy.', implode( ' ', array_unique( $absorbed ) ) ) );
 		}
 
-		$sources = array();
+		$sources = [];
 		$attrs   = array_merge( $attrs, $this->consume_prefixed_classes( $classes, $idx, $sources, 'title' ) );
 
 		// Structural list-item shape: a left icon beside a div-tag title. Size and
@@ -1446,8 +1446,8 @@ class Converter {
 	 * @return array
 	 */
 	private function decompose_icon( array $classes, ReverseIndex $idx, string $icon_attr ): array {
-		$identity = array();
-		$attrs    = array();
+		$identity = [];
+		$attrs    = [];
 
 		foreach ( $classes as $class ) {
 			if ( preg_match( '/^fa[a-z]?(-|$)/', $class ) ) {
@@ -1490,8 +1490,8 @@ class Converter {
 	 * @return array
 	 */
 	private function consume_prefixed_classes( array $classes, ReverseIndex $idx, array &$sources, string $prefix ): array {
-		$attrs     = array();
-		$remaining = array();
+		$attrs     = [];
+		$remaining = [];
 
 		foreach ( $classes as $class ) {
 			if ( preg_match( '/^text-(.+)$/', $class, $m ) && $idx->has_attribute( $prefix . '_color' )
@@ -1579,7 +1579,7 @@ class Converter {
 	 * @param array  $sources attribute name => the class it came from.
 	 * @return array
 	 */
-	private function finish( string $base_id, array $attrs, array $sources = array() ): array {
+	private function finish( string $base_id, array $attrs, array $sources = [] ): array {
 		$idx = $this->index( $base_id );
 
 		foreach ( array_keys( $attrs ) as $name ) {
@@ -1635,8 +1635,8 @@ class Converter {
 		// a fa-* token in css_class means a stray icon leaked from a composite. Strip
 		// it here, the universal choke point, so no block ever renders one.
 		if ( isset( $attrs['css_class'] ) ) {
-			$kept    = array();
-			$dropped = array();
+			$kept    = [];
+			$dropped = [];
 			foreach ( preg_split( '/\s+/', trim( (string) $attrs['css_class'] ) ) as $class ) {
 				if ( '' === $class ) {
 					continue;
@@ -1657,11 +1657,11 @@ class Converter {
 			}
 		}
 
-		return array(
+		return [
 			'name'        => $this->block_name( $base_id ),
 			'attributes'  => $attrs,
-			'innerBlocks' => array(),
-		);
+			'innerBlocks' => [],
+		];
 	}
 
 	/**
@@ -1727,7 +1727,7 @@ class Converter {
 			return true;
 		}
 
-		return in_array( $name, array( 'link_bg', 'link_size', 'link_color', 'iconbox_size', 'icon_type', 'icon_rounded_size', 'badge_bg', 'badge_style' ), true );
+		return in_array( $name, [ 'link_bg', 'link_size', 'link_color', 'iconbox_size', 'icon_type', 'icon_rounded_size', 'badge_bg', 'badge_style' ], true );
 	}
 
 	/**
@@ -1759,7 +1759,7 @@ class Converter {
 			if ( isset( $attrs[ $name ] ) && '' !== $attrs[ $name ] ) {
 				continue;
 			}
-			if ( $idx->has_attribute( $name ) && ( array() === $idx->enum_values( $name ) || $idx->is_valid_value( $name, $value ) ) ) {
+			if ( $idx->has_attribute( $name ) && ( [] === $idx->enum_values( $name ) || $idx->is_valid_value( $name, $value ) ) ) {
 				$attrs[ $name ] = $value;
 			}
 		}
@@ -1793,8 +1793,8 @@ class Converter {
 	 * @return array
 	 */
 	private function consume_class_list( array $classes, ReverseIndex $idx, array &$sources ): array {
-		$attrs = array();
-		$spill = array();
+		$attrs = [];
+		$spill = [];
 
 		$classes = $this->consume_absolute_position( $classes, $idx, $attrs, $sources );
 		$classes = $this->consume_border( $classes, $idx, $attrs, $sources );
@@ -1833,7 +1833,7 @@ class Converter {
 		}
 
 		if ( ! empty( $spill ) ) {
-			$existing                              = isset( $attrs['css_class'] ) ? array( $attrs['css_class'] ) : array();
+			$existing                              = isset( $attrs['css_class'] ) ? [ $attrs['css_class'] ] : [];
 			$attrs['css_class']                    = implode( ' ', array_merge( $existing, $spill ) );
 			$this->report['classes_as_css_class'] += count( $spill );
 		}
@@ -1859,13 +1859,13 @@ class Converter {
 
 		// Mirror the wp-ai-labs client-side rewrite (normalize.js): Bootstrap's gap
 		// scale is 0-5, so only those steps are the utilities that actually exist.
-		$map = array(
-			'/^gap(-(?:sm|md|lg|xl|xxl))?-([0-5])$/'        => 'g',
-			'/^row-gap(-(?:sm|md|lg|xl|xxl))?-([0-5])$/'    => 'gy',
+		$map = [
+			'/^gap(-(?:sm|md|lg|xl|xxl))?-([0-5])$/'     => 'g',
+			'/^row-gap(-(?:sm|md|lg|xl|xxl))?-([0-5])$/' => 'gy',
 			'/^column-gap(-(?:sm|md|lg|xl|xxl))?-([0-5])$/' => 'gx',
-		);
+		];
 
-		$out = array();
+		$out = [];
 		foreach ( $classes as $class ) {
 			$rewritten = null;
 			foreach ( $map as $pattern => $target ) {
@@ -1884,11 +1884,11 @@ class Converter {
 			// originally on the element or produced by an earlier rewrite this pass.
 			$dropped = in_array( $rewritten, $classes, true ) || in_array( $rewritten, $out, true );
 
-			$this->report['repairs'][] = array(
+			$this->report['repairs'][] = [
 				'from'   => $class,
 				'to'     => $dropped ? null : $rewritten,
 				'reason' => 'gap-on-row',
-			);
+			];
 
 			if ( ! $dropped ) {
 				$out[] = $rewritten;
@@ -2064,7 +2064,7 @@ class Converter {
 	 * @param array        $attrs Modified in place.
 	 */
 	private function consume_background_style( \DOMElement $node, ReverseIndex $idx, string $tag, array &$attrs ): void {
-		$declarations = array();
+		$declarations = [];
 		foreach ( explode( ';', (string) $node->getAttribute( 'style' ) ) as $declaration ) {
 			$declaration = trim( $declaration );
 			if ( '' === $declaration || false === strpos( $declaration, ':' ) ) {
@@ -2072,24 +2072,24 @@ class Converter {
 			}
 			list( $property, $value ) = explode( ':', $declaration, 2 );
 
-			$declarations[] = array(
+			$declarations[] = [
 				'prop'  => strtolower( trim( $property ) ),
 				'value' => trim( $value ),
 				'raw'   => $declaration,
-			);
+			];
 		}
 
 		// A background-clip:text present anywhere marks the gradient-text combo, so
 		// its transparent text-fill companions read as combo pieces, not loss.
 		$combo = false;
 		foreach ( $declarations as $declaration ) {
-			if ( in_array( $declaration['prop'], array( 'background-clip', '-webkit-background-clip' ), true )
+			if ( in_array( $declaration['prop'], [ 'background-clip', '-webkit-background-clip' ], true )
 				&& 'text' === $declaration['value'] ) {
 				$combo = true;
 			}
 		}
 
-		$residue = array();
+		$residue = [];
 		foreach ( $declarations as $declaration ) {
 			if ( ! $this->consume_background_declaration( $declaration, $idx, $attrs, $combo ) ) {
 				$residue[] = $declaration['raw'];
@@ -2097,10 +2097,10 @@ class Converter {
 		}
 
 		if ( ! empty( $residue ) ) {
-			$this->report['inline_styles_dropped'][] = array(
+			$this->report['inline_styles_dropped'][] = [
 				'tag'   => $tag,
 				'style' => implode( '; ', $residue ),
-			);
+			];
 		}
 	}
 
@@ -2152,7 +2152,7 @@ class Converter {
 			return true;
 		}
 
-		if ( in_array( $prop, array( 'background-clip', '-webkit-background-clip' ), true ) && 'text' === $value ) {
+		if ( in_array( $prop, [ 'background-clip', '-webkit-background-clip' ], true ) && 'text' === $value ) {
 			if ( ! $idx->has_attribute( 'bg_on_text' ) ) {
 				return false;
 			}
@@ -2163,7 +2163,7 @@ class Converter {
 		// Transparent text-fill companions of the gradient-text combo: absorbed
 		// silently only when the combo is present, never reported as loss.
 		if ( $combo && 'transparent' === $value
-			&& in_array( $prop, array( '-webkit-text-fill-color', 'text-fill-color', 'color' ), true ) ) {
+			&& in_array( $prop, [ '-webkit-text-fill-color', 'text-fill-color', 'color' ], true ) ) {
 			return true;
 		}
 
@@ -2250,7 +2250,7 @@ class Converter {
 			}
 			$words = explode( ' ', $value );
 			if ( ! array_diff( $words, $classes ) ) {
-				return array( $words[0], $value, $words );
+				return [ $words[0], $value, $words ];
 			}
 		}
 
@@ -2260,11 +2260,11 @@ class Converter {
 		// classes still render their own widths (mapped or spilled).
 		foreach ( $classes as $class ) {
 			if ( 0 === strpos( $class, 'col-' ) ) {
-				return array( 'col', 'col', array() );
+				return [ 'col', 'col', [] ];
 			}
 		}
 
-		return array( '', null, array() );
+		return [ '', null, [] ];
 	}
 
 	/**
@@ -2276,8 +2276,8 @@ class Converter {
 	 * @return array
 	 */
 	private function enforce_nesting( array $blocks, string $parent_role ): array {
-		$card_parts = array( 'card-body', 'card-header', 'card-footer', 'card-img-top' );
-		$result     = array();
+		$card_parts = [ 'card-body', 'card-header', 'card-footer', 'card-img-top' ];
+		$result     = [];
 		$count      = count( $blocks );
 		$i          = 0;
 
@@ -2285,7 +2285,7 @@ class Converter {
 			$role = $blocks[ $i ]['__role'] ?? '';
 
 			if ( 'col' === $role && 'row' !== $parent_role ) {
-				$run = array();
+				$run = [];
 				while ( $i < $count && 'col' === ( $blocks[ $i ]['__role'] ?? '' ) ) {
 					$run[] = $blocks[ $i ];
 					++$i;
@@ -2296,7 +2296,7 @@ class Converter {
 			}
 
 			if ( in_array( $role, $card_parts, true ) && 'card' !== $parent_role ) {
-				$run = array();
+				$run = [];
 				while ( $i < $count && in_array( $blocks[ $i ]['__role'] ?? '', $card_parts, true ) ) {
 					$run[] = $blocks[ $i ];
 					++$i;
@@ -2322,12 +2322,12 @@ class Converter {
 	 * @return array
 	 */
 	private function synthesize_wrapper( array $children, string $role ): array {
-		return array(
+		return [
 			'name'        => $children[0]['name'],
-			'attributes'  => array( 'container' => $role ),
+			'attributes'  => [ 'container' => $role ],
 			'innerBlocks' => $children,
 			'__role'      => $role,
-		);
+		];
 	}
 
 	// -------------------------------------------------------------------------
@@ -2405,10 +2405,10 @@ class Converter {
 			return null;
 		}
 
-		return array(
+		return [
 			'title'       => $title,
 			'description' => $rest,
-		);
+		];
 	}
 
 	/**
@@ -2443,17 +2443,17 @@ class Converter {
 	 * @return array
 	 */
 	private static function empty_report(): array {
-		return array(
+		return [
 			'elements_total'        => 0,
 			'elements_converted'    => 0,
-			'dropped_elements'      => array(),
+			'dropped_elements'      => [],
 			'classes_as_attributes' => 0,
 			'classes_as_css_class'  => 0,
-			'classes_dropped'       => array(),
-			'inline_styles_dropped' => array(),
-			'repairs'               => array(),
-			'notes'                 => array(),
-		);
+			'classes_dropped'       => [],
+			'inline_styles_dropped' => [],
+			'repairs'               => [],
+			'notes'                 => [],
+		];
 	}
 
 	/**
@@ -2464,11 +2464,11 @@ class Converter {
 	 * @param \DOMElement $node
 	 */
 	private function drop( string $tag, string $reason, \DOMElement $node ): void {
-		$this->report['dropped_elements'][] = array(
+		$this->report['dropped_elements'][] = [
 			'tag'     => $tag,
 			'reason'  => $reason,
 			'excerpt' => self::excerpt( $node ),
-		);
+		];
 	}
 
 	/**
@@ -2486,7 +2486,7 @@ class Converter {
 	 * @param string $class
 	 */
 	private function dark_mode_lint( string $class ): void {
-		if ( in_array( $class, array( 'bg-white', 'text-dark', 'bg-light' ), true ) ) {
+		if ( in_array( $class, [ 'bg-white', 'text-dark', 'bg-light' ], true ) ) {
 			$this->note( sprintf( 'Class "%s" does not adapt to dark mode; prefer a semantic token (bg-body, *-subtle, *-emphasis).', $class ) );
 		}
 	}
@@ -2514,13 +2514,13 @@ class Converter {
 		list( , $type, $axis, $breakpoint, $value ) = $m;
 
 		$suffix = '' !== $breakpoint ? '_' . $breakpoint : '';
-		$sides  = array(
-			''  => array( 't', 'b', 'l', 'r' ),
-			'x' => array( 'l', 'r' ),
-			'y' => array( 't', 'b' ),
-		)[ $axis ];
+		$sides  = [
+			''  => [ 't', 'b', 'l', 'r' ],
+			'x' => [ 'l', 'r' ],
+			'y' => [ 't', 'b' ],
+		][ $axis ];
 
-		$out = array();
+		$out = [];
 		foreach ( $sides as $side ) {
 			$name = $type . $side . $suffix;
 			if ( $idx->has_attribute( $name ) && $idx->is_valid_value( $name, $value ) ) {
@@ -2540,7 +2540,7 @@ class Converter {
 	private static function classes_of( \DOMElement $node ): array {
 		$class = trim( $node->getAttribute( 'class' ) );
 		if ( '' === $class ) {
-			return array();
+			return [];
 		}
 
 		return array_values( array_unique( array_filter( preg_split( '/\s+/', $class ) ) ) );
@@ -2592,7 +2592,7 @@ class Converter {
 	private static function has_block_children( \DOMElement $node ): bool {
 		// <a>/<button> are deliberately excluded: an interactive element inside a
 		// caption line makes it a boundary, not foldable inline copy (round 9).
-		$inline = array( 'i', 'span', 'small', 'strong', 'em', 'b', 'u', 'br', 'svg', 'path', 'mark', 'sub', 'sup' );
+		$inline = [ 'i', 'span', 'small', 'strong', 'em', 'b', 'u', 'br', 'svg', 'path', 'mark', 'sub', 'sup' ];
 		foreach ( $node->getElementsByTagName( '*' ) as $descendant ) {
 			if ( ! in_array( strtolower( $descendant->tagName ), $inline, true ) ) {
 				return true;
@@ -2643,7 +2643,7 @@ class Converter {
 	 * @return \DOMElement[]
 	 */
 	private static function element_children( \DOMElement $node ): array {
-		$elements = array();
+		$elements = [];
 		foreach ( $node->childNodes as $child ) {
 			if ( $child instanceof \DOMElement ) {
 				$elements[] = $child;

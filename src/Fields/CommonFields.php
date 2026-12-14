@@ -87,12 +87,12 @@ final class CommonFields {
 	 */
 	public static function custom_css( array $overwrite = [] ): array {
 		$defaults = [
-			'type'  => 'custom_css',
-			'title' => __( 'Additional CSS', 'ayecode-connect' ),
-			'desc'  => __( 'Styles are scoped to this block.', 'ayecode-connect' ),
-			'placeholder'  => 'background:red;',
-			'group' => 'advanced',
-			'rows'  => 5,
+			'type'        => 'custom_css',
+			'title'       => __( 'Additional CSS', 'ayecode-connect' ),
+			'desc'        => __( 'Styles are scoped to this block.', 'ayecode-connect' ),
+			'placeholder' => 'background:red;',
+			'group'       => 'advanced',
+			'rows'        => 5,
 		];
 
 		return wp_parse_args( $overwrite, $defaults );
@@ -205,14 +205,14 @@ final class CommonFields {
 	 */
 	public static function icon_class( array $overwrite = [] ): array {
 		$defaults = [
-			'type'         => 'text',
-			'title'        => __( 'Icon class', 'ayecode-connect' ),
-			'desc'         => __( 'Enter a font awesome icon class.', 'ayecode-connect' ),
-			'placeholder'  => 'fas fa-info-circle',
-			'default'      => '',
-			'desc_tip'     => true,
-			'icon_picker'  => true,
-			'group'        => 'icon',
+			'type'        => 'text',
+			'title'       => __( 'Icon class', 'ayecode-connect' ),
+			'desc'        => __( 'Enter a font awesome icon class.', 'ayecode-connect' ),
+			'placeholder' => 'fas fa-info-circle',
+			'default'     => '',
+			'desc_tip'    => true,
+			'icon_picker' => true,
+			'group'       => 'icon',
 		];
 
 		return wp_parse_args( $overwrite, $defaults );
@@ -307,16 +307,16 @@ final class CommonFields {
 	 */
 	public static function icon_position( array $overwrite = [] ): array {
 		$defaults = [
-			'type'     => 'select',
-			'title'    => __( 'Icon position', 'ayecode-connect' ),
-			'options'  => [
+			'type'            => 'select',
+			'title'           => __( 'Icon position', 'ayecode-connect' ),
+			'options'         => [
 				'start' => __( 'Start', 'ayecode-connect' ),
 				'end'   => __( 'End', 'ayecode-connect' ),
-//				'none'  => __( 'Remove', 'ayecode-connect' ),
+		//              'none'  => __( 'Remove', 'ayecode-connect' ),
 			],
-			'default'  => 'start',
-			'desc_tip' => true,
-			'group'    => 'icon',
+			'default'         => 'start',
+			'desc_tip'        => true,
+			'group'           => 'icon',
 			'element_require' => '[%icon_class%]!=""',
 		];
 
@@ -485,7 +485,10 @@ final class CommonFields {
 			[
 				'element_require' => $er,
 				'group'           => 'title',
-				'row'             => [ 'key' => 'title-attr', 'open' => true ],
+				'row'             => [
+					'key'  => 'title-attr',
+					'open' => true,
+				],
 			]
 		);
 
@@ -501,7 +504,10 @@ final class CommonFields {
 			[
 				'element_require' => $er,
 				'group'           => 'title',
-				'row'             => [ 'key' => 'title-attr', 'close' => true ],
+				'row'             => [
+					'key'   => 'title-attr',
+					'close' => true,
+				],
 			]
 		);
 
@@ -518,7 +524,10 @@ final class CommonFields {
 			[
 				'group'           => 'title',
 				'element_require' => $er,
-				'row'             => [ 'key' => 'title-border', 'open' => true ],
+				'row'             => [
+					'key'  => 'title-border',
+					'open' => true,
+				],
 			]
 		);
 
@@ -526,7 +535,10 @@ final class CommonFields {
 			[
 				'group'           => 'title',
 				'element_require' => $er,
-				'row'             => [ 'key' => 'title-border', 'close' => true ],
+				'row'             => [
+					'key'   => 'title-border',
+					'close' => true,
+				],
 			]
 		);
 
@@ -570,7 +582,10 @@ final class CommonFields {
 			[
 				'group'           => 'title',
 				'element_require' => $er,
-				'row'             => [ 'key' => 'title-margins', 'close' => true ],
+				'row'             => [
+					'key'   => 'title-margins',
+					'close' => true,
+				],
 			]
 		);
 
@@ -614,7 +629,10 @@ final class CommonFields {
 			[
 				'group'           => 'title',
 				'element_require' => $er,
-				'row'             => [ 'key' => 'title-padding', 'close' => true ],
+				'row'             => [
+					'key'   => 'title-padding',
+					'close' => true,
+				],
 			]
 		);
 

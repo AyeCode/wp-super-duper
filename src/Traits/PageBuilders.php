@@ -1,6 +1,7 @@
 <?php
 
 namespace AyeCode\SuperDuper\Traits;
+
 /**
  * WP Super Duper Page Builders Trait
  *
@@ -45,16 +46,16 @@ trait PageBuilders {
 		$options = $this->options;
 		if ( $this->base_id ) {
 			$params = $this->get_fusion_params();
-			$args = array(
+			$args   = [
 				'name'            => $options['name'],
 				'shortcode'       => $this->base_id,
-				'icon'            => isset($options['block-icon']) ? $options['block-icon'] : 'far fa-square',
+				'icon'            => isset( $options['block-icon'] ) ? $options['block-icon'] : 'far fa-square',
 				'allow_generator' => true,
-			);
+			];
 			if ( ! empty( $params ) ) {
 				$args['params'] = $params;
 			}
-			if ( function_exists('fusion_builder_map') ) {
+			if ( function_exists( 'fusion_builder_map' ) ) {
 				fusion_builder_map( $args );
 			}
 		}
@@ -66,15 +67,15 @@ trait PageBuilders {
 	 * @return array The formatted parameters.
 	 */
 	public function get_fusion_params() {
-		$params    = array();
+		$params    = [];
 		$arguments = $this->get_arguments();
 
 		if ( ! empty( $arguments ) ) {
 			foreach ( $arguments as $key => $val ) {
-				$param = array();
+				$param         = [];
 				$param['type'] = str_replace(
-					array("text", "number", "email", "color", "checkbox"),
-					array("textfield", "textfield", "textfield", "colorpicker", "select"),
+					[ 'text', 'number', 'email', 'color', 'checkbox' ],
+					[ 'textfield', 'textfield', 'textfield', 'colorpicker', 'select' ],
 					$val['type']
 				);
 
@@ -96,13 +97,16 @@ trait PageBuilders {
 					if ( isset( $val['default'] ) && $val['default'] == '0' ) {
 						unset( $param['default'] );
 					}
-					$param['value'] = array( '0' => __( "No", 'ayecode-connect' ), '1' => __( "Yes", 'ayecode-connect' ) );
+					$param['value'] = [
+						'0' => __( 'No', 'ayecode-connect' ),
+						'1' => __( 'Yes', 'ayecode-connect' ),
+					];
 				} elseif ( $param['type'] == 'select' || $param['type'] == 'multiple_select' ) {
-					$param['value'] = isset( $val['options'] ) ? $val['options'] : array();
+					$param['value'] = isset( $val['options'] ) ? $val['options'] : [];
 
 					// Flatten optgroups for page builders (they typically don't support optgroups)
 					if ( ! empty( $param['value'] ) ) {
-						$flattened = array();
+						$flattened = [];
 						foreach ( $param['value'] as $opt_key => $opt_value ) {
 							if ( is_array( $opt_value ) ) {
 								// This is an optgroup - flatten it
@@ -189,7 +193,7 @@ trait PageBuilders {
 		</script>
 		<?php
 		$output = ob_get_clean();
-		return str_replace( array('<script>', '</script>'), '', $output );
+		return str_replace( [ '<script>', '</script>' ], '', $output );
 	}
 
 	/**

@@ -57,7 +57,7 @@ final class TypographyFields {
 		$defaults = [
 			'type'     => 'select',
 			'title'    => __( 'Appearance', 'ayecode-connect' ),
-			'options' => [
+			'options'  => [
 				''                       => __( 'Inherit', 'ayecode-connect' ),
 				'fw-bold'                => 'bold',
 				'fw-bolder'              => 'bolder',
@@ -66,7 +66,7 @@ final class TypographyFields {
 				'fw-normal'              => 'normal',
 				'fw-light'               => 'light',
 				'fw-lighter'             => 'lighter',
-				'fst-italic'            => 'italic',
+				'fst-italic'             => 'italic',
 				'fw-bold fst-italic'     => 'bold italic',
 				'fw-bolder fst-italic'   => 'bolder italic',
 				'fw-semibold fst-italic' => 'semibold italic',
@@ -235,7 +235,7 @@ final class TypographyFields {
 			'type'     => 'select',
 			'title'    => __( 'Text align', 'ayecode-connect' ),
 			'options'  => [
-				''                                 => __( 'Default', 'ayecode-connect' ),
+				''                                => __( 'Default', 'ayecode-connect' ),
 				'text' . $device_size . '-start'  => __( 'Start', 'ayecode-connect' ),
 				'text' . $device_size . '-end'    => __( 'End', 'ayecode-connect' ),
 				'text' . $device_size . '-center' => __( 'Center', 'ayecode-connect' ),
@@ -303,7 +303,7 @@ final class TypographyFields {
 		if ( false !== $overwrite_custom ) {
 			// Strip field-type-specific keys that belong to the main select only, so they
 			// don't pollute the custom number input (e.g. a CSS-class 'default' like 'h2').
-			$custom_base = array_diff_key( $overwrite, array_flip( [ 'default', 'options' ] ) );
+			$custom_base                   = array_diff_key( $overwrite, array_flip( [ 'default', 'options' ] ) );
 			$fields[ $prefix . '_custom' ] = self::_font_size_custom_field( $prefix, array_merge( $custom_base, (array) $overwrite_custom ) );
 		}
 
@@ -319,9 +319,9 @@ final class TypographyFields {
 	 */
 	public static function text_align_group( string $prefix = 'text_align', array $overwrite = [] ): array {
 		return [
-			$prefix          => self::text_align( array_merge( $overwrite, [ 'device_type' => 'Mobile' ] ) ),
-			$prefix . '_md'  => self::text_align( array_merge( $overwrite, [ 'device_type' => 'Tablet' ] ) ),
-			$prefix . '_lg'  => self::text_align( array_merge( $overwrite, [ 'device_type' => 'Desktop' ] ) ),
+			$prefix         => self::text_align( array_merge( $overwrite, [ 'device_type' => 'Mobile' ] ) ),
+			$prefix . '_md' => self::text_align( array_merge( $overwrite, [ 'device_type' => 'Tablet' ] ) ),
+			$prefix . '_lg' => self::text_align( array_merge( $overwrite, [ 'device_type' => 'Desktop' ] ) ),
 		];
 	}
 
@@ -343,7 +343,7 @@ final class TypographyFields {
 		if ( false !== $overwrite_custom ) {
 			// Strip field-type-specific keys that belong to the main select only, so they
 			// don't pollute the custom color picker (e.g. a CSS-class 'default' like 'primary').
-			$custom_base = array_diff_key( $overwrite, array_flip( [ 'default', 'options' ] ) );
+			$custom_base                   = array_diff_key( $overwrite, array_flip( [ 'default', 'options' ] ) );
 			$fields[ $prefix . '_custom' ] = self::_custom_color_field( $prefix, array_merge( $custom_base, (array) $overwrite_custom ) );
 		}
 
@@ -363,9 +363,9 @@ final class TypographyFields {
 	 */
 	private static function _font_size_field( bool $has_custom, array $overwrite ): array {
 		// Numeric key 0 matches the legacy array structure, intentional.
-		$options    = [];
-		$options[]  = __( 'Inherit from parent', 'ayecode-connect' );
-		$options   += [
+		$options   = [];
+		$options[] = __( 'Inherit from parent', 'ayecode-connect' );
+		$options  += [
 			'fs-base'   => 'fs-base (body default)',
 			'fs-6'      => 'fs-6',
 			'fs-5'      => 'fs-5',

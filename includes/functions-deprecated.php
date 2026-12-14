@@ -18,9 +18,14 @@
  * @param bool $include_negatives
  * @return array
  */
-function sd_get_margin_input( $type = 'mt', $overwrite = array(), $include_negatives = true ) {
+function sd_get_margin_input( $type = 'mt', $overwrite = [], $include_negatives = true ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\SpacingFields::margin' );
-	$side_map = [ 'mt' => 'top', 'mr' => 'right', 'mb' => 'bottom', 'ml' => 'left' ];
+	$side_map = [
+		'mt' => 'top',
+		'mr' => 'right',
+		'mb' => 'bottom',
+		'ml' => 'left',
+	];
 	return \AyeCode\SuperDuper\Fields\SpacingFields::margin( $side_map[ $type ] ?? 'top', $overwrite, $include_negatives );
 }
 
@@ -32,9 +37,14 @@ function sd_get_margin_input( $type = 'mt', $overwrite = array(), $include_negat
  * @param array $overwrite
  * @return array
  */
-function sd_get_padding_input( $type = 'pt', $overwrite = array() ) {
+function sd_get_padding_input( $type = 'pt', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\SpacingFields::padding' );
-	$side_map = [ 'pt' => 'top', 'pr' => 'right', 'pb' => 'bottom', 'pl' => 'left' ];
+	$side_map = [
+		'pt' => 'top',
+		'pr' => 'right',
+		'pb' => 'bottom',
+		'pl' => 'left',
+	];
 	return \AyeCode\SuperDuper\Fields\SpacingFields::padding( $side_map[ $type ] ?? 'top', $overwrite );
 }
 
@@ -46,7 +56,7 @@ function sd_get_padding_input( $type = 'pt', $overwrite = array() ) {
  * @param array $overwrite
  * @return array
  */
-function sd_get_border_input( $type = 'border', $overwrite = array() ) {
+function sd_get_border_input( $type = 'border', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\StyleFields::border_show' );
 	switch ( $type ) {
 		case 'type':
@@ -72,7 +82,7 @@ function sd_get_border_input( $type = 'border', $overwrite = array() ) {
  * @param array $overwrite
  * @return array
  */
-function sd_get_shadow_input( $type = 'shadow', $overwrite = array() ) {
+function sd_get_shadow_input( $type = 'shadow', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\StyleFields::shadow' );
 	return \AyeCode\SuperDuper\Fields\StyleFields::shadow( $overwrite );
 }
@@ -85,7 +95,7 @@ function sd_get_shadow_input( $type = 'shadow', $overwrite = array() ) {
  * @param array $overwrite
  * @return array
  */
-function sd_get_background_input( $type = 'bg', $overwrite = array() ) {
+function sd_get_background_input( $type = 'bg', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\StyleFields::background' );
 	return \AyeCode\SuperDuper\Fields\StyleFields::background( $overwrite );
 }
@@ -98,7 +108,7 @@ function sd_get_background_input( $type = 'bg', $overwrite = array() ) {
  * @param $overwrite
  * @return array
  */
-function sd_get_opacity_input( $type = 'opacity', $overwrite = array() ) {
+function sd_get_opacity_input( $type = 'opacity', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\StyleFields::opacity' );
 	return \AyeCode\SuperDuper\Fields\StyleFields::opacity( $overwrite );
 }
@@ -115,7 +125,7 @@ function sd_get_opacity_input( $type = 'opacity', $overwrite = array() ) {
  * @param bool  $include_button_colors
  * @return array
  */
-function sd_get_background_inputs( $type = 'bg', $overwrite = array(), $overwrite_color = array(), $overwrite_gradient = array(), $overwrite_image = array(), $include_button_colors = false ) {
+function sd_get_background_inputs( $type = 'bg', $overwrite = [], $overwrite_color = [], $overwrite_gradient = [], $overwrite_image = [], $include_button_colors = false ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\StyleFields::background_group' );
 	$field_overwrites = [];
 	if ( false === $overwrite_color ) {
@@ -147,7 +157,7 @@ function sd_get_background_inputs( $type = 'bg', $overwrite = array(), $overwrit
  * @param array $overwrite_image
  * @return array
  */
-function sd_get_shape_divider_inputs( $type = 'sd', $overwrite = array(), $overwrite_color = array(), $overwrite_gradient = array(), $overwrite_image = array() ) {
+function sd_get_shape_divider_inputs( $type = 'sd', $overwrite = [], $overwrite_color = [], $overwrite_gradient = [], $overwrite_image = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\ShapeFields::divider_group' );
 	return \AyeCode\SuperDuper\Fields\ShapeFields::divider_group( $type, $overwrite, $overwrite_color, [], $overwrite_image );
 }
@@ -176,7 +186,7 @@ function sd_get_element_require_string( $args, $key, $type ) {
  * @param bool $emphasis
  * @return array
  */
-function sd_get_text_color_input( $type = 'text_color', $overwrite = array(), $has_custom = false, $emphasis = true ) {
+function sd_get_text_color_input( $type = 'text_color', $overwrite = [], $has_custom = false, $emphasis = true ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\TypographyFields::text_color' );
 	return \AyeCode\SuperDuper\Fields\TypographyFields::text_color( $overwrite );
 }
@@ -184,7 +194,7 @@ function sd_get_text_color_input( $type = 'text_color', $overwrite = array(), $h
 /**
  * @deprecated 3.1.0 Use AyeCode\SuperDuper\Fields\TypographyFields::text_color_group()
  */
-function sd_get_text_color_input_group( $type = 'text_color', $overwrite = array(), $overwrite_custom = array() ) {
+function sd_get_text_color_input_group( $type = 'text_color', $overwrite = [], $overwrite_custom = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\TypographyFields::text_color_group' );
 	return \AyeCode\SuperDuper\Fields\TypographyFields::text_color_group( $type, $overwrite, $overwrite_custom );
 }
@@ -198,7 +208,7 @@ function sd_get_text_color_input_group( $type = 'text_color', $overwrite = array
  * @param string $parent_type
  * @return array
  */
-function sd_get_custom_color_input( $type = 'color_custom', $overwrite = array(), $parent_type = '' ) {
+function sd_get_custom_color_input( $type = 'color_custom', $overwrite = [], $parent_type = '' ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\TypographyFields::text_color_custom' );
 	if ( $parent_type && empty( $overwrite['element_require'] ) ) {
 		$overwrite['element_require'] = '[%' . $parent_type . '%]=="custom"';
@@ -214,7 +224,7 @@ function sd_get_custom_color_input( $type = 'color_custom', $overwrite = array()
  * @param array $overwrite
  * @return array
  */
-function sd_get_col_input( $type = 'col', $overwrite = array() ) {
+function sd_get_col_input( $type = 'col', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\LayoutFields::col' );
 	return \AyeCode\SuperDuper\Fields\LayoutFields::col( $overwrite );
 }
@@ -227,7 +237,7 @@ function sd_get_col_input( $type = 'col', $overwrite = array() ) {
  * @param array $overwrite
  * @return array
  */
-function sd_get_row_cols_input( $type = 'row_cols', $overwrite = array() ) {
+function sd_get_row_cols_input( $type = 'row_cols', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\LayoutFields::row_cols' );
 	return \AyeCode\SuperDuper\Fields\LayoutFields::row_cols( $overwrite );
 }
@@ -240,7 +250,7 @@ function sd_get_row_cols_input( $type = 'row_cols', $overwrite = array() ) {
  * @param array $overwrite
  * @return array
  */
-function sd_get_text_align_input( $type = 'text_align', $overwrite = array() ) {
+function sd_get_text_align_input( $type = 'text_align', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\TypographyFields::text_align' );
 	return \AyeCode\SuperDuper\Fields\TypographyFields::text_align( $overwrite );
 }
@@ -253,7 +263,7 @@ function sd_get_text_align_input( $type = 'text_align', $overwrite = array() ) {
  * @param array $overwrite
  * @return array
  */
-function sd_get_display_input( $type = 'display', $overwrite = array() ) {
+function sd_get_display_input( $type = 'display', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\StyleFields::display' );
 	return \AyeCode\SuperDuper\Fields\StyleFields::display( $overwrite );
 }
@@ -266,7 +276,7 @@ function sd_get_display_input( $type = 'display', $overwrite = array() ) {
  * @param array $overwrite
  * @return array
  */
-function sd_get_text_justify_input( $type = 'text_justify', $overwrite = array() ) {
+function sd_get_text_justify_input( $type = 'text_justify', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\TypographyFields::text_justify' );
 	return \AyeCode\SuperDuper\Fields\TypographyFields::text_justify( $overwrite );
 }
@@ -280,7 +290,7 @@ function sd_get_text_justify_input( $type = 'text_justify', $overwrite = array()
  * @param bool  $flatten If true, returns a flat array (key => label) instead of optgroups.
  * @return array
  */
-function sd_get_aui_colors( $types = array(), $flatten = false ) {
+function sd_get_aui_colors( $types = [], $flatten = false ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'ayecode_get_sd_colors' );
 	return \AyeCode\SuperDuper\Helpers\ColorOptions::aui( $types, $flatten );
 }
@@ -339,7 +349,7 @@ function sd_aui_branding_colors() {
  * @param array $overwrite
  * @return array
  */
-function sd_get_container_class_input( $type = 'container', $overwrite = array() ) {
+function sd_get_container_class_input( $type = 'container', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\LayoutFields::container' );
 	return \AyeCode\SuperDuper\Fields\LayoutFields::container( $overwrite );
 }
@@ -352,7 +362,7 @@ function sd_get_container_class_input( $type = 'container', $overwrite = array()
  * @param array $overwrite
  * @return array
  */
-function sd_get_position_class_input( $type = 'position', $overwrite = array() ) {
+function sd_get_position_class_input( $type = 'position', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\LayoutFields::position' );
 	return \AyeCode\SuperDuper\Fields\LayoutFields::position( $overwrite );
 }
@@ -363,7 +373,7 @@ function sd_get_position_class_input( $type = 'position', $overwrite = array() )
  * @param $overwrite
  * @return array
  */
-function sd_get_absolute_position_input( $type = 'absolute_position', $overwrite = array() ) {
+function sd_get_absolute_position_input( $type = 'absolute_position', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\LayoutFields::absolute_position' );
 	return \AyeCode\SuperDuper\Fields\LayoutFields::absolute_position( $overwrite );
 }
@@ -376,7 +386,7 @@ function sd_get_absolute_position_input( $type = 'absolute_position', $overwrite
  * @param array $overwrite
  * @return array
  */
-function sd_get_sticky_offset_input( $type = 'top', $overwrite = array() ) {
+function sd_get_sticky_offset_input( $type = 'top', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\LayoutFields::sticky_offset' );
 	return \AyeCode\SuperDuper\Fields\LayoutFields::sticky_offset( $type, $overwrite );
 }
@@ -390,7 +400,7 @@ function sd_get_sticky_offset_input( $type = 'top', $overwrite = array() ) {
  * @param bool $has_custom
  * @return array
  */
-function sd_get_font_size_input( $type = 'font_size', $overwrite = array(), $has_custom = false ) {
+function sd_get_font_size_input( $type = 'font_size', $overwrite = [], $has_custom = false ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\TypographyFields::font_size' );
 	return \AyeCode\SuperDuper\Fields\TypographyFields::font_size( $overwrite );
 }
@@ -404,7 +414,7 @@ function sd_get_font_size_input( $type = 'font_size', $overwrite = array(), $has
  * @param string $parent_type
  * @return array
  */
-function sd_get_font_custom_size_input( $type = 'font_size_custom', $overwrite = array(), $parent_type = '' ) {
+function sd_get_font_custom_size_input( $type = 'font_size_custom', $overwrite = [], $parent_type = '' ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\TypographyFields::font_size_custom' );
 	if ( $parent_type && empty( $overwrite['element_require'] ) ) {
 		$overwrite['element_require'] = '[%' . $parent_type . '%]=="custom"';
@@ -420,7 +430,7 @@ function sd_get_font_custom_size_input( $type = 'font_size_custom', $overwrite =
  * @param array $overwrite
  * @return array
  */
-function sd_get_font_line_height_input( $type = 'font_line_height', $overwrite = array() ) {
+function sd_get_font_line_height_input( $type = 'font_line_height', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\TypographyFields::line_height' );
 	return \AyeCode\SuperDuper\Fields\TypographyFields::line_height( $overwrite );
 }
@@ -434,7 +444,7 @@ function sd_get_font_line_height_input( $type = 'font_line_height', $overwrite =
  * @param array $overwrite_custom
  * @return array
  */
-function sd_get_font_size_input_group( $type = 'font_size', $overwrite = array(), $overwrite_custom = array() ) {
+function sd_get_font_size_input_group( $type = 'font_size', $overwrite = [], $overwrite_custom = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\TypographyFields::font_size_group' );
 	return \AyeCode\SuperDuper\Fields\TypographyFields::font_size_group( $type, $overwrite, $overwrite_custom );
 }
@@ -447,7 +457,7 @@ function sd_get_font_size_input_group( $type = 'font_size', $overwrite = array()
  * @param array $overwrite
  * @return array
  */
-function sd_get_font_weight_input( $type = 'font_weight', $overwrite = array() ) {
+function sd_get_font_weight_input( $type = 'font_weight', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\TypographyFields::font_weight' );
 	return \AyeCode\SuperDuper\Fields\TypographyFields::font_weight( $overwrite );
 }
@@ -460,7 +470,7 @@ function sd_get_font_weight_input( $type = 'font_weight', $overwrite = array() )
  * @param $overwrite
  * @return array
  */
-function sd_get_font_case_input( $type = 'font_weight', $overwrite = array() ) {
+function sd_get_font_case_input( $type = 'font_weight', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\TypographyFields::font_case' );
 	return \AyeCode\SuperDuper\Fields\TypographyFields::font_case( $overwrite );
 }
@@ -473,7 +483,7 @@ function sd_get_font_case_input( $type = 'font_weight', $overwrite = array() ) {
  * @param array $overwrite
  * @return array
  */
-function sd_get_font_italic_input( $type = 'font_italic', $overwrite = array() ) {
+function sd_get_font_italic_input( $type = 'font_italic', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\TypographyFields::font_italic' );
 	return \AyeCode\SuperDuper\Fields\TypographyFields::font_italic( $overwrite );
 }
@@ -486,7 +496,7 @@ function sd_get_font_italic_input( $type = 'font_italic', $overwrite = array() )
  * @param $overwrite
  * @return array
  */
-function sd_get_anchor_input( $type = 'anchor', $overwrite = array() ) {
+function sd_get_anchor_input( $type = 'anchor', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\CommonFields::anchor' );
 	return \AyeCode\SuperDuper\Fields\CommonFields::anchor( $overwrite );
 }
@@ -499,7 +509,7 @@ function sd_get_anchor_input( $type = 'anchor', $overwrite = array() ) {
  * @param $overwrite
  * @return array
  */
-function sd_get_class_input( $type = 'css_class', $overwrite = array() ) {
+function sd_get_class_input( $type = 'css_class', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\CommonFields::css_class' );
 	return \AyeCode\SuperDuper\Fields\CommonFields::css_class( $overwrite );
 }
@@ -512,7 +522,7 @@ function sd_get_class_input( $type = 'css_class', $overwrite = array() ) {
  * @param $overwrite
  * @return array
  */
-function sd_get_custom_name_input( $type = 'metadata_name', $overwrite = array() ) {
+function sd_get_custom_name_input( $type = 'metadata_name', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\CommonFields::metadata_name' );
 	return \AyeCode\SuperDuper\Fields\CommonFields::metadata_name( $overwrite );
 }
@@ -525,7 +535,7 @@ function sd_get_custom_name_input( $type = 'metadata_name', $overwrite = array()
  * @param array $overwrite
  * @return array
  */
-function sd_get_hover_animations_input( $type = 'hover_animations', $overwrite = array() ) {
+function sd_get_hover_animations_input( $type = 'hover_animations', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\StyleFields::hover_animation' );
 	return \AyeCode\SuperDuper\Fields\StyleFields::hover_animation( $overwrite );
 }
@@ -538,7 +548,7 @@ function sd_get_hover_animations_input( $type = 'hover_animations', $overwrite =
  * @param array $overwrite
  * @return array
  */
-function sd_get_hover_icon_animation_input( $type = 'hover_icon_animation', $overwrite = array() ) {
+function sd_get_hover_icon_animation_input( $type = 'hover_icon_animation', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\StyleFields::hover_icon_animation' );
 	return \AyeCode\SuperDuper\Fields\StyleFields::hover_icon_animation( $overwrite );
 }
@@ -546,7 +556,7 @@ function sd_get_hover_icon_animation_input( $type = 'hover_icon_animation', $ove
 /**
  * @deprecated 3.1.0 Use AyeCode\SuperDuper\Fields\FlexFields::align_items()
  */
-function sd_get_flex_align_items_input( $type = 'align-items', $overwrite = array() ) {
+function sd_get_flex_align_items_input( $type = 'align-items', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\FlexFields::align_items' );
 	return \AyeCode\SuperDuper\Fields\FlexFields::align_items( $overwrite );
 }
@@ -554,7 +564,7 @@ function sd_get_flex_align_items_input( $type = 'align-items', $overwrite = arra
 /**
  * @deprecated 3.1.0 Use AyeCode\SuperDuper\Fields\FlexFields::align_items_group()
  */
-function sd_get_flex_align_items_input_group( $type = 'flex_align_items', $overwrite = array() ) {
+function sd_get_flex_align_items_input_group( $type = 'flex_align_items', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\FlexFields::align_items_group' );
 	return \AyeCode\SuperDuper\Fields\FlexFields::align_items_group( $type, $overwrite );
 }
@@ -562,7 +572,7 @@ function sd_get_flex_align_items_input_group( $type = 'flex_align_items', $overw
 /**
  * @deprecated 3.1.0 Use AyeCode\SuperDuper\Fields\FlexFields::justify_content()
  */
-function sd_get_flex_justify_content_input( $type = 'flex_justify_content', $overwrite = array() ) {
+function sd_get_flex_justify_content_input( $type = 'flex_justify_content', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\FlexFields::justify_content' );
 	return \AyeCode\SuperDuper\Fields\FlexFields::justify_content( $overwrite );
 }
@@ -570,7 +580,7 @@ function sd_get_flex_justify_content_input( $type = 'flex_justify_content', $ove
 /**
  * @deprecated 3.1.0 Use AyeCode\SuperDuper\Fields\FlexFields::justify_content_group()
  */
-function sd_get_flex_justify_content_input_group( $type = 'flex_justify_content', $overwrite = array() ) {
+function sd_get_flex_justify_content_input_group( $type = 'flex_justify_content', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\FlexFields::justify_content_group' );
 	return \AyeCode\SuperDuper\Fields\FlexFields::justify_content_group( $type, $overwrite );
 }
@@ -578,7 +588,7 @@ function sd_get_flex_justify_content_input_group( $type = 'flex_justify_content'
 /**
  * @deprecated 3.1.0 Use AyeCode\SuperDuper\Fields\FlexFields::align_self()
  */
-function sd_get_flex_align_self_input( $type = 'flex_align_self', $overwrite = array() ) {
+function sd_get_flex_align_self_input( $type = 'flex_align_self', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\FlexFields::align_self' );
 	return \AyeCode\SuperDuper\Fields\FlexFields::align_self( $overwrite );
 }
@@ -586,7 +596,7 @@ function sd_get_flex_align_self_input( $type = 'flex_align_self', $overwrite = a
 /**
  * @deprecated 3.1.0 Use AyeCode\SuperDuper\Fields\FlexFields::align_self_group()
  */
-function sd_get_flex_align_self_input_group( $type = 'flex_align_self', $overwrite = array() ) {
+function sd_get_flex_align_self_input_group( $type = 'flex_align_self', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\FlexFields::align_self_group' );
 	return \AyeCode\SuperDuper\Fields\FlexFields::align_self_group( $type, $overwrite );
 }
@@ -594,7 +604,7 @@ function sd_get_flex_align_self_input_group( $type = 'flex_align_self', $overwri
 /**
  * @deprecated 3.1.0 Use AyeCode\SuperDuper\Fields\FlexFields::order()
  */
-function sd_get_flex_order_input( $type = 'flex_order', $overwrite = array() ) {
+function sd_get_flex_order_input( $type = 'flex_order', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\FlexFields::order' );
 	return \AyeCode\SuperDuper\Fields\FlexFields::order( $overwrite );
 }
@@ -602,7 +612,7 @@ function sd_get_flex_order_input( $type = 'flex_order', $overwrite = array() ) {
 /**
  * @deprecated 3.1.0 Use AyeCode\SuperDuper\Fields\FlexFields::order_group()
  */
-function sd_get_flex_order_input_group( $type = 'flex_order', $overwrite = array() ) {
+function sd_get_flex_order_input_group( $type = 'flex_order', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\FlexFields::order_group' );
 	return \AyeCode\SuperDuper\Fields\FlexFields::order_group( $type, $overwrite );
 }
@@ -610,7 +620,7 @@ function sd_get_flex_order_input_group( $type = 'flex_order', $overwrite = array
 /**
  * @deprecated 3.1.0 Use AyeCode\SuperDuper\Fields\FlexFields::flex_wrap_group()
  */
-function sd_get_flex_wrap_group( $type = 'flex_wrap', $overwrite = array() ) {
+function sd_get_flex_wrap_group( $type = 'flex_wrap', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\FlexFields::flex_wrap_group' );
 	return \AyeCode\SuperDuper\Fields\FlexFields::flex_wrap_group( $type, $overwrite );
 }
@@ -618,7 +628,7 @@ function sd_get_flex_wrap_group( $type = 'flex_wrap', $overwrite = array() ) {
 /**
  * @deprecated 3.1.0 Use AyeCode\SuperDuper\Fields\FlexFields::flex_wrap()
  */
-function sd_get_flex_wrap_input( $type = 'flex_wrap', $overwrite = array() ) {
+function sd_get_flex_wrap_input( $type = 'flex_wrap', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\FlexFields::flex_wrap' );
 	return \AyeCode\SuperDuper\Fields\FlexFields::flex_wrap( $overwrite );
 }
@@ -626,7 +636,7 @@ function sd_get_flex_wrap_input( $type = 'flex_wrap', $overwrite = array() ) {
 /**
  * @deprecated 3.1.0 Use AyeCode\SuperDuper\Fields\FlexFields::float_group()
  */
-function sd_get_float_group( $type = 'float', $overwrite = array() ) {
+function sd_get_float_group( $type = 'float', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\FlexFields::float_group' );
 	return \AyeCode\SuperDuper\Fields\FlexFields::float_group( $type, $overwrite );
 }
@@ -634,7 +644,7 @@ function sd_get_float_group( $type = 'float', $overwrite = array() ) {
 /**
  * @deprecated 3.1.0 Use AyeCode\SuperDuper\Fields\FlexFields::float()
  */
-function sd_get_float_input( $type = 'float', $overwrite = array() ) {
+function sd_get_float_input( $type = 'float', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\FlexFields::float' );
 	return \AyeCode\SuperDuper\Fields\FlexFields::float( $overwrite );
 }
@@ -645,7 +655,7 @@ function sd_get_float_input( $type = 'float', $overwrite = array() ) {
  * @param $overwrite
  * @return array
  */
-function sd_get_zindex_input( $type = 'zindex', $overwrite = array() ) {
+function sd_get_zindex_input( $type = 'zindex', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\StyleFields::zindex' );
 	return \AyeCode\SuperDuper\Fields\StyleFields::zindex( $overwrite );
 }
@@ -656,7 +666,7 @@ function sd_get_zindex_input( $type = 'zindex', $overwrite = array() ) {
  * @param $overwrite
  * @return array
  */
-function sd_get_overflow_input( $type = 'overflow', $overwrite = array() ) {
+function sd_get_overflow_input( $type = 'overflow', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\StyleFields::overflow' );
 	return \AyeCode\SuperDuper\Fields\StyleFields::overflow( $overwrite );
 }
@@ -667,7 +677,7 @@ function sd_get_overflow_input( $type = 'overflow', $overwrite = array() ) {
  * @param $overwrite
  * @return array
  */
-function sd_get_max_height_input( $type = 'max_height', $overwrite = array() ) {
+function sd_get_max_height_input( $type = 'max_height', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\LayoutFields::max_height' );
 	return \AyeCode\SuperDuper\Fields\LayoutFields::max_height( $overwrite );
 }
@@ -678,7 +688,7 @@ function sd_get_max_height_input( $type = 'max_height', $overwrite = array() ) {
  * @param $overwrite
  * @return array
  */
-function sd_get_scrollbars_input( $type = 'scrollbars', $overwrite = array() ) {
+function sd_get_scrollbars_input( $type = 'scrollbars', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\StyleFields::scrollbars' );
 	return \AyeCode\SuperDuper\Fields\StyleFields::scrollbars( $overwrite );
 }
@@ -689,7 +699,7 @@ function sd_get_scrollbars_input( $type = 'scrollbars', $overwrite = array() ) {
  * @param $overwrite
  * @return array
  */
-function sd_get_new_window_input( $type = 'target', $overwrite = array() ) {
+function sd_get_new_window_input( $type = 'target', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\CommonFields::new_window' );
 	return \AyeCode\SuperDuper\Fields\CommonFields::new_window( $overwrite );
 }
@@ -700,7 +710,7 @@ function sd_get_new_window_input( $type = 'target', $overwrite = array() ) {
  * @param $overwrite
  * @return array
  */
-function sd_get_nofollow_input( $type = 'nofollow', $overwrite = array() ) {
+function sd_get_nofollow_input( $type = 'nofollow', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\CommonFields::nofollow' );
 	return \AyeCode\SuperDuper\Fields\CommonFields::nofollow( $overwrite );
 }
@@ -713,7 +723,7 @@ function sd_get_nofollow_input( $type = 'nofollow', $overwrite = array() ) {
  * @param array $overwrite
  * @return array
  */
-function sd_get_width_input( $type = 'width', $overwrite = array() ) {
+function sd_get_width_input( $type = 'width', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\LayoutFields::width' );
 	return \AyeCode\SuperDuper\Fields\LayoutFields::width( $overwrite );
 }
@@ -726,7 +736,7 @@ function sd_get_width_input( $type = 'width', $overwrite = array() ) {
  * @param array $overwrite
  * @return array
  */
-function sd_get_height_input( $type = 'height', $overwrite = array() ) {
+function sd_get_height_input( $type = 'height', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\LayoutFields::height' );
 	return \AyeCode\SuperDuper\Fields\LayoutFields::height( $overwrite );
 }
@@ -737,7 +747,7 @@ function sd_get_height_input( $type = 'height', $overwrite = array() ) {
  * @param $overwrite
  * @return array
  */
-function sd_get_attributes_input( $type = 'attributes', $overwrite = array() ) {
+function sd_get_attributes_input( $type = 'attributes', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\CommonFields::attributes' );
 	return \AyeCode\SuperDuper\Fields\CommonFields::attributes( $overwrite );
 }
@@ -749,7 +759,7 @@ function sd_get_attributes_input( $type = 'attributes', $overwrite = array() ) {
  * @param array $overwrite
  * @return array
  */
-function sd_get_title_tag_input( $overwrite = array() ) {
+function sd_get_title_tag_input( $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\CommonFields::title_tag' );
 	return \AyeCode\SuperDuper\Fields\CommonFields::title_tag( $overwrite );
 }
@@ -761,7 +771,7 @@ function sd_get_title_tag_input( $overwrite = array() ) {
  * @param array $overwrite
  * @return array
  */
-function sd_get_html_tag_input( $overwrite = array() ) {
+function sd_get_html_tag_input( $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\CommonFields::html_tag' );
 	return \AyeCode\SuperDuper\Fields\CommonFields::html_tag( $overwrite );
 }
@@ -795,7 +805,7 @@ function sd_get_class_build_keys() {
  * @param $overwrite
  * @return array
  */
-function sd_get_visibility_conditions_input( $type = 'visibility_conditions', $overwrite = array() ) {
+function sd_get_visibility_conditions_input( $type = 'visibility_conditions', $overwrite = [] ) {
 	//_deprecated_function( __FUNCTION__, '3.1.0', 'AyeCode\\SuperDuper\\Fields\\CommonFields::visibility_conditions' );
 	return \AyeCode\SuperDuper\Fields\CommonFields::visibility_conditions( $overwrite );
 }
@@ -807,7 +817,7 @@ function sd_get_visibility_conditions_input( $type = 'visibility_conditions', $o
  * @param array $exclude An array of roles to exclude from the return array.
  * @return array An array of roles.
  */
-function sd_user_roles_options( $exclude = array() ) {
+function sd_user_roles_options( $exclude = [] ) {
 	//_deprecated_function( 'sd_user_roles_options', '3.1.0', 'AyeCode\\SuperDuper\\Utils::user_roles_options' );
 	return \AyeCode\SuperDuper\Utils::user_roles_options( $exclude );
 }
@@ -928,7 +938,7 @@ function sd_block_check_rule_gd_field( $rule ) {
 /**
  * @deprecated 3.1.0 Use AyeCode\SuperDuper\Utils::gd_field_rule_search()
  */
-function sd_gd_field_rule_search( $search, $post_type, $rule, $field = array(), $gd_post = array() ) {
+function sd_gd_field_rule_search( $search, $post_type, $rule, $field = [], $gd_post = [] ) {
 	//_deprecated_function( 'sd_gd_field_rule_search', '3.1.0', 'AyeCode\\SuperDuper\\Utils::gd_field_rule_search' );
 	return \AyeCode\SuperDuper\Utils::gd_field_rule_search( $search, $post_type, $rule, $field, $gd_post );
 }
@@ -944,7 +954,7 @@ if ( ! function_exists( 'sd_blocks_render_blocks' ) ) {
 	 * @param $thiss
 	 * @return mixed|string
 	 */
-	function sd_blocks_render_blocks( $block_content, $parsed_block, $thiss = array() ) {
+	function sd_blocks_render_blocks( $block_content, $parsed_block, $thiss = [] ) {
 
 		// Check hide block visibility conditions.
 		if ( ! empty( $parsed_block ) && ! empty( $parsed_block['attrs']['visibility_conditions'] ) && $block_content && strpos( strrev( $block_content ), strrev( ' sd-block-has-rule sd-block-hide-rule"></div>' ) ) === 0 && ! empty( $thiss ) && $thiss->name ) {
@@ -1029,4 +1039,3 @@ if ( ! function_exists( 'sd_missing_shortcode_notice' ) ) {
 }
 
 add_filter( 'render_block', 'sd_blocks_render_blocks', 10, 3 );
-

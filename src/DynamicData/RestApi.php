@@ -26,60 +26,60 @@ class RestApi {
 		register_rest_route(
 			self::NAMESPACE,
 			'/' . self::BASE,
-			array(
+			[
 				'methods'             => \WP_REST_Server::READABLE,
-				'callback'            => array( static::class, 'get_schema' ),
-				'permission_callback' => array( static::class, 'can_edit' ),
-			)
+				'callback'            => [ static::class, 'get_schema' ],
+				'permission_callback' => [ static::class, 'can_edit' ],
+			]
 		);
 
 		register_rest_route(
 			self::NAMESPACE,
 			'/' . self::BASE . '/options/(?P<source>[a-z0-9_]+)',
-			array(
+			[
 				'methods'             => \WP_REST_Server::READABLE,
-				'callback'            => array( static::class, 'get_options' ),
-				'permission_callback' => array( static::class, 'can_read_source' ),
-				'args'                => array(
-					'source'    => array(
+				'callback'            => [ static::class, 'get_options' ],
+				'permission_callback' => [ static::class, 'can_read_source' ],
+				'args'                => [
+					'source'    => [
 						'required'          => true,
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_key',
 						'validate_callback' => 'rest_validate_request_arg',
 						'description'       => __( 'The option source to list, as named by a tag argument.', 'ayecode-connect' ),
-					),
-					'post_type' => array(
+					],
+					'post_type' => [
 						'required'          => false,
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_key',
 						'validate_callback' => 'rest_validate_request_arg',
 						'description'       => __( 'Limit the options to this post type, for a source that depends on one.', 'ayecode-connect' ),
-					),
-				),
-			)
+					],
+				],
+			]
 		);
 
 		register_rest_route(
 			self::NAMESPACE,
 			'/render/dynamic-data-preview',
-			array(
+			[
 				'methods'             => \WP_REST_Server::CREATABLE,
-				'callback'            => array( static::class, 'preview' ),
-				'permission_callback' => array( static::class, 'can_preview' ),
-				'args'                => array(
-					'text'    => array(
+				'callback'            => [ static::class, 'preview' ],
+				'permission_callback' => [ static::class, 'can_preview' ],
+				'args'                => [
+					'text'    => [
 						'required'    => true,
 						'type'        => 'string',
 						'description' => __( 'The text to render, with its dynamic data tags.', 'ayecode-connect' ),
-					),
-					'post_id' => array(
+					],
+					'post_id' => [
 						'required'    => false,
 						'type'        => 'integer',
 						'minimum'     => 0,
 						'description' => __( 'The post to render the tags against. The user must be able to edit it.', 'ayecode-connect' ),
-					),
-				),
-			)
+					],
+				],
+			]
 		);
 	}
 
@@ -97,7 +97,7 @@ class RestApi {
 		$source = Registry::get_source( (string) $request['source'] );
 
 		if ( ! $source ) {
-			return new \WP_Error( 'rest_not_found', __( 'Unknown option source.', 'ayecode-connect' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'rest_not_found', __( 'Unknown option source.', 'ayecode-connect' ), [ 'status' => 404 ] );
 		}
 
 		return current_user_can( $source['capability'] ) ? true : self::forbidden();
@@ -161,7 +161,7 @@ class RestApi {
 		return new \WP_Error(
 			'rest_forbidden',
 			__( 'You do not have permission to access this endpoint.', 'ayecode-connect' ),
-			array( 'status' => rest_authorization_required_code() )
+			[ 'status' => rest_authorization_required_code() ]
 		);
 	}
 }

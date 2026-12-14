@@ -20,15 +20,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 if ( ! class_exists( 'WP_Super_Duper' ) ) {
 	// include the class if needed
-	include_once( dirname( __FILE__ ) . "/wp-super-duper.php" );
+	include_once( __DIR__ . '/wp-super-duper.php' );
 }
 
 /*
  * Hello world example.
  */
-include_once( dirname( __FILE__ ) . "/hello-world.php" );
+include_once( __DIR__ . '/hello-world.php' );
 
 /*
  * Map example.
  */
-include_once( dirname( __FILE__ ) . "/map.php" );
+include_once( __DIR__ . '/map.php' );

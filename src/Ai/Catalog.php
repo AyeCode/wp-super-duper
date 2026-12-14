@@ -16,7 +16,7 @@ use AyeCode\SuperDuper\Registry;
  */
 class Catalog {
 
-	const CONTEXTS = array( 'page', 'site', 'archive', 'single' );
+	const CONTEXTS = [ 'page', 'site', 'archive', 'single' ];
 
 	/**
 	 * Build the /catalog payload.
@@ -26,7 +26,7 @@ class Catalog {
 	 */
 	public static function catalog( string $context = '' ): array {
 		$hints  = self::hints();
-		$blocks = array();
+		$blocks = [];
 
 		foreach ( self::block_ids() as $base_id ) {
 			$instance = Registry::get_instance_public( $base_id );
@@ -34,8 +34,8 @@ class Catalog {
 				continue;
 			}
 
-			$options  = $instance->options ?? array();
-			$declared = $hints[ $base_id ] ?? array();
+			$options  = $instance->options ?? [];
+			$declared = $hints[ $base_id ] ?? [];
 			$ctx      = self::context_of( $options, $declared );
 
 			if ( '' !== $context && $ctx !== $context ) {
@@ -48,7 +48,7 @@ class Catalog {
 
 			$result = SchemaTransformer::transform( (array) $instance->get_arguments() );
 
-			$entry = array(
+			$entry = [
 				'id'           => $base_id,
 				'block_name'   => self::block_name( $options ),
 				'title'        => self::clean_title( $options['name'] ?? $base_id ),
@@ -56,8 +56,8 @@ class Catalog {
 				'inner_blocks' => self::inner_blocks_of( $options ),
 				// The catalog carries only content-tier attributes; style-tier are
 				// fetched per block from /schemas for the single-block edit path.
-				'attributes'   => self::attrs_for_tier( $result['attrs'], array( 'content' ) ),
-			);
+				'attributes'   => self::attrs_for_tier( $result['attrs'], [ 'content' ] ),
+			];
 
 			$hint = self::hint_of( $options, $declared );
 			if ( '' !== $hint ) {
@@ -72,17 +72,17 @@ class Catalog {
 			$blocks[] = $entry;
 		}
 
-		return array(
+		return [
 			'version'     => defined( 'SUPER_DUPER_VER' ) ? SUPER_DUPER_VER : '',
 			'schema_hash' => self::schema_hash(),
-			'meta'        => array(
+			'meta'        => [
 				'attributes' => 'Attribute keys and values are native: pass them straight to createBlock. Responsive variants are separate attributes (mt, mt_md, mt_lg). Checkboxes are strings ("" / "1"), never booleans.',
 				'delta_rule' => 'Only set attributes that differ from their default; omit the rest.',
 				'framework'  => 'bootstrap-5.3',
-			),
+			],
 			'blocks'      => $blocks,
-			'patterns'    => array(),
-		);
+			'patterns'    => [],
+		];
 	}
 
 	/**
@@ -98,7 +98,7 @@ class Catalog {
 	 */
 	public static function schemas( array $block_ids ): array {
 		$hints  = self::hints();
-		$blocks = array();
+		$blocks = [];
 
 		foreach ( $block_ids as $base_id ) {
 			$instance = Registry::get_instance_public( $base_id );
@@ -106,11 +106,11 @@ class Catalog {
 				continue;
 			}
 
-			$options   = $instance->options ?? array();
+			$options   = $instance->options ?? [];
 			$arguments = (array) $instance->get_arguments();
 			$result    = SchemaTransformer::transform( $arguments );
 
-			$entry = array(
+			$entry = [
 				'block_name'   => self::block_name( $options ),
 				'title'        => self::clean_title( $options['name'] ?? $base_id ),
 				'inner_blocks' => self::inner_blocks_of( $options ),
@@ -119,12 +119,12 @@ class Catalog {
 				// (a "Font size" under `typography` vs a "Font size" under
 				// `icon-style`). The bulk /catalog omits it to stay lean.
 				'attributes'   => self::with_groups(
-					self::attrs_for_tier( $result['attrs'], array( 'content', 'style' ) ),
+					self::attrs_for_tier( $result['attrs'], [ 'content', 'style' ] ),
 					$arguments
 				),
-			);
+			];
 
-			$hint = self::hint_of( $options, $hints[ $base_id ] ?? array() );
+			$hint = self::hint_of( $options, $hints[ $base_id ] ?? [] );
 			if ( '' !== $hint ) {
 				$entry['description'] = $hint;
 			}
@@ -142,10 +142,10 @@ class Catalog {
 			$blocks[ $base_id ] = $entry;
 		}
 
-		return array(
+		return [
 			'blocks'   => $blocks,
 			'examples' => self::examples( $block_ids ),
-		);
+		];
 	}
 
 	/**
@@ -195,7 +195,7 @@ class Catalog {
 			return 'none';
 		}
 
-		$allowed = $options['allowed-blocks'] ?? array();
+		$allowed = $options['allowed-blocks'] ?? [];
 		if ( ! empty( $allowed ) ) {
 			return array_values( (array) $allowed );
 		}
@@ -256,7 +256,7 @@ class Catalog {
 	 * @return array<string, mixed>
 	 */
 	private static function hints(): array {
-		return (array) apply_filters( 'ayecode_sd_ai_hints', array() );
+		return (array) apply_filters( 'ayecode_sd_ai_hints', [] );
 	}
 
 	/**
@@ -287,8 +287,8 @@ class Catalog {
 	 * @return string[]
 	 */
 	private static function html_of( string $base_id, array $options ): array {
-		$filtered = (array) apply_filters( 'ayecode_sd_ai_html', array() );
-		$claims   = $filtered[ $base_id ] ?? ( $options['ai-html'] ?? array() );
+		$filtered = (array) apply_filters( 'ayecode_sd_ai_html', [] );
+		$claims   = $filtered[ $base_id ] ?? ( $options['ai-html'] ?? [] );
 
 		return array_values( array_filter( array_map( 'strval', (array) $claims ) ) );
 	}
@@ -300,7 +300,7 @@ class Catalog {
 	 * @param mixed $declared
 	 * @return string
 	 */
-	public static function hint_of_public( array $options, $declared = array() ): string {
+	public static function hint_of_public( array $options, $declared = [] ): string {
 		return self::hint_of( $options, $declared );
 	}
 
@@ -311,7 +311,7 @@ class Catalog {
 	 * @param mixed $declared
 	 * @return string
 	 */
-	public static function context_of_public( array $options, $declared = array() ): string {
+	public static function context_of_public( array $options, $declared = [] ): string {
 		return self::context_of( $options, $declared );
 	}
 
@@ -344,10 +344,10 @@ class Catalog {
 	 * @return array
 	 */
 	private static function nesting_of( string $base_id, array $options ): array {
-		$nesting = array();
+		$nesting = [];
 
 		$declared = $options['ai-nesting'] ?? null;
-		$filtered = apply_filters( 'ayecode_sd_ai_nesting', array() );
+		$filtered = apply_filters( 'ayecode_sd_ai_nesting', [] );
 		if ( isset( $filtered[ $base_id ] ) ) {
 			$declared = $filtered[ $base_id ];
 		}
@@ -356,12 +356,12 @@ class Catalog {
 			$nesting = $declared;
 		}
 
-		$parents = self::block_names_to_ids( $options['parent'] ?? array() );
+		$parents = self::block_names_to_ids( $options['parent'] ?? [] );
 		if ( ! empty( $parents ) ) {
 			$nesting['parent_block'] = $parents;
 		}
 
-		$children = self::block_names_to_ids( $options['allowed-blocks'] ?? array() );
+		$children = self::block_names_to_ids( $options['allowed-blocks'] ?? [] );
 		if ( ! empty( $children ) ) {
 			$nesting['child_blocks'] = $children;
 		}
@@ -379,12 +379,12 @@ class Catalog {
 	 */
 	private static function block_names_to_ids( $names ): array {
 		if ( empty( $names ) ) {
-			return array();
+			return [];
 		}
 
 		$names = (array) $names;
 		$map   = self::name_to_id_map();
-		$ids   = array();
+		$ids   = [];
 
 		foreach ( $names as $name ) {
 			$ids[] = $map[ $name ] ?? $name;
@@ -405,7 +405,7 @@ class Catalog {
 			return $map;
 		}
 
-		$map = array();
+		$map = [];
 
 		foreach ( self::block_ids() as $base_id ) {
 			$instance = Registry::get_instance_public( $base_id );
@@ -413,7 +413,7 @@ class Catalog {
 				continue;
 			}
 
-			$options = $instance->options ?? array();
+			$options = $instance->options ?? [];
 			$name    = self::block_name( $options );
 			if ( '' !== $name ) {
 				$map[ $name ] = $base_id;
@@ -477,7 +477,7 @@ class Catalog {
 	 * @return array
 	 */
 	private static function examples( array $block_ids ): array {
-		return (array) apply_filters( 'ayecode_sd_ai_examples', array(), $block_ids );
+		return (array) apply_filters( 'ayecode_sd_ai_examples', [], $block_ids );
 	}
 
 	/**
@@ -486,7 +486,7 @@ class Catalog {
 	 * @return string
 	 */
 	public static function schema_hash(): string {
-		$parts = array();
+		$parts = [];
 
 		foreach ( self::block_ids() as $base_id ) {
 			$instance = Registry::get_instance_public( $base_id );

@@ -33,7 +33,10 @@ final class StyleFields {
 		$defaults = [
 			'type'     => 'select',
 			'title'    => __( 'Border color', 'ayecode-connect' ),
-			'options'  => [ '' => __( 'Default', 'ayecode-connect' ), '0' => __( 'None', 'ayecode-connect' ) ] + ColorOptions::aui( [ 'core', 'subtle' ] ),
+			'options'  => [
+				''  => __( 'Default', 'ayecode-connect' ),
+				'0' => __( 'None', 'ayecode-connect' ),
+			] + ColorOptions::aui( [ 'core', 'subtle' ] ),
 			'default'  => '',
 			'desc_tip' => true,
 			'group'    => 'wrapper-styles',
@@ -164,9 +167,9 @@ final class StyleFields {
 	 */
 	public static function border_radius( array $overwrite = [] ): array {
 		$defaults = [
-			'type'            => 'select',
-			'title'           => __( 'Border radius type', 'ayecode-connect' ),
-			'options'         => [
+			'type'     => 'select',
+			'title'    => __( 'Border radius type', 'ayecode-connect' ),
+			'options'  => [
 				''               => __( 'Default', 'ayecode-connect' ),
 				'rounded'        => 'rounded',
 				'rounded-top'    => 'rounded-top',
@@ -174,9 +177,9 @@ final class StyleFields {
 				'rounded-bottom' => 'rounded-bottom',
 				'rounded-left'   => 'rounded-left',
 			],
-			'default'         => '',
-			'desc_tip'        => true,
-			'group'           => 'wrapper-styles',
+			'default'  => '',
+			'desc_tip' => true,
+			'group'    => 'wrapper-styles',
 		];
 
 		$input = wp_parse_args( $overwrite, $defaults );
@@ -764,17 +767,17 @@ final class StyleFields {
 		// Resolve per-sub-field overwrite: merge $overwrite (global) with the per-field delta,
 		// or false if the caller explicitly passed false to omit that sub-field.
 		$ow_color    = array_key_exists( 'color', $field_overwrites )
-			? ( false === $field_overwrites['color']    ? false : array_merge( $overwrite, (array) $field_overwrites['color'] ) )
+			? ( false === $field_overwrites['color'] ? false : array_merge( $overwrite, (array) $field_overwrites['color'] ) )
 			: $overwrite;
 		$ow_gradient = array_key_exists( 'gradient', $field_overwrites )
 			? ( false === $field_overwrites['gradient'] ? false : array_merge( $overwrite, (array) $field_overwrites['gradient'] ) )
 			: $overwrite;
 		// on_text defaults to following gradient: disabling gradient also disables on_text unless explicitly set.
-		$ow_on_text  = array_key_exists( 'on_text', $field_overwrites )
-			? ( false === $field_overwrites['on_text']  ? false : array_merge( $overwrite, (array) $field_overwrites['on_text'] ) )
+		$ow_on_text = array_key_exists( 'on_text', $field_overwrites )
+			? ( false === $field_overwrites['on_text'] ? false : array_merge( $overwrite, (array) $field_overwrites['on_text'] ) )
 			: $ow_gradient;
-		$ow_image    = array_key_exists( 'image', $field_overwrites )
-			? ( false === $field_overwrites['image']    ? false : array_merge( $overwrite, (array) $field_overwrites['image'] ) )
+		$ow_image   = array_key_exists( 'image', $field_overwrites )
+			? ( false === $field_overwrites['image'] ? false : array_merge( $overwrite, (array) $field_overwrites['image'] ) )
 			: $overwrite;
 		// Opacity and blur are output by the shared class builder, which only reads the
 		// unprefixed bg keys, so other prefixes (and button colors) opt in explicitly.
@@ -783,7 +786,7 @@ final class StyleFields {
 			? ( false === $field_overwrites['opacity'] ? false : array_merge( $overwrite, (array) $field_overwrites['opacity'] ) )
 			: $extras_default;
 		$ow_blur        = array_key_exists( 'blur', $field_overwrites )
-			? ( false === $field_overwrites['blur']    ? false : array_merge( $overwrite, (array) $field_overwrites['blur'] ) )
+			? ( false === $field_overwrites['blur'] ? false : array_merge( $overwrite, (array) $field_overwrites['blur'] ) )
 			: $extras_default;
 
 		$color_types = $include_button_colors

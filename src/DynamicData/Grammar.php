@@ -41,7 +41,7 @@ class Grammar {
 	 * @return array<int, array{offset: int, length: int, raw: string, tag: array}>
 	 */
 	public static function find( string $text ): array {
-		$found  = array();
+		$found  = [];
 		$length = strlen( $text );
 		$pos    = 0;
 
@@ -58,12 +58,12 @@ class Grammar {
 				$parsed = self::parse( $raw );
 
 				if ( null !== $parsed ) {
-					$found[] = array(
+					$found[] = [
 						'offset' => $start,
 						'length' => $end - $start + 1,
 						'raw'    => $raw,
 						'tag'    => $parsed,
-					);
+					];
 					$pos     = $end + 1;
 					continue;
 				}
@@ -97,7 +97,7 @@ class Grammar {
 		$name    = $m[0];
 		$i       = strlen( $name );
 		$primary = null;
-		$args    = array();
+		$args    = [];
 
 		if ( $i < $len && ':' === $inner[ $i ] ) {
 			++$i;
@@ -169,11 +169,11 @@ class Grammar {
 			}
 		}
 
-		return array(
+		return [
 			'name'    => $name,
 			'primary' => $primary,
 			'args'    => $args,
-		);
+		];
 	}
 
 	/**
@@ -184,7 +184,7 @@ class Grammar {
 	 * @param array<string, string|bool> $args   Named args; true is a flag, false or null is omitted.
 	 * @return string
 	 */
-	public static function build( string $name, ?string $primary = null, array $args = array() ): string {
+	public static function build( string $name, ?string $primary = null, array $args = [] ): string {
 		$out = '{' . $name;
 
 		if ( null !== $primary && '' !== $primary ) {
@@ -265,7 +265,7 @@ class Grammar {
 			if ( '\\' === $c && $i + 1 < $len ) {
 				$value .= $s[ ++$i ];
 			} elseif ( "'" === $c ) {
-				return array( $value, $i + 1 );
+				return [ $value, $i + 1 ];
 			} else {
 				$value .= $c;
 			}
@@ -292,6 +292,6 @@ class Grammar {
 	}
 
 	private static function quote( string $value ): string {
-		return "'" . str_replace( array( '\\', "'" ), array( '\\\\', "\\'" ), $value ) . "'";
+		return "'" . str_replace( [ '\\', "'" ], [ '\\\\', "\\'" ], $value ) . "'";
 	}
 }

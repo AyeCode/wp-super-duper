@@ -85,7 +85,10 @@ final class SpacingFields {
 				'key'   => 'ml',
 				'title' => __( 'Margin left', 'ayecode-connect' ),
 				'icon'  => 'box-left',
-				'row'   => [ 'key' => 'wrapper-margins', 'close' => true ],
+				'row'   => [
+					'key'   => 'wrapper-margins',
+					'close' => true,
+				],
 			],
 		];
 
@@ -172,7 +175,10 @@ final class SpacingFields {
 				'key'   => 'pl',
 				'title' => __( 'Padding left', 'ayecode-connect' ),
 				'icon'  => 'box-left',
-				'row'   => [ 'key' => 'wrapper-padding', 'close' => true ],
+				'row'   => [
+					'key'   => 'wrapper-padding',
+					'close' => true,
+				],
 			],
 		];
 

@@ -39,7 +39,7 @@ class Renderer {
 	 * @return string
 	 */
 	public static function render( array $blocks ): string {
-		$parts = array();
+		$parts = [];
 
 		foreach ( $blocks as $block ) {
 			$parts[] = self::render_node( (array) $block );
@@ -59,11 +59,11 @@ class Renderer {
 	 */
 	private static function render_node( array $block ): string {
 		$name    = (string) ( $block['name'] ?? '' );
-		$attrs   = (array) ( $block['attributes'] ?? array() );
+		$attrs   = (array) ( $block['attributes'] ?? [] );
 		$base_id = self::name_map()[ $name ] ?? '';
 
-		$parts = array();
-		foreach ( (array) ( $block['innerBlocks'] ?? array() ) as $child ) {
+		$parts = [];
+		foreach ( (array) ( $block['innerBlocks'] ?? [] ) as $child ) {
 			$parts[] = self::render_node( (array) $child );
 		}
 		$children = implode( "\n", $parts );
@@ -105,8 +105,8 @@ class Renderer {
 				continue;
 			}
 
-			$attributes = (array) ( $block['attributes'] ?? array() );
-			$inner      = (array) ( $block['innerBlocks'] ?? array() );
+			$attributes = (array) ( $block['attributes'] ?? [] );
+			$inner      = (array) ( $block['innerBlocks'] ?? [] );
 			$json       = empty( $attributes ) ? '' : ' ' . wp_json_encode( $attributes );
 
 			if ( empty( $inner ) ) {
@@ -132,7 +132,7 @@ class Renderer {
 			return self::$name_map;
 		}
 
-		self::$name_map = array();
+		self::$name_map = [];
 
 		foreach ( array_keys( Registry::get_entries() ) as $base_id ) {
 			$instance = Registry::get_instance_public( $base_id );
@@ -140,7 +140,7 @@ class Renderer {
 				continue;
 			}
 
-			$name = Catalog::block_name( $instance->options ?? array() );
+			$name = Catalog::block_name( $instance->options ?? [] );
 			if ( '' !== $name ) {
 				self::$name_map[ $name ] = $base_id;
 			}

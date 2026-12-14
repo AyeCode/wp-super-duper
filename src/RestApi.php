@@ -29,39 +29,39 @@ class RestApi {
 		register_rest_route(
 			self::NAMESPACE,
 			'/' . self::BASE,
-			array(
+			[
 				'methods'             => \WP_REST_Server::READABLE,
-				'callback'            => array( static::class, 'index_blocks' ),
-				'permission_callback' => array( static::class, 'permission_check' ),
-				'args'                => array(
-					'textdomain' => array(
+				'callback'            => [ static::class, 'index_blocks' ],
+				'permission_callback' => [ static::class, 'permission_check' ],
+				'args'                => [
+					'textdomain' => [
 						'required'          => false,
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_text_field',
 						'validate_callback' => 'rest_validate_request_arg',
 						'description'       => __( 'Filter blocks by textdomain.', 'ayecode-connect' ),
-					),
-				),
-			)
+					],
+				],
+			]
 		);
 
 		register_rest_route(
 			self::NAMESPACE,
 			'/' . self::BASE . '/(?P<slug>[a-z0-9_-]+)',
-			array(
+			[
 				'methods'             => \WP_REST_Server::READABLE,
-				'callback'            => array( static::class, 'get_block' ),
-				'permission_callback' => array( static::class, 'permission_check' ),
-				'args'                => array(
-					'slug' => array(
+				'callback'            => [ static::class, 'get_block' ],
+				'permission_callback' => [ static::class, 'permission_check' ],
+				'args'                => [
+					'slug' => [
 						'required'          => true,
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_key',
 						'validate_callback' => 'rest_validate_request_arg',
 						'description'       => __( 'The block base ID, e.g. bs_heading.', 'ayecode-connect' ),
-					),
-				),
-			)
+					],
+				],
+			]
 		);
 
 		// Copies a background video's preview image into the media library.
@@ -97,7 +97,7 @@ class RestApi {
 			return new \WP_Error(
 				'rest_forbidden',
 				__( 'You do not have permission to access this endpoint.', 'ayecode-connect' ),
-				array( 'status' => rest_authorization_required_code() )
+				[ 'status' => rest_authorization_required_code() ]
 			);
 		}
 
@@ -114,9 +114,9 @@ class RestApi {
 	 * @return \WP_REST_Response
 	 */
 	public static function index_blocks( \WP_REST_Request $request ): \WP_REST_Response {
-		$entries         = Registry::get_entries();
-		$filter_domain   = sanitize_text_field( $request->get_param( 'textdomain' ) ?? '' );
-		$blocks          = array();
+		$entries       = Registry::get_entries();
+		$filter_domain = sanitize_text_field( $request->get_param( 'textdomain' ) ?? '' );
+		$blocks        = [];
 
 		foreach ( $entries as $base_id => $entry ) {
 			$instance = Registry::get_instance_public( $base_id );
@@ -124,22 +124,22 @@ class RestApi {
 				continue;
 			}
 
-			$options    = $instance->options ?? array();
+			$options    = $instance->options ?? [];
 			$textdomain = $options['textdomain'] ?? '';
 
 			if ( '' !== $filter_domain && $textdomain !== $filter_domain ) {
 				continue;
 			}
 
-			$widget_ops = $options['widget_ops'] ?? array();
+			$widget_ops = $options['widget_ops'] ?? [];
 
-			$blocks[] = array(
+			$blocks[] = [
 				'slug'        => $base_id,
 				'name'        => $options['name'] ?? '',
 				'description' => $widget_ops['description'] ?? '',
 				'textdomain'  => $textdomain,
 				'class_name'  => $options['class_name'] ?? $entry['class_name'],
-			);
+			];
 		}
 
 		return new \WP_REST_Response( $blocks, 200 );
@@ -161,15 +161,15 @@ class RestApi {
 			return new \WP_Error(
 				'rest_block_not_found',
 				__( 'No block found with that slug.', 'ayecode-connect' ),
-				array( 'status' => 404 )
+				[ 'status' => 404 ]
 			);
 		}
 
-		$options    = $instance->options ?? array();
-		$widget_ops = $options['widget_ops'] ?? array();
-		$entry      = Registry::get_entries()[ $slug ] ?? array();
+		$options    = $instance->options ?? [];
+		$widget_ops = $options['widget_ops'] ?? [];
+		$entry      = Registry::get_entries()[ $slug ] ?? [];
 
-		$data = array(
+		$data = [
 			'slug'             => $slug,
 			'name'             => $options['name'] ?? '',
 			'description'      => $widget_ops['description'] ?? '',
@@ -177,10 +177,10 @@ class RestApi {
 			'class_name'       => $options['class_name'] ?? $entry['class_name'] ?? '',
 			'icon'             => $options['block-icon'] ?? '',
 			'category'         => $options['block-category'] ?? '',
-			'output_types'     => $options['output_types'] ?? array(),
-			'block_group_tabs' => $options['block_group_tabs'] ?? array(),
+			'output_types'     => $options['output_types'] ?? [],
+			'block_group_tabs' => $options['block_group_tabs'] ?? [],
 			'arguments'        => self::prepare_arguments( $instance->get_arguments() ),
-		);
+		];
 
 		return new \WP_REST_Response( $data, 200 );
 	}

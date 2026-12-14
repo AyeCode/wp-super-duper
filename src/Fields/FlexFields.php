@@ -74,10 +74,10 @@ final class FlexFields {
 			'type'            => 'select',
 			'title'           => __( 'Justify content', 'ayecode-connect' ),
 			'options'         => [
-				''                                            => __( 'Default', 'ayecode-connect' ),
-				'justify-content' . $device_size . '-start'   => 'justify-content-start',
-				'justify-content' . $device_size . '-end'     => 'justify-content-end',
-				'justify-content' . $device_size . '-center'  => 'justify-content-center',
+				''                                        => __( 'Default', 'ayecode-connect' ),
+				'justify-content' . $device_size . '-start' => 'justify-content-start',
+				'justify-content' . $device_size . '-end' => 'justify-content-end',
+				'justify-content' . $device_size . '-center' => 'justify-content-center',
 				'justify-content' . $device_size . '-between' => 'justify-content-between',
 				'justify-content' . $device_size . '-stretch' => 'justify-content-around',
 			],
@@ -113,7 +113,7 @@ final class FlexFields {
 			'type'            => 'select',
 			'title'           => __( 'Align Self', 'ayecode-connect' ),
 			'options'         => [
-				''                                         => __( 'Default', 'ayecode-connect' ),
+				''                                        => __( 'Default', 'ayecode-connect' ),
 				'align-self' . $device_size . '-start'    => 'align-self-start',
 				'align-self' . $device_size . '-end'      => 'align-self-end',
 				'align-self' . $device_size . '-center'   => 'align-self-center',
@@ -431,9 +431,9 @@ final class FlexFields {
 	 */
 	private static function _responsive_group( callable $factory, string $prefix, array $overwrite ): array {
 		return [
-			$prefix          => $factory( array_merge( $overwrite, [ 'device_type' => 'Mobile' ] ) ),
-			$prefix . '_md'  => $factory( array_merge( $overwrite, [ 'device_type' => 'Tablet' ] ) ),
-			$prefix . '_lg'  => $factory( array_merge( $overwrite, [ 'device_type' => 'Desktop' ] ) ),
+			$prefix         => $factory( array_merge( $overwrite, [ 'device_type' => 'Mobile' ] ) ),
+			$prefix . '_md' => $factory( array_merge( $overwrite, [ 'device_type' => 'Tablet' ] ) ),
+			$prefix . '_lg' => $factory( array_merge( $overwrite, [ 'device_type' => 'Desktop' ] ) ),
 		];
 	}
 }

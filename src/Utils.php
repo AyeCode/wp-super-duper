@@ -24,18 +24,18 @@ class Utils {
 	 * during the_content, long after wp_head has fired.
 	 */
 	public static function generator(): void {
-		$file        = str_replace( array( "/", "\\" ), "/", realpath( __FILE__ ) );
-		$plugins_dir = str_replace( array( "/", "\\" ), "/", realpath( WP_PLUGIN_DIR ) );
+		$file        = str_replace( [ '/', '\\' ], '/', realpath( __FILE__ ) );
+		$plugins_dir = str_replace( [ '/', '\\' ], '/', realpath( WP_PLUGIN_DIR ) );
 
 		// Find source plugin/theme of SD
-		$source = array();
+		$source = [];
 		if ( strpos( $file, $plugins_dir ) !== false ) {
-			$source = explode( "/", plugin_basename( $file ) );
+			$source = explode( '/', plugin_basename( $file ) );
 		} elseif ( function_exists( 'get_theme_root' ) ) {
-			$themes_dir = str_replace( array( "/", "\\" ), "/", realpath( get_theme_root() ) );
+			$themes_dir = str_replace( [ '/', '\\' ], '/', realpath( get_theme_root() ) );
 
 			if ( strpos( $file, $themes_dir ) !== false ) {
-				$source = explode( "/", ltrim( str_replace( $themes_dir, "", $file ), "/" ) );
+				$source = explode( '/', ltrim( str_replace( $themes_dir, '', $file ), '/' ) );
 			}
 		}
 
@@ -124,24 +124,24 @@ class Utils {
 	 */
 	public static function encode_shortcodes( string $content ): string {
 		$trans   = [
-			'&#91;'      => '&#091;',
-			'&#93;'      => '&#093;',
-			'&amp;#91;'  => '&#091;',
-			'&amp;#93;'  => '&#093;',
-			'&lt;'       => '&0lt;',
-			'&gt;'       => '&0gt;',
-			'&amp;lt;'   => '&0lt;',
-			'&amp;gt;'   => '&0gt;',
+			'&#91;'     => '&#091;',
+			'&#93;'     => '&#093;',
+			'&amp;#91;' => '&#091;',
+			'&amp;#93;' => '&#093;',
+			'&lt;'      => '&0lt;',
+			'&gt;'      => '&0gt;',
+			'&amp;lt;'  => '&0lt;',
+			'&amp;gt;'  => '&0gt;',
 		];
 		$content = strtr( $content, $trans );
 
-		$trans   = [
-			'['  => '&#91;',
-			']'  => '&#93;',
-			'<'  => '&lt;',
-			'>'  => '&gt;',
-			'"'  => '&quot;',
-			"'"  => '&#39;',
+		$trans = [
+			'[' => '&#91;',
+			']' => '&#93;',
+			'<' => '&lt;',
+			'>' => '&gt;',
+			'"' => '&quot;',
+			"'" => '&#39;',
 		];
 		return strtr( $content, $trans );
 	}
@@ -154,20 +154,20 @@ class Utils {
 	 */
 	public static function decode_shortcodes( string $content ): string {
 		$trans   = [
-			'&#91;'      => '[',
-			'&#93;'      => ']',
-			'&amp;#91;'  => '[',
-			'&amp;#93;'  => ']',
-			'&lt;'       => '<',
-			'&gt;'       => '>',
-			'&amp;lt;'   => '<',
-			'&amp;gt;'   => '>',
-			'&quot;'     => '"',
-			'&apos;'     => "'",
+			'&#91;'     => '[',
+			'&#93;'     => ']',
+			'&amp;#91;' => '[',
+			'&amp;#93;' => ']',
+			'&lt;'      => '<',
+			'&gt;'      => '>',
+			'&amp;lt;'  => '<',
+			'&amp;gt;'  => '>',
+			'&quot;'    => '"',
+			'&apos;'    => "'",
 		];
 		$content = strtr( $content, $trans );
 
-		$trans   = [
+		$trans = [
 			'&#091;'     => '&#91;',
 			'&#093;'     => '&#093;',
 			'&amp;#091;' => '&#91;',
@@ -188,7 +188,7 @@ class Utils {
 	public static function pagenow_exclude() {
 		return apply_filters(
 			'sd_pagenow_exclude',
-			array(
+			[
 				'upload.php',
 				'edit-comments.php',
 				'edit-tags.php',
@@ -199,7 +199,7 @@ class Utils {
 				'edit.php',
 				'themes.php',
 				'users.php',
-			)
+			]
 		);
 	}
 
@@ -209,7 +209,7 @@ class Utils {
 	 * @return array
 	 */
 	public static function widget_exclude() {
-		return apply_filters( 'sd_widget_exclude', array() );
+		return apply_filters( 'sd_widget_exclude', [] );
 	}
 
 	/**
@@ -223,7 +223,7 @@ class Utils {
 	 */
 	public static function parse_custom_attributes( $attributes_string, $delimiter = ',' ) {
 		$attributes = explode( $delimiter, $attributes_string );
-		$result     = array();
+		$result     = [];
 
 		foreach ( $attributes as $attribute ) {
 			$attr_key_value = explode( '|', $attribute );
@@ -261,7 +261,7 @@ class Utils {
 	 * @return string Space-separated, escaped HTML attribute pairs ready to embed.
 	 */
 	public static function build_attributes_string_escaped( $args ) {
-		$attributes     = array();
+		$attributes     = [];
 		$string_escaped = '';
 
 		if ( ! empty( $args['custom'] ) ) {
@@ -299,13 +299,12 @@ class Utils {
 	 */
 	public static function build_aui_class( $args ) {
 
-		$classes = array();
+		$classes = [];
 
 		$p_ml = 'ms-';
 		$p_mr = 'me-';
 		$p_pl = 'ps-';
 		$p_pr = 'pe-';
-
 
 		// margins.
 		if ( isset( $args['mt'] ) && $args['mt'] !== '' ) {
@@ -530,7 +529,7 @@ class Utils {
 		}
 
 		// border radius size BS4
-		if ( isset( $args['rounded_size'] ) && in_array( $args['rounded_size'], array( 'sm', 'lg' ) ) ) {
+		if ( isset( $args['rounded_size'] ) && in_array( $args['rounded_size'], [ 'sm', 'lg' ] ) ) {
 			$classes[] = 'rounded-' . sanitize_html_class( $args['rounded_size'] );
 			// if we set a size then we need to remove "rounded" if set
 			if ( ( $key = array_search( 'rounded', $classes ) ) !== false ) {
@@ -754,7 +753,7 @@ class Utils {
 	 * @return string Inline style attribute value (e.g. "background-color:#fff;font-size:1.2rem;").
 	 */
 	public static function build_aui_styles( $args ) {
-		$styles = array();
+		$styles = [];
 
 		if ( ! empty( $args['bg'] ) && $args['bg'] !== '' ) {
 			if ( $args['bg'] == 'custom-color' ) {
@@ -1182,22 +1181,22 @@ class Utils {
 		if ( ! $rules ) {
 			return '';
 		}
-//
-//		$handle = wp_style_is( 'super-duper-universal-block-editor', 'registered' )
-//			? 'super-duper-universal-block-editor'
-//			: 'sd-hover-styles';
-//
-//		if ( ! wp_style_is( $handle, 'registered' ) ) {
-//			wp_register_style( $handle, false, array(), false, false );
-//		}
-//
-//		wp_add_inline_style( $handle, $rules );
+		//
+		//      $handle = wp_style_is( 'super-duper-universal-block-editor', 'registered' )
+		//          ? 'super-duper-universal-block-editor'
+		//          : 'sd-hover-styles';
+		//
+		//      if ( ! wp_style_is( $handle, 'registered' ) ) {
+		//          wp_register_style( $handle, false, array(), false, false );
+		//      }
+		//
+		//      wp_add_inline_style( $handle, $rules );
 
-//		$rules = 'body{display:none;};';
-//		echo '###'.$rules;exit;
-//		wp_add_inline_style( 'ayecode-ui', $rules );
+		//      $rules = 'body{display:none;};';
+		//      echo '###'.$rules;exit;
+		//      wp_add_inline_style( 'ayecode-ui', $rules );
 
-		return '<style>'.$rules.'</style>';
+		return '<style>' . $rules . '</style>';
 	}
 
 	/**
@@ -1252,7 +1251,7 @@ class Utils {
 			return $cached;
 		}
 
-		$keys = array(
+		$keys = [
 			'container',
 			'position',
 			'flex_direction-MTD',
@@ -1286,7 +1285,7 @@ class Utils {
 			'float-MTD',
 			'height-MTD',
 			'width-MTD',
-		);
+		];
 
 		$cached = apply_filters( 'sd_class_build_keys', $keys );
 
@@ -1303,8 +1302,8 @@ class Utils {
 	 * @param array $exclude Role slugs to exclude from the result.
 	 * @return array
 	 */
-	public static function user_roles_options( $exclude = array() ) {
-		$user_roles = array();
+	public static function user_roles_options( $exclude = [] ) {
+		$user_roles = [];
 
 		if ( ! function_exists( 'get_editable_roles' ) ) {
 			require_once ABSPATH . '/wp-admin/includes/user.php';
@@ -1329,13 +1328,13 @@ class Utils {
 	 * @return array
 	 */
 	public static function visibility_rules_options() {
-		$options = array(
+		$options = [
 			'logged_in'     => __( 'Logged In', 'ayecode-connect' ),
 			'logged_out'    => __( 'Logged Out', 'ayecode-connect' ),
 			'post_author'   => __( 'Post Author', 'ayecode-connect' ),
 			'user_roles'    => __( 'Specific User Roles', 'ayecode-connect' ),
 			'plugin_active' => __( 'Plugin Active', 'ayecode-connect' ),
-		);
+		];
 
 		if ( defined( 'GEODIRECTORY_VERSION' ) ) {
 			$options['gd_field'] = __( 'GD Field', 'ayecode-connect' );
@@ -1352,7 +1351,7 @@ class Utils {
 	public static function visibility_gd_field_options() {
 		$fields = geodir_post_custom_fields( '', 'all', 'all', 'none' );
 
-		$keys = array();
+		$keys = [];
 		if ( ! empty( $fields ) ) {
 			foreach ( $fields as $field ) {
 				if ( apply_filters( 'geodir_badge_field_skip_key', false, $field ) ) {
@@ -1394,7 +1393,7 @@ class Utils {
 	 */
 	public static function visibility_gd_standard_field_options( $post_type = '' ) {
 		$fields  = self::visibility_gd_standard_fields( $post_type );
-		$options = array();
+		$options = [];
 
 		foreach ( $fields as $key => $field ) {
 			if ( ! empty( $field['frontend_title'] ) ) {
@@ -1413,7 +1412,7 @@ class Utils {
 	 */
 	public static function visibility_gd_standard_fields( $post_type = '' ) {
 		$standard_fields = geodir_post_meta_standard_fields( $post_type );
-		$fields          = array();
+		$fields          = [];
 
 		foreach ( $standard_fields as $key => $field ) {
 			if ( $key != 'post_link' && strpos( $key, 'event' ) === false && ! empty( $field['frontend_title'] ) ) {
@@ -1430,7 +1429,7 @@ class Utils {
 	 * @return array
 	 */
 	public static function visibility_field_condition_options() {
-		$options = array(
+		$options = [
 			'is_empty'        => __( 'is empty', 'ayecode-connect' ),
 			'is_not_empty'    => __( 'is not empty', 'ayecode-connect' ),
 			'is_equal'        => __( 'is equal', 'ayecode-connect' ),
@@ -1439,7 +1438,7 @@ class Utils {
 			'is_less_than'    => __( 'is less than', 'ayecode-connect' ),
 			'is_contains'     => __( 'is contains', 'ayecode-connect' ),
 			'is_not_contains' => __( 'is not contains', 'ayecode-connect' ),
-		);
+		];
 
 		return apply_filters( 'sd_visibility_field_condition_options', $options );
 	}
@@ -1450,13 +1449,13 @@ class Utils {
 	 * @return array
 	 */
 	public static function visibility_output_options() {
-		$options = array(
+		$options = [
 			''              => __( 'Show Block', 'ayecode-connect' ),
 			'hide'          => __( 'Hide Block', 'ayecode-connect' ),
 			'message'       => __( 'Show Custom Message', 'ayecode-connect' ),
 			'page'          => __( 'Show Page Content', 'ayecode-connect' ),
 			'template_part' => __( 'Show Template Part', 'ayecode-connect' ),
-		);
+		];
 
 		return apply_filters( 'sd_visibility_output_options', $options );
 	}
@@ -1472,7 +1471,7 @@ class Utils {
 	private static $tmpl_part_options = null;
 
 	/** @var array In-process cache for get_template_part_by_slug(). */
-	private static $tmpl_part_by_slug = array();
+	private static $tmpl_part_by_slug = [];
 
 	/**
 	 * Return an array of published page options for use in a select field.
@@ -1484,14 +1483,14 @@ class Utils {
 	 * }
 	 * @return array
 	 */
-	public static function template_page_options( $args = array() ) {
+	public static function template_page_options( $args = [] ) {
 		global $wpdb;
 
-		$defaults = array(
+		$defaults = [
 			'nocache'       => false,
 			'with_slug'     => false,
 			'default_label' => __( 'Select Page...', 'ayecode-connect' ),
-		);
+		];
 
 		$args = wp_parse_args( $args, $defaults );
 
@@ -1499,7 +1498,7 @@ class Utils {
 			return self::$tmpl_page_options;
 		}
 
-		$exclude_pages = array();
+		$exclude_pages = [];
 		if ( $page_on_front = get_option( 'page_on_front' ) ) {
 			$exclude_pages[] = $page_on_front;
 		}
@@ -1531,11 +1530,11 @@ class Utils {
 			? $wpdb->get_results( $wpdb->prepare( $sql, ...$exclude_pages ) )
 			: $wpdb->get_results( $wpdb->prepare( $sql ) );
 
-		$options = ! empty( $args['default_label'] ) ? array( '' => $args['default_label'] ) : array();
+		$options = ! empty( $args['default_label'] ) ? [ '' => $args['default_label'] ] : [];
 
 		if ( ! empty( $pages ) ) {
 			foreach ( $pages as $page ) {
-				$title                  = ! empty( $args['with_slug'] )
+				$title                = ! empty( $args['with_slug'] )
 					? $page->post_title . ' (' . $page->post_name . ')'
 					: $page->post_title . ' (#' . $page->ID . ')';
 				$options[ $page->ID ] = $title;
@@ -1553,14 +1552,14 @@ class Utils {
 	 * @param array $args Reserved for future use / filter context.
 	 * @return array
 	 */
-	public static function template_part_options( $args = array() ) {
+	public static function template_part_options( $args = [] ) {
 		if ( self::$tmpl_part_options !== null ) {
 			return self::$tmpl_part_options;
 		}
 
-		$options = array( '' => __( 'Select Template Part...', 'ayecode-connect' ) );
+		$options = [ '' => __( 'Select Template Part...', 'ayecode-connect' ) ];
 
-		$parts = get_block_templates( array(), 'wp_template_part' );
+		$parts = get_block_templates( [], 'wp_template_part' );
 
 		if ( ! empty( $parts ) ) {
 			foreach ( $parts as $part ) {
@@ -1584,9 +1583,9 @@ class Utils {
 			return self::$tmpl_part_by_slug[ $slug ];
 		}
 
-		$template_query = get_block_templates( array( 'slug__in' => array( $slug ) ), 'wp_template_part' );
-		$query_post     = ! empty( $template_query ) ? $template_query[0] : array();
-		$template_part  = ! empty( $query_post ) && $query_post->status == 'publish' ? $query_post : array();
+		$template_query = get_block_templates( [ 'slug__in' => [ $slug ] ], 'wp_template_part' );
+		$query_post     = ! empty( $template_query ) ? $template_query[0] : [];
+		$template_part  = ! empty( $query_post ) && $query_post->status == 'publish' ? $query_post : [];
 
 		self::$tmpl_part_by_slug[ $slug ] = $template_part;
 
@@ -1623,7 +1622,7 @@ class Utils {
 	 * @return string Rendered HTML content.
 	 */
 	public static function get_template_part_content( $template_part ) {
-		$template_part_post = $template_part ? self::get_template_part_by_slug( $template_part ) : array();
+		$template_part_post = $template_part ? self::get_template_part_by_slug( $template_part ) : [];
 		$content            = ! empty( $template_part_post ) ? $template_part_post->content : '';
 
 		$bypass_content = apply_filters( 'sd_bypass_template_part_content', '', $content, $template_part );
@@ -1658,7 +1657,7 @@ class Utils {
 		}
 
 		$attributes  = json_decode( $block['attrs']['visibility_conditions'], true );
-		$rules       = ! empty( $attributes ) ? self::block_parse_rules( $attributes ) : array();
+		$rules       = ! empty( $attributes ) ? self::block_parse_rules( $attributes ) : [];
 		$valid_rules = self::visibility_rules_options();
 
 		if ( ! empty( $rules ) ) {
@@ -1680,9 +1679,9 @@ class Utils {
 			$check_rules = self::block_check_rules( $rules );
 
 			if ( $check_rules ) {
-				$output_condition = ! empty( $attributes['output'] ) ? $attributes['output'] : array();
+				$output_condition = ! empty( $attributes['output'] ) ? $attributes['output'] : [];
 			} else {
-				$output_condition = ! empty( $attributes['outputN'] ) ? $attributes['outputN'] : array();
+				$output_condition = ! empty( $attributes['outputN'] ) ? $attributes['outputN'] : [];
 			}
 
 			if ( ! empty( $output_condition ) && ! empty( $output_condition['type'] ) ) {
@@ -1699,10 +1698,12 @@ class Utils {
 						if ( isset( $output_condition['message'] ) ) {
 							$content = $output_condition['message'] != '' ? __( stripslashes( $output_condition['message'] ), 'ayecode-connect' ) : $output_condition['message'];
 							if ( ! empty( $output_condition['message_type'] ) ) {
-								$content = aui()->alert( array(
-									'type'    => $output_condition['message_type'],
-									'content' => $content,
-								) );
+								$content = aui()->alert(
+									[
+										'type'    => $output_condition['message_type'],
+										'content' => $content,
+									]
+								);
 							}
 						}
 						break;
@@ -1736,7 +1737,7 @@ class Utils {
 	 * @return array
 	 */
 	public static function block_parse_rules( $attrs ) {
-		$rules = array();
+		$rules = [];
 
 		if ( ! empty( $attrs ) && is_array( $attrs ) ) {
 			$attrs_keys = array_keys( $attrs );
@@ -1818,10 +1819,8 @@ class Utils {
 										$match = true;
 									}
 								}
-							} else {
-								if ( in_array( 'logged_out', $user_roles ) ) {
+							} elseif ( in_array( 'logged_out', $user_roles ) ) {
 									$match = true;
-								}
 							}
 						}
 					}
@@ -1884,12 +1883,12 @@ class Utils {
 			return file_exists( WPMU_PLUGIN_DIR . '/' . basename( substr( $plugin, 11 ) ) );
 		}
 
-		if ( in_array( $plugin, (array) get_option( 'active_plugins', array() ), true ) ) {
+		if ( in_array( $plugin, (array) get_option( 'active_plugins', [] ), true ) ) {
 			return true;
 		}
 
 		if ( is_multisite() ) {
-			$sitewide = (array) get_site_option( 'active_sitewide_plugins', array() );
+			$sitewide = (array) get_site_option( 'active_sitewide_plugins', [] );
 
 			return isset( $sitewide[ $plugin ] );
 		}
@@ -1920,126 +1919,126 @@ class Utils {
 	 * @return array<string, array{name: string, slug: string, url: string, namespaces: string[], prefixes: string[], blocks: array<string, string>}>
 	 */
 	public static function missing_block_plugins() {
-		$plugins = array();
+		$plugins = [];
 
-		$plugins['geodirectory/geodirectory.php'] = array(
+		$plugins['geodirectory/geodirectory.php'] = [
 			'name'       => 'GeoDirectory',
 			'slug'       => 'geodirectory',
 			'url'        => 'https://wpgeodirectory.com/',
-			'namespaces' => array( 'geodirectory' ),
-			'prefixes'   => array( 'geodir-widget-' ),
-			'blocks'     => array(
+			'namespaces' => [ 'geodirectory' ],
+			'prefixes'   => [ 'geodir-widget-' ],
+			'blocks'     => [
 				'geodirectory/geodir-widget-az-search' => 'A-Z Search',
 				'geodirectory/geodir-widget-cpt-meta'  => 'CPT Meta',
-			),
-		);
+			],
+		];
 
-		$plugins['geodir_location_manager/geodir_location_manager.php'] = array(
+		$plugins['geodir_location_manager/geodir_location_manager.php'] = [
 			'name'       => 'Location Manager',
 			'slug'       => '',
 			'url'        => 'https://wpgeodirectory.com/downloads/location-manager/',
-			'namespaces' => array( 'geodirlocation' ),
-			'prefixes'   => array( 'geodir-location-widget-' ),
-			'blocks'     => array(
+			'namespaces' => [ 'geodirlocation' ],
+			'prefixes'   => [ 'geodir-location-widget-' ],
+			'blocks'     => [
 				'geodirlocation/geodir-location-widget-description' => 'Location Description',
 				'geodirlocation/geodir-location-widget-near-me'     => 'Near Me Button',
-			),
-		);
+			],
+		];
 
-		$plugins['geodir_payment_manager/geodir_payment_manager.php'] = array(
+		$plugins['geodir_payment_manager/geodir_payment_manager.php'] = [
 			'name'       => 'Pricing Manager',
 			'slug'       => '',
 			'url'        => 'https://wpgeodirectory.com/downloads/pricing-manager/',
-			'namespaces' => array( 'geodir-pricing' ),
-			'prefixes'   => array(),
-			'blocks'     => array(
+			'namespaces' => [ 'geodir-pricing' ],
+			'prefixes'   => [],
+			'blocks'     => [
 				'geodir-pricing/pricingblock'     => 'Pricing',
 				'geodir-pricing/expiredtextblock' => 'Single Expired Text',
 				'geodir-pricing/userbundleblock'  => 'Bundle Posts',
-			),
-		);
+			],
+		];
 
-		$plugins['geodir_custom_posts/geodir_custom_posts.php'] = array(
+		$plugins['geodir_custom_posts/geodir_custom_posts.php'] = [
 			'name'       => 'Custom Post Types',
 			'slug'       => '',
 			'url'        => 'https://wpgeodirectory.com/downloads/custom-post-types/',
-			'namespaces' => array( 'geodir-custom-posts' ),
-			'prefixes'   => array(),
-			'blocks'     => array(
+			'namespaces' => [ 'geodir-custom-posts' ],
+			'prefixes'   => [],
+			'blocks'     => [
 				'geodir-custom-posts/cptlistings' => 'CPT Listings',
 				'geodir-custom-posts/linkedposts' => 'Linked Posts',
-			),
-		);
+			],
+		];
 
-		$plugins['geodir_claim_listing/geodir_claim_listing.php'] = array(
+		$plugins['geodir_claim_listing/geodir_claim_listing.php'] = [
 			'name'       => 'Claim Listings',
 			'slug'       => '',
 			'url'        => 'https://wpgeodirectory.com/downloads/claim-listings/',
-			'namespaces' => array( 'geodir-claim' ),
-			'prefixes'   => array(),
-			'blocks'     => array(
+			'namespaces' => [ 'geodir-claim' ],
+			'prefixes'   => [],
+			'blocks'     => [
 				'geodir-claim/claimbutton' => 'Post Claim',
-			),
-		);
+			],
+		];
 
-		$plugins['geodir_list_manager/geodir_list_manager.php'] = array(
+		$plugins['geodir_list_manager/geodir_list_manager.php'] = [
 			'name'       => 'List Manager',
 			'slug'       => '',
 			'url'        => 'https://wpgeodirectory.com/downloads/list-manager/',
-			'namespaces' => array( 'gd-lists' ),
-			'prefixes'   => array(),
-			'blocks'     => array(
+			'namespaces' => [ 'gd-lists' ],
+			'prefixes'   => [],
+			'blocks'     => [
 				'gd-lists/listloop'        => 'List Loop',
 				'gd-lists/listloopactions' => 'List Loop Actions',
 				'gd-lists/listsave'        => 'List Save',
 				'gd-lists/listdescription' => 'List Description',
-			),
-		);
+			],
+		];
 
-		$plugins['geodir_advance_search_filters/geodir-advanced-search.php'] = array(
+		$plugins['geodir_advance_search_filters/geodir-advanced-search.php'] = [
 			'name'       => 'Advanced Search Filters',
 			'slug'       => '',
 			'url'        => 'https://wpgeodirectory.com/downloads/advanced-search-add-on/',
-			'namespaces' => array( 'geodiradvancesearch' ),
-			'prefixes'   => array( 'geodir-adv-search-widget-' ),
-			'blocks'     => array(),
-		);
+			'namespaces' => [ 'geodiradvancesearch' ],
+			'prefixes'   => [ 'geodir-adv-search-widget-' ],
+			'blocks'     => [],
+		];
 
-		$plugins['events-for-geodirectory/events-for-geodirectory.php'] = array(
+		$plugins['events-for-geodirectory/events-for-geodirectory.php'] = [
 			'name'       => 'Events for GeoDirectory',
 			'slug'       => 'events-for-geodirectory',
 			'url'        => 'https://wpgeodirectory.com/downloads/events/',
-			'namespaces' => array( 'geodirevents' ),
-			'prefixes'   => array( 'geodir-event-widget-' ),
-			'blocks'     => array(
+			'namespaces' => [ 'geodirevents' ],
+			'prefixes'   => [ 'geodir-event-widget-' ],
+			'blocks'     => [
 				'geodirevents/calendarblock'           => 'Events Calendar',
 				'geodirevents/countdownblock'          => 'Event Countdown',
 				'geodirevents/schedulesblock'          => 'Event Schedules',
 				'geodirevents/ayiblock'                => 'Are You Interested?',
 				'geodirevents/geodir-event-widget-ayi' => 'Are You Interested?',
 				'geodirectory/geodir-event-widget-calendar' => 'Events Calendar',
-			),
-		);
+			],
+		];
 
-		$plugins['geodir-embed/geodir-embed.php'] = array(
+		$plugins['geodir-embed/geodir-embed.php'] = [
 			'name'       => 'GeoDirectory Embed',
 			'slug'       => '',
 			'url'        => 'https://wpgeodirectory.com/downloads/embeddable-ratings-badge/',
-			'namespaces' => array( 'geodir-embed' ),
-			'prefixes'   => array(),
-			'blocks'     => array(
+			'namespaces' => [ 'geodir-embed' ],
+			'prefixes'   => [],
+			'blocks'     => [
 				'geodir-embed/embedblock' => 'Embed',
-			),
-		);
+			],
+		];
 
-		$plugins['blockstrap-page-builder-blocks/blockstrap-page-builder-blocks.php'] = array(
+		$plugins['blockstrap-page-builder-blocks/blockstrap-page-builder-blocks.php'] = [
 			'name'       => 'BlockStrap Blocks',
 			'slug'       => 'blockstrap-page-builder-blocks',
 			'url'        => 'https://ayecode.io/',
-			'namespaces' => array( 'blockstrap', 'blockstrap-page-builder-blocks' ),
-			'prefixes'   => array( 'blockstrap-widget-' ),
-			'blocks'     => array(),
-		);
+			'namespaces' => [ 'blockstrap', 'blockstrap-page-builder-blocks' ],
+			'prefixes'   => [ 'blockstrap-widget-' ],
+			'blocks'     => [],
+		];
 
 		/**
 		 * Filter the plugins the editor names when one of their blocks is missing.
@@ -2061,11 +2060,11 @@ class Utils {
 		$match_found = false;
 
 		if ( defined( 'GEODIRECTORY_VERSION' ) && ! empty( $gd_post->ID ) && ! empty( $rule['field'] ) && ! empty( $rule['condition'] ) ) {
-			$args                    = array();
+			$args                     = [];
 			$args['block_visibility'] = true;
-			$args['key']             = $rule['field'];
-			$args['condition']       = $rule['condition'];
-			$args['search']          = isset( $rule['search'] ) ? $rule['search'] : '';
+			$args['key']              = $rule['field'];
+			$args['condition']        = $rule['condition'];
+			$args['search']           = isset( $rule['search'] ) ? $rule['search'] : '';
 
 			// Accept the short condition names too, so a rule written as contains or not_contains
 			// evaluates the same as the stored is_contains and is_not_contains forms.
@@ -2077,7 +2076,7 @@ class Utils {
 				$args['key'] = 'address';
 			}
 
-			$match_field  = $_match_field = $args['key'];
+			$match_field = $_match_field = $args['key'];
 
 			if ( $match_field == 'address' ) {
 				$match_field = 'street';
@@ -2086,16 +2085,16 @@ class Utils {
 			}
 
 			$find_post      = $gd_post;
-			$find_post_keys = ! empty( $find_post ) ? array_keys( (array) $find_post ) : array();
+			$find_post_keys = ! empty( $find_post ) ? array_keys( (array) $find_post ) : [];
 
 			if ( ! empty( $find_post->ID ) && ! in_array( 'post_category', $find_post_keys ) ) {
 				$find_post      = geodir_get_post_info( (int) $find_post->ID );
-				$find_post_keys = ! empty( $find_post ) ? array_keys( (array) $find_post ) : array();
+				$find_post_keys = ! empty( $find_post ) ? array_keys( (array) $find_post ) : [];
 			}
 
 			if ( $match_field === '' || ( ! empty( $find_post_keys ) && ( in_array( $match_field, $find_post_keys ) || in_array( $_match_field, $find_post_keys ) ) ) ) {
-				$address_fields  = array( 'street2', 'neighbourhood', 'city', 'region', 'country', 'zip', 'latitude', 'longitude' );
-				$field           = array();
+				$address_fields  = [ 'street2', 'neighbourhood', 'city', 'region', 'country', 'zip', 'latitude', 'longitude' ];
+				$field           = [];
 				$empty_field     = false;
 				$standard_fields = self::visibility_gd_standard_fields();
 
@@ -2127,7 +2126,7 @@ class Utils {
 				}
 
 				$search      = self::gd_field_rule_search( $args['search'], $find_post->post_type, $rule, $field, $find_post );
-				$is_date     = ( ! empty( $field['type'] ) && $field['type'] == 'datepicker' ) || in_array( $match_field, array( 'post_date', 'post_modified' ) );
+				$is_date     = ( ! empty( $field['type'] ) && $field['type'] == 'datepicker' ) || in_array( $match_field, [ 'post_date', 'post_modified' ] );
 				$is_date     = apply_filters( 'geodir_post_badge_is_date', $is_date, $match_field, $field, $args, $find_post );
 				$match_value = isset( $find_post->{$match_field} ) && empty( $empty_field ) ? esc_attr( trim( $find_post->{$match_field} ) ) : '';
 				$match_found = $match_field === '' ? true : false;
@@ -2147,36 +2146,68 @@ class Utils {
 						}
 					} else {
 						switch ( $args['condition'] ) {
-							case 'is_equal':        $match_found = (bool) ( $search != '' && $match_value == $search ); break;
-							case 'is_not_equal':    $match_found = (bool) ( $search != '' && $match_value != $search ); break;
-							case 'is_greater_than': $match_found = (bool) ( $search != '' && is_numeric( $search ) && is_numeric( $match_value ) && $match_value > $search ); break;
-							case 'is_less_than':    $match_found = (bool) ( $search != '' && is_numeric( $search ) && is_numeric( $match_value ) && $match_value < $search ); break;
-							case 'is_empty':        $match_found = (bool) ( $match_value === '' || $match_value === false || $match_value === '0' || is_null( $match_value ) ); break;
-							case 'is_not_empty':    $match_found = (bool) ( $match_value !== '' && $match_value !== false && $match_value !== '0' && ! is_null( $match_value ) ); break;
-							case 'is_contains':     $match_found = (bool) ( $search != '' && stripos( $match_value, $search ) !== false ); break;
-							case 'is_not_contains': $match_found = (bool) ( $search != '' && stripos( $match_value, $search ) === false ); break;
+							case 'is_equal':
+								$match_found = (bool) ( $search != '' && $match_value == $search );
+								break;
+							case 'is_not_equal':
+								$match_found = (bool) ( $search != '' && $match_value != $search );
+								break;
+							case 'is_greater_than':
+								$match_found = (bool) ( $search != '' && is_numeric( $search ) && is_numeric( $match_value ) && $match_value > $search );
+								break;
+							case 'is_less_than':
+								$match_found = (bool) ( $search != '' && is_numeric( $search ) && is_numeric( $match_value ) && $match_value < $search );
+								break;
+							case 'is_empty':
+								$match_found = (bool) ( $match_value === '' || $match_value === false || $match_value === '0' || is_null( $match_value ) );
+								break;
+							case 'is_not_empty':
+								$match_found = (bool) ( $match_value !== '' && $match_value !== false && $match_value !== '0' && ! is_null( $match_value ) );
+								break;
+							case 'is_contains':
+								$match_found = (bool) ( $search != '' && stripos( $match_value, $search ) !== false );
+								break;
+							case 'is_not_contains':
+								$match_found = (bool) ( $search != '' && stripos( $match_value, $search ) === false );
+								break;
 						}
 					}
 				}
 
 				$match_found = apply_filters( 'geodir_post_badge_check_match_found', $match_found, $args, $find_post );
 			} else {
-				$field   = array();
-				$search  = self::gd_field_rule_search( $args['search'], $find_post->post_type, $rule, $field, $find_post );
+				$field  = [];
+				$search = self::gd_field_rule_search( $args['search'], $find_post->post_type, $rule, $field, $find_post );
 
 				$match_value = '';
 				$match_found = $match_field === '' ? true : false;
 
 				if ( ! $match_found ) {
 					switch ( $args['condition'] ) {
-						case 'is_equal':        $match_found = (bool) ( $search != '' && $match_value == $search ); break;
-						case 'is_not_equal':    $match_found = (bool) ( $search != '' && $match_value != $search ); break;
-						case 'is_greater_than': $match_found = false; break;
-						case 'is_less_than':    $match_found = false; break;
-						case 'is_empty':        $match_found = true; break;
-						case 'is_not_empty':    $match_found = false; break;
-						case 'is_contains':     $match_found = false; break;
-						case 'is_not_contains': $match_found = false; break;
+						case 'is_equal':
+							$match_found = (bool) ( $search != '' && $match_value == $search );
+							break;
+						case 'is_not_equal':
+							$match_found = (bool) ( $search != '' && $match_value != $search );
+							break;
+						case 'is_greater_than':
+							$match_found = false;
+							break;
+						case 'is_less_than':
+							$match_found = false;
+							break;
+						case 'is_empty':
+							$match_found = true;
+							break;
+						case 'is_not_empty':
+							$match_found = false;
+							break;
+						case 'is_contains':
+							$match_found = false;
+							break;
+						case 'is_not_contains':
+							$match_found = false;
+							break;
 					}
 				}
 
@@ -2197,7 +2228,7 @@ class Utils {
 	 * @param mixed  $gd_post   GeoDirectory post object.
 	 * @return string Resolved search value.
 	 */
-	public static function gd_field_rule_search( $search, $post_type, $rule, $field = array(), $gd_post = array() ) {
+	public static function gd_field_rule_search( $search, $post_type, $rule, $field = [], $gd_post = [] ) {
 		global $post;
 
 		if ( ! $search ) {
@@ -2295,19 +2326,19 @@ class Utils {
 	 */
 	public static function get_shortcode_atts( $str ) {
 		if ( ! is_string( $str ) || ! isset( $str[0] ) || '[' !== $str[0] ) {
-			return array();
+			return [];
 		}
 
 		$inner = trim( $str, '[]' );
 		$inner = trim( substr( $inner, strlen( strtok( $inner, ' ' ) ) ) );
 
 		if ( '' === $inner ) {
-			return array();
+			return [];
 		}
 
 		$atts = shortcode_parse_atts( $inner );
 
-		return is_array( $atts ) ? $atts : array();
+		return is_array( $atts ) ? $atts : [];
 	}
 
 	/**
@@ -2318,7 +2349,7 @@ class Utils {
 	 * @param string $content Content to wrap between opening and closing tags.
 	 * @return string The compiled shortcode string, or '' if $name is empty.
 	 */
-	public static function build_shortcode( $name, $args = array(), $content = '' ) {
+	public static function build_shortcode( $name, $args = [], $content = '' ) {
 		if ( ! $name ) {
 			return '';
 		}

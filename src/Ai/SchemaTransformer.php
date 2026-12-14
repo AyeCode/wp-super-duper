@@ -25,7 +25,7 @@ class SchemaTransformer {
 	 * never emit, image internals (the AI uses the URL path only), and the
 	 * visibility/animation features held back for a later phase.
 	 */
-	const DROP_ARGS = array(
+	const DROP_ARGS = [
 		'sd_shortcode',
 		'sd_shortcode_close',
 		'styleid',
@@ -38,18 +38,18 @@ class SchemaTransformer {
 		'bg_image',
 		'bg_image_id',
 		'bg_image_xy',
-	);
+	];
 
 	/**
 	 * Field types with no authorable AI representation.
 	 */
-	const DROP_TYPES = array(
+	const DROP_TYPES = [
 		'hidden',
 		'notice',
 		'image_xy',
 		'_tab_marker',
 		'visibility_conditions',
-	);
+	];
 
 	/**
 	 * Field `group` values that make an attribute authoring-critical (content
@@ -57,13 +57,13 @@ class SchemaTransformer {
 	 * by the Fields\* factories, plus product content groups. Everything not
 	 * here (and not dropped) is style tier.
 	 */
-	const CONTENT_GROUPS = array( 'content', 'link', 'container', 'title', 'image', 'fields' );
+	const CONTENT_GROUPS = [ 'content', 'link', 'container', 'title', 'image', 'fields' ];
 
 	/**
 	 * Attribute names forced to content tier regardless of their group, because
 	 * they are semantic authoring choices.
 	 */
-	const CONTENT_NAMES = array( 'html_tag', 'title_tag', 'text', 'title', 'description', 'send_to', 'email_name', 'sent_message' );
+	const CONTENT_NAMES = [ 'html_tag', 'title_tag', 'text', 'title', 'description', 'send_to', 'email_name', 'sent_message' ];
 
 	/**
 	 * Transform one block's arguments.
@@ -75,8 +75,8 @@ class SchemaTransformer {
 	 */
 	public static function transform( array $arguments ): array {
 		$names    = array_keys( $arguments );
-		$attrs    = array();
-		$requires = array();
+		$attrs    = [];
+		$requires = [];
 
 		foreach ( $arguments as $name => $arg ) {
 			if ( self::is_dropped( $name, $arg ) ) {
@@ -101,10 +101,10 @@ class SchemaTransformer {
 			$attrs[ $name ] = $schema;
 		}
 
-		return array(
+		return [
 			'attrs'    => $attrs,
 			'requires' => $requires,
-		);
+		];
 	}
 
 	// -------------------------------------------------------------------------
@@ -145,11 +145,11 @@ class SchemaTransformer {
 	 */
 	private static function transform_argument( string $name, array $arg, array $all_names ) {
 		$type   = $arg['type'] ?? 'text';
-		$schema = array();
+		$schema = [];
 
 		switch ( $type ) {
 			case 'select':
-				$options = self::flatten_options( $arg['options'] ?? array() );
+				$options = self::flatten_options( $arg['options'] ?? [] );
 				if ( empty( $options['enum'] ) ) {
 					return null;
 				}
@@ -166,11 +166,11 @@ class SchemaTransformer {
 				// boolean: a boolean would be coerced to true/false the block rejects.
 				$on                    = isset( $arg['value'] ) && '' !== (string) $arg['value'] ? (string) $arg['value'] : '1';
 				$schema['json_type']   = 'string';
-				$schema['enum']        = array( '', $on );
-				$schema['enum_labels'] = array(
+				$schema['enum']        = [ '', $on ];
+				$schema['enum_labels'] = [
 					''  => __( 'No', 'ayecode-connect' ),
 					$on => __( 'Yes', 'ayecode-connect' ),
-				);
+				];
 				break;
 
 			case 'number':
@@ -248,7 +248,7 @@ class SchemaTransformer {
 	public static function tier_of( string $name, array $arg, array $all_names ): string {
 		// A responsive breakpoint variant (mt_md, text_align_lg) whose base
 		// attribute also exists is demoted to style, keeping the catalog lean.
-		foreach ( array( '_md', '_lg' ) as $suffix ) {
+		foreach ( [ '_md', '_lg' ] as $suffix ) {
 			if ( substr( $name, -strlen( $suffix ) ) === $suffix ) {
 				$base = substr( $name, 0, -strlen( $suffix ) );
 				if ( in_array( $base, $all_names, true ) ) {
@@ -284,8 +284,8 @@ class SchemaTransformer {
 	 * @return array{enum: array, labels: array, note: string}
 	 */
 	private static function flatten_options( array $options ): array {
-		$enum   = array();
-		$labels = array();
+		$enum   = [];
+		$labels = [];
 		$note   = '';
 
 		foreach ( $options as $key => $label ) {
@@ -308,11 +308,11 @@ class SchemaTransformer {
 
 		$enum = array_values( array_unique( $enum ) );
 
-		return array(
+		return [
 			'enum'   => $enum,
 			'labels' => $labels,
 			'note'   => $note,
-		);
+		];
 	}
 
 	/**
@@ -322,7 +322,7 @@ class SchemaTransformer {
 	 * @return array
 	 */
 	private static function number_bounds( array $arg ): array {
-		$bounds = array();
+		$bounds = [];
 
 		$raw = $arg['custom_attributes'] ?? '';
 		if ( is_array( $raw ) ) {
@@ -330,10 +330,10 @@ class SchemaTransformer {
 		} elseif ( is_string( $raw ) && '' !== $raw ) {
 			$attributes = Utils::parse_custom_attributes( $raw );
 		} else {
-			$attributes = array();
+			$attributes = [];
 		}
 
-		foreach ( array( 'min', 'max', 'step' ) as $key ) {
+		foreach ( [ 'min', 'max', 'step' ] as $key ) {
 			if ( isset( $attributes[ $key ] ) && '' !== $attributes[ $key ] && is_numeric( $attributes[ $key ] ) ) {
 				$bounds[ $key ] = 0 + $attributes[ $key ];
 			}

@@ -41,7 +41,7 @@ class ClassMap {
 	 * build_aui_class(). Note the Bootstrap logical-property prefixes: margin and
 	 * padding right/left render `me-`/`ms-` and `pe-`/`ps-`, never `mr-`/`ml-`.
 	 */
-	const PREFIXES = array(
+	const PREFIXES = [
 		// Margins.
 		'mt'              => 'mt-',
 		'mt_md'           => 'mt-md-',
@@ -87,7 +87,7 @@ class ClassMap {
 		'rounded_size'    => 'rounded-',
 		'rounded_size_md' => 'rounded-md-',
 		'rounded_size_lg' => 'rounded-lg-',
-	);
+	];
 
 	/**
 	 * Attribute names that must never participate in class mapping even though
@@ -96,7 +96,7 @@ class ClassMap {
 	 * role (row/col/card) and is resolved by the converter, not consumed as a
 	 * utility class.
 	 */
-	const NON_CLASS_KEYS = array( 'styleid', 'css_class', 'container' );
+	const NON_CLASS_KEYS = [ 'styleid', 'css_class', 'container' ];
 
 	/**
 	 * The class prefix for a token attribute, or null if it is not a token attr.
@@ -127,7 +127,7 @@ class ClassMap {
 	 * @return string[]
 	 */
 	public static function literal_attrs(): array {
-		$keys = array();
+		$keys = [];
 
 		foreach ( Utils::get_class_build_keys() as $key ) {
 			if ( '-MTD' === substr( $key, -4 ) ) {
@@ -144,7 +144,7 @@ class ClassMap {
 		// Handled by hand in build_aui_class, not present in the build-key list.
 		$keys = array_merge(
 			$keys,
-			array( 'text_align', 'text_align_md', 'text_align_lg', 'display', 'display_md', 'display_lg' )
+			[ 'text_align', 'text_align_md', 'text_align_lg', 'display', 'display_md', 'display_lg' ]
 		);
 
 		$keys = array_diff( $keys, self::NON_CLASS_KEYS );
@@ -161,12 +161,12 @@ class ClassMap {
 	 * @return array<string, array<string, string>>
 	 */
 	public static function exceptions(): array {
-		return array(
-			'border-0'                    => array( 'border' => '0' ),
-			'text-justify'                => array( 'text_justify' => '1' ),
-			'bg-transparent-until-scroll' => array( 'bgtus' => '1' ),
-			'color-scheme-flip-on-scroll' => array( 'cscos' => '1' ),
-		);
+		return [
+			'border-0'                    => [ 'border' => '0' ],
+			'text-justify'                => [ 'text_justify' => '1' ],
+			'bg-transparent-until-scroll' => [ 'bgtus' => '1' ],
+			'color-scheme-flip-on-scroll' => [ 'cscos' => '1' ],
+		];
 	}
 
 	/**
@@ -177,7 +177,7 @@ class ClassMap {
 	 * @return array<string, string>
 	 */
 	public static function absolute_positions(): array {
-		return array(
+		return [
 			'start-0 top-0'                      => 'top-left',
 			'start-50 top-0 translate-middle'    => 'top-center',
 			'end-0 top-0'                        => 'top-right',
@@ -187,6 +187,6 @@ class ClassMap {
 			'start-0 bottom-0'                   => 'bottom-left',
 			'start-50 bottom-0 translate-middle' => 'bottom-center',
 			'end-0 bottom-0'                     => 'bottom-right',
-		);
+		];
 	}
 }

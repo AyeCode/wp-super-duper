@@ -25,11 +25,11 @@ class Vocabulary {
 	 * @return array
 	 */
 	public static function vocabulary( string $context = '' ): array {
-		return array(
+		return [
 			'schema_hash' => Catalog::schema_hash(),
 			'rules'       => self::rules(),
 			'elements'    => array_merge( self::core_elements( $context ), self::custom_elements( $context ) ),
-		);
+		];
 	}
 
 	/**
@@ -42,17 +42,17 @@ class Vocabulary {
 	 */
 	private static function core_elements( string $context = '' ): array {
 		if ( '' !== $context && 'single' !== $context ) {
-			return array();
+			return [];
 		}
 
-		return array(
-			array(
+		return [
+			[
 				'tag'         => 'bs-post-content',
-				'attributes'  => array(),
+				'attributes'  => [],
 				'leaf'        => true,
 				'description' => __( 'Dynamic body content of the current post. REQUIRED exactly once in any single-post template\'s content area; never write literal article copy instead.', 'ayecode-connect' ),
-			),
-		);
+			],
+		];
 	}
 
 	/**
@@ -61,14 +61,14 @@ class Vocabulary {
 	 * @return string[]
 	 */
 	public static function rules(): array {
-		return array(
+		return [
 			'Output Bootstrap 5.3 HTML only. No <script>, no <style>, no inline style attributes.',
 			'Use semantic color tokens (bg-body, bg-body-tertiary, *-subtle, *-emphasis, text-body-secondary). Never bg-white, text-dark, or hex colors: they break dark mode.',
 			'Spacing scale is 0-5 plus py-6/pt-6 style extensions where offered.',
 			'Lay out with the Bootstrap grid: a .container wrapping .row wrapping .col-* columns. A column must sit inside a row.',
 			'For images use <img> with https://picsum.photos/seed/<word>/W/H placeholders and real alt text.',
 			'For product widgets use the custom elements listed below. A leaf element (leaf: true) stays empty: never put content inside it. A non-leaf element (leaf: false) is a container that MUST be filled with its child elements; when it lists "children", use ONLY those tags inside it (e.g. <bs-navbar> holds <bs-navbar-brand> and <bs-nav>, and <bs-nav> holds <bs-nav-item>).',
-		);
+		];
 	}
 
 	/**
@@ -79,9 +79,9 @@ class Vocabulary {
 	 * @return array
 	 */
 	private static function custom_elements( string $context = '' ): array {
-		$html_filter = (array) apply_filters( 'ayecode_sd_ai_html', array() );
-		$hints       = (array) apply_filters( 'ayecode_sd_ai_hints', array() );
-		$elements    = array();
+		$html_filter = (array) apply_filters( 'ayecode_sd_ai_html', [] );
+		$hints       = (array) apply_filters( 'ayecode_sd_ai_hints', [] );
+		$elements    = [];
 
 		foreach ( array_keys( Registry::get_entries() ) as $base_id ) {
 			$instance = Registry::get_instance_public( $base_id );
@@ -89,15 +89,15 @@ class Vocabulary {
 				continue;
 			}
 
-			$options = $instance->options ?? array();
+			$options = $instance->options ?? [];
 
 			// Claimed native elements are not custom elements.
-			$claims = $html_filter[ $base_id ] ?? ( $options['ai-html'] ?? array() );
+			$claims = $html_filter[ $base_id ] ?? ( $options['ai-html'] ?? [] );
 			if ( ! empty( $claims ) ) {
 				continue;
 			}
 
-			$declared = $hints[ $base_id ] ?? array();
+			$declared = $hints[ $base_id ] ?? [];
 			$ctx      = Catalog::context_of_public( $options, $declared );
 			if ( '' !== $context && $ctx !== $context ) {
 				continue;
@@ -109,11 +109,11 @@ class Vocabulary {
 				static fn( $schema ) => 'content' === ( $schema['tier'] ?? 'style' )
 			);
 
-			$entry = array(
+			$entry = [
 				'tag'        => str_replace( '_', '-', $base_id ),
 				'attributes' => self::slim_attributes( $attributes ),
 				'leaf'       => true,
-			);
+			];
 
 			// A block that accepts inner blocks is not a leaf: it must be filled with
 			// its child elements, not left empty. When the block declares an explicit
@@ -124,7 +124,7 @@ class Vocabulary {
 				$entry['leaf'] = false;
 
 				if ( is_array( $inner ) ) {
-					$children = array();
+					$children = [];
 					foreach ( Catalog::block_names_to_ids_public( $inner ) as $child_id ) {
 						$child_instance = Registry::get_instance_public( $child_id );
 						if ( null !== $child_instance ) {
@@ -156,10 +156,10 @@ class Vocabulary {
 	 * @return array
 	 */
 	private static function slim_attributes( array $attributes ): array {
-		$slim = array();
+		$slim = [];
 
 		foreach ( $attributes as $name => $schema ) {
-			$entry = array( 'json_type' => $schema['json_type'] ?? 'string' );
+			$entry = [ 'json_type' => $schema['json_type'] ?? 'string' ];
 
 			if ( ! empty( $schema['enum'] ) ) {
 				$entry['enum'] = $schema['enum'];

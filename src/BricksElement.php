@@ -55,15 +55,15 @@ class BricksElement extends \Bricks\Element {
 	public function set_control_groups() {
 		$args = $this->sd_get_arguments();
 
-		$groups = array();
+		$groups = [];
 		if ( ! empty( $args ) ) {
 			foreach ( $args as $k => $v ) {
 				$g_slug = ! empty( $v['group'] ) ? sanitize_title( $v['group'] ) : '';
 				if ( $g_slug && empty( $groups[ $g_slug ] ) ) {
-					$groups[ $g_slug ] = array(
+					$groups[ $g_slug ] = [
 						'title' => esc_html( $v['group'] ),
 						'tab'   => 'content',
-					);
+					];
 				}
 			}
 		}
@@ -81,8 +81,8 @@ class BricksElement extends \Bricks\Element {
 	public function sd_get_arguments() {
 		$args = $this->widget->set_arguments();
 
-		$widget_options  = ! empty( $this->widget->options ) ? $this->widget->options : array();
-		$widget_instance = ! empty( $this->widget->instance ) ? $this->widget->instance : array();
+		$widget_options  = ! empty( $this->widget->options ) ? $this->widget->options : [];
+		$widget_instance = ! empty( $this->widget->instance ) ? $this->widget->instance : [];
 
 		$args = apply_filters( 'wp_super_duper_arguments', $args, $widget_options, $widget_instance );
 
@@ -141,7 +141,7 @@ class BricksElement extends \Bricks\Element {
 	 * @return array
 	 */
 	public function sd_convert_arguments() {
-		$bricks_args = array();
+		$bricks_args = [];
 		$args        = $this->sd_get_arguments();
 
 		if ( ! empty( $args ) ) {
@@ -169,7 +169,7 @@ class BricksElement extends \Bricks\Element {
 				}
 
 				// Bricks doesn't render dropdown when first option key is 0.
-				if ( in_array( $key, array( 'zoom', 'mapzoom' ) ) && ! empty( $arg['options'] ) && is_array( $arg['options'] ) && ( $option_keys = array_keys( $arg['options'] ) ) ) {
+				if ( in_array( $key, [ 'zoom', 'mapzoom' ] ) && ! empty( $arg['options'] ) && is_array( $arg['options'] ) && ( $option_keys = array_keys( $arg['options'] ) ) ) {
 					if ( $option_keys[0] === 0 || $option_keys[0] === '0' ) {
 						$options = $arg['options'];
 						unset( $arg['options'][0] );
@@ -191,15 +191,15 @@ class BricksElement extends \Bricks\Element {
 	 * @return array
 	 */
 	public function sd_convert_required( $element_require ) {
-		$bricks_required = array();
+		$bricks_required = [];
 
 		if ( strpos( $element_require, '||' ) !== false ) {
 			preg_match( '/\[%(.+?)%\] *== *"(.*?)"/', $element_require, $matches );
 			if ( $matches ) {
 				$control_id = $matches[1];
 				preg_match_all( '/\[%.*?%\] *== *"(.*?)"/', $element_require, $value_matches );
-				$values              = $value_matches[1];
-				$bricks_required[]   = array( $control_id, '=', $values );
+				$values            = $value_matches[1];
+				$bricks_required[] = [ $control_id, '=', $values ];
 			}
 			return $bricks_required;
 		}
@@ -210,14 +210,14 @@ class BricksElement extends \Bricks\Element {
 			$is_negation = isset( $match[1] ) && $match[1] === '!';
 			$control_id  = $match[2];
 			$operator    = isset( $match[3] ) ? str_replace( '==', '=', $match[3] ) : ( $is_negation ? '=' : '!=' );
-			$value       = isset( $match[4] ) ? trim( $match[4], '"\'') : ( $is_negation ? '' : '' );
+			$value       = isset( $match[4] ) ? trim( $match[4], '"\'' ) : ( $is_negation ? '' : '' );
 
 			if ( $is_negation && ! isset( $match[3] ) ) {
 				$operator = '=';
 				$value    = '';
 			}
 
-			$bricks_required[] = array( $control_id, $operator, $value );
+			$bricks_required[] = [ $control_id, $operator, $value ];
 		}
 
 		return $bricks_required;
@@ -229,7 +229,7 @@ class BricksElement extends \Bricks\Element {
 	 * @return array
 	 */
 	public function sd_remove_arguments() {
-		return array();
+		return [];
 	}
 }
 

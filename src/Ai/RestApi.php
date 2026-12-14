@@ -27,99 +27,99 @@ class RestApi {
 		register_rest_route(
 			self::NAMESPACE,
 			'/' . self::BASE . '/catalog',
-			array(
+			[
 				'methods'             => \WP_REST_Server::READABLE,
-				'callback'            => array( static::class, 'get_catalog' ),
-				'permission_callback' => array( static::class, 'permission_check' ),
-				'args'                => array(
-					'context' => array(
+				'callback'            => [ static::class, 'get_catalog' ],
+				'permission_callback' => [ static::class, 'permission_check' ],
+				'args'                => [
+					'context' => [
 						'required'          => false,
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_key',
 						'validate_callback' => 'rest_validate_request_arg',
 						'description'       => __( 'Filter to a single context: page, site, archive, single.', 'ayecode-connect' ),
-					),
-				),
-			)
+					],
+				],
+			]
 		);
 
 		register_rest_route(
 			self::NAMESPACE,
 			'/' . self::BASE . '/schemas',
-			array(
+			[
 				'methods'             => \WP_REST_Server::READABLE,
-				'callback'            => array( static::class, 'get_schemas' ),
-				'permission_callback' => array( static::class, 'permission_check' ),
-				'args'                => array(
-					'blocks'      => array(
+				'callback'            => [ static::class, 'get_schemas' ],
+				'permission_callback' => [ static::class, 'permission_check' ],
+				'args'                => [
+					'blocks'      => [
 						'required'          => true,
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_text_field',
 						'validate_callback' => 'rest_validate_request_arg',
 						'description'       => __( 'Comma-separated block ids.', 'ayecode-connect' ),
-					),
-					'raw_compare' => array(
+					],
+					'raw_compare' => [
 						'required'    => false,
 						'type'        => 'boolean',
 						'description' => __( 'Also return the size of each block\'s untransformed arguments, to compare with its schema.', 'ayecode-connect' ),
-					),
-				),
-			)
+					],
+				],
+			]
 		);
 
 		register_rest_route(
 			self::NAMESPACE,
 			'/' . self::BASE . '/vocabulary',
-			array(
+			[
 				'methods'             => \WP_REST_Server::READABLE,
-				'callback'            => array( static::class, 'get_vocabulary' ),
-				'permission_callback' => array( static::class, 'permission_check' ),
-				'args'                => array(
-					'context' => array(
+				'callback'            => [ static::class, 'get_vocabulary' ],
+				'permission_callback' => [ static::class, 'permission_check' ],
+				'args'                => [
+					'context' => [
 						'required'          => false,
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_key',
 						'validate_callback' => 'rest_validate_request_arg',
 						'description'       => __( 'Filter to a single context: page, site, archive, single.', 'ayecode-connect' ),
-					),
-				),
-			)
+					],
+				],
+			]
 		);
 
 		register_rest_route(
 			self::NAMESPACE,
 			'/' . self::BASE . '/convert',
-			array(
+			[
 				'methods'             => \WP_REST_Server::CREATABLE,
-				'callback'            => array( static::class, 'post_convert' ),
-				'permission_callback' => array( static::class, 'permission_check' ),
-				'args'                => array(
-					'html' => array(
+				'callback'            => [ static::class, 'post_convert' ],
+				'permission_callback' => [ static::class, 'permission_check' ],
+				'args'                => [
+					'html' => [
 						'required'    => true,
 						'type'        => 'string',
 						// No sanitize_callback: the converter sanitizes the HTML
 						// itself and must receive the raw markup, not a stripped copy.
 						'description' => __( 'Bootstrap 5.3 HTML fragment to convert.', 'ayecode-connect' ),
-					),
-				),
-			)
+					],
+				],
+			]
 		);
 
 		register_rest_route(
 			self::NAMESPACE,
 			'/render/ai-blocks',
-			array(
+			[
 				'methods'             => \WP_REST_Server::CREATABLE,
-				'callback'            => array( static::class, 'post_render' ),
-				'permission_callback' => array( static::class, 'permission_check' ),
-				'args'                => array(
-					'blocks' => array(
+				'callback'            => [ static::class, 'post_render' ],
+				'permission_callback' => [ static::class, 'permission_check' ],
+				'args'                => [
+					'blocks' => [
 						'required'    => true,
 						'type'        => 'array',
 						'description' => __( 'Native block tree to render to HTML.', 'ayecode-connect' ),
-					),
-				),
-			)
+					],
+				],
+			]
 		);
 	}
 
@@ -135,7 +135,7 @@ class RestApi {
 			return new \WP_Error(
 				'rest_forbidden',
 				__( 'You do not have permission to access this endpoint.', 'ayecode-connect' ),
-				array( 'status' => rest_authorization_required_code() )
+				[ 'status' => rest_authorization_required_code() ]
 			);
 		}
 
@@ -167,7 +167,7 @@ class RestApi {
 			return new \WP_Error(
 				'rest_missing_blocks',
 				__( 'Provide one or more block ids in the blocks parameter.', 'ayecode-connect' ),
-				array( 'status' => 400 )
+				[ 'status' => 400 ]
 			);
 		}
 
@@ -181,10 +181,10 @@ class RestApi {
 					__( 'Unknown block ids: %s.', 'ayecode-connect' ),
 					implode( ', ', $unknown )
 				),
-				array(
+				[
 					'status'  => 400,
 					'unknown' => $unknown,
-				)
+				]
 			);
 		}
 
@@ -222,7 +222,7 @@ class RestApi {
 			return new \WP_Error(
 				'rest_missing_html',
 				__( 'Provide an HTML fragment in the html parameter.', 'ayecode-connect' ),
-				array( 'status' => 400 )
+				[ 'status' => 400 ]
 			);
 		}
 
@@ -249,7 +249,7 @@ class RestApi {
 			return new \WP_Error(
 				'rest_render_disabled',
 				__( 'The render endpoint is disabled. Enable it with the ayecode_sd_rest_ai_render_enabled filter.', 'ayecode-connect' ),
-				array( 'status' => 404 )
+				[ 'status' => 404 ]
 			);
 		}
 
@@ -267,7 +267,7 @@ class RestApi {
 	 */
 	private static function objectify_attributes( array $blocks ): array {
 		foreach ( $blocks as &$block ) {
-			$block['attributes'] = (object) ( $block['attributes'] ?? array() );
+			$block['attributes'] = (object) ( $block['attributes'] ?? [] );
 			if ( ! empty( $block['innerBlocks'] ) ) {
 				$block['innerBlocks'] = self::objectify_attributes( $block['innerBlocks'] );
 			}
@@ -300,7 +300,7 @@ class RestApi {
 	private static function raw_compare( array $block_ids, array $response ): array {
 		$estimate = static fn( $data ) => (int) ceil( strlen( (string) wp_json_encode( $data ) ) / 4 );
 
-		$rows              = array();
+		$rows              = [];
 		$transformed_total = $estimate( $response );
 
 		foreach ( $block_ids as $base_id ) {
@@ -309,16 +309,16 @@ class RestApi {
 				continue;
 			}
 
-			$rows[ $base_id ] = array(
+			$rows[ $base_id ] = [
 				'raw_tokens'         => $estimate( $instance->get_arguments() ),
-				'transformed_tokens' => $estimate( $response['blocks'][ $base_id ] ?? array() ),
-			);
+				'transformed_tokens' => $estimate( $response['blocks'][ $base_id ] ?? [] ),
+			];
 		}
 
-		return array(
+		return [
 			'per_block'                => $rows,
 			'transformed_total_tokens' => $transformed_total,
 			'note'                     => 'Token estimates are chars/4; common groups counted once in the total.',
-		);
+		];
 	}
 }

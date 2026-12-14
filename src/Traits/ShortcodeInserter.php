@@ -1,6 +1,7 @@
 <?php
 
 namespace AyeCode\SuperDuper\Traits;
+
 /**
  * WP Super Duper Shortcode Inserter Trait
  *
@@ -65,7 +66,7 @@ trait ShortcodeInserter {
 
 					echo "<option value='" . esc_attr( $shortcode ) . "'>" . esc_html( $shortcode ) . ' (' . esc_html( $name ) . ')</option>';
 				}
-				echo "</select>";
+				echo '</select>';
 			}
 			?>
 			<div class="sd-shortcode-settings"></div>
@@ -75,7 +76,8 @@ trait ShortcodeInserter {
 			<textarea id='sd-shortcode-output' disabled></textarea>
 			<div id='sd-shortcode-output-actions'>
 				<?php if ( $editor_id != '' ) : ?>
-					<button class="button sd-insert-shortcode-button" onclick="sd_insert_shortcode(<?php if ( ! empty( $editor_id ) ) { echo "'" . esc_js( $editor_id ) . "'"; } ?>)"><?php _e( 'Insert shortcode', 'ayecode-connect' ); ?></button>
+					<button class="button sd-insert-shortcode-button" onclick="sd_insert_shortcode(<?php if ( ! empty( $editor_id ) ) {
+						echo "'" . esc_js( $editor_id ) . "'"; } ?>)"><?php _e( 'Insert shortcode', 'ayecode-connect' ); ?></button>
 				<?php endif; ?>
 				<button class="button" onclick="sd_copy_to_clipboard()"><?php _e( 'Copy shortcode', 'ayecode-connect' ); ?></button>
 			</div>
@@ -86,7 +88,7 @@ trait ShortcodeInserter {
 		if ( wp_doing_ajax() ) {
 			echo $html;
 			$should_die = true;
-			$dont_die = array('parent_tag', 'avia_request');
+			$dont_die   = [ 'parent_tag', 'avia_request' ];
 			foreach ( $dont_die as $request ) {
 				if ( isset( $_REQUEST[ $request ] ) ) {
 					$should_die = false;
@@ -112,7 +114,7 @@ trait ShortcodeInserter {
 		}
 
 		$shortcode = isset( $_REQUEST['shortcode'] ) ? sanitize_title_with_dashes( wp_unslash( $_REQUEST['shortcode'] ) ) : '';
-		$entry     = \AyeCode\SuperDuper\Registry::get_entries()[ $shortcode ] ?? array();
+		$entry     = \AyeCode\SuperDuper\Registry::get_entries()[ $shortcode ] ?? [];
 
 		if ( ! $shortcode || empty( $entry['class_name'] ) ) {
 			wp_die();
@@ -131,17 +133,17 @@ trait ShortcodeInserter {
 
 		$widget = new $class_name();
 		ob_start();
-		$widget->form( array() );
+		$widget->form( [] );
 		$form = ob_get_clean();
 
-		$html = "<form id='" . esc_attr( $shortcode ) . "'>" . $form . "<div class=\"widget-control-save\"></div></form>";
+		$html = "<form id='" . esc_attr( $shortcode ) . "'>" . $form . '<div class="widget-control-save"></div></form>';
 
 		wp_send_json_success(
-			array(
+			[
 				'html' => $html,
 				'css'  => $widget->widget_css(),
 				'js'   => $widget->widget_js(),
-			)
+			]
 		);
 	}
 
@@ -180,14 +182,16 @@ trait ShortcodeInserter {
 		ob_start();
 		?>
 		<span class="sd-lable-shortcode-inserter">
-            <a onclick="sd_ajax_get_picker(<?php echo $id; if ( $search_for_id ) { echo "," . $search_for_id; } ?>);" href="#TB_inline?width=100%&amp;height=550&amp;inlineId=super-duper-content-ajaxed" class="thickbox button super-duper-content-open" title="<?php esc_attr_e( 'Add Shortcode', 'ayecode-connect' ); ?>">
-                <span style="vertical-align: middle;line-height: 18px;font-size: 20px;" class="dashicons dashicons-screenoptions"></span>
-            </a>
-            <div id="super-duper-content-ajaxed" style="display:none;"><span><?php esc_html_e( 'Loading', 'ayecode-connect' ); ?></span></div>
-        </span>
+			<a onclick="sd_ajax_get_picker(<?php echo $id;
+			if ( $search_for_id ) {
+				echo ',' . $search_for_id; } ?>);" href="#TB_inline?width=100%&amp;height=550&amp;inlineId=super-duper-content-ajaxed" class="thickbox button super-duper-content-open" title="<?php esc_attr_e( 'Add Shortcode', 'ayecode-connect' ); ?>">
+				<span style="vertical-align: middle;line-height: 18px;font-size: 20px;" class="dashicons dashicons-screenoptions"></span>
+			</a>
+			<div id="super-duper-content-ajaxed" style="display:none;"><span><?php esc_html_e( 'Loading', 'ayecode-connect' ); ?></span></div>
+		</span>
 		<?php
 		$html = ob_get_clean();
-		return preg_replace( "/\r|\n/", "", trim( $html ) );
+		return preg_replace( "/\r|\n/", '', trim( $html ) );
 	}
 
 	/**
@@ -196,10 +200,10 @@ trait ShortcodeInserter {
 	public static function shortcode_insert_button_script( $editor_id = '', $insert_shortcode_function = '' ) {
 		?>
 		<style>
-            .sd-shortcode-left-wrap { float: left; width: 60%; }
-            .sd-shortcode-right-wrap { float: right; width: 35%; }
-            #sd-shortcode-output { height: 250px; width: 100%; background: #f0f0f1; border-color: #ddd; box-shadow: inset 0 1px 2px rgba(0,0,0,.07); }
-            /* Add other specific styles from the original class here */
+			.sd-shortcode-left-wrap { float: left; width: 60%; }
+			.sd-shortcode-right-wrap { float: right; width: 35%; }
+			#sd-shortcode-output { height: 250px; width: 100%; background: #f0f0f1; border-color: #ddd; box-shadow: inset 0 1px 2px rgba(0,0,0,.07); }
+			/* Add other specific styles from the original class here */
 		</style>
 		<?php
 		if ( class_exists( 'SiteOrigin_Panels' ) ) {
@@ -212,154 +216,154 @@ trait ShortcodeInserter {
 			<?php if ( ! empty( $insert_shortcode_function ) ) {
 				echo $insert_shortcode_function;
 			} else { ?>
-            function sd_insert_shortcode($editor_id) {
-                const shortcode = jQuery('#TB_ajaxContent #sd-shortcode-output').val();
-                if (!shortcode) return;
+			function sd_insert_shortcode($editor_id) {
+				const shortcode = jQuery('#TB_ajaxContent #sd-shortcode-output').val();
+				if (!shortcode) return;
 
-                if (!$editor_id) {
-                    if (typeof(wp) !== 'undefined' && wp.data && wp.data.select('core/editor')) {
-                        // Gutenberg / Block Editor
-                        const { getSelectedBlock } = wp.data.select('core/block-editor');
-                        const { insertBlocks } = wp.data.dispatch('core/block-editor');
-                        const shortcodeBlock = wp.blocks.createBlock('core/shortcode', { text: shortcode });
-                        insertBlocks(shortcodeBlock);
-                    } else {
-                        // Classic Editor fallback
-                        $editor_id = '#wp-content-editor-container textarea';
-                    }
-                } else {
-                    $editor_id = '#' + $editor_id;
-                }
+				if (!$editor_id) {
+					if (typeof(wp) !== 'undefined' && wp.data && wp.data.select('core/editor')) {
+						// Gutenberg / Block Editor
+						const { getSelectedBlock } = wp.data.select('core/block-editor');
+						const { insertBlocks } = wp.data.dispatch('core/block-editor');
+						const shortcodeBlock = wp.blocks.createBlock('core/shortcode', { text: shortcode });
+						insertBlocks(shortcodeBlock);
+					} else {
+						// Classic Editor fallback
+						$editor_id = '#wp-content-editor-container textarea';
+					}
+				} else {
+					$editor_id = '#' + $editor_id;
+				}
 
-                if (typeof tinyMCE !== 'undefined' && tinyMCE.get($editor_id.replace('#', ''))) {
-                    tinyMCE.get($editor_id.replace('#', '')).execCommand('mceInsertContent', false, shortcode);
-                } else {
-                    const $txt = jQuery($editor_id);
-                    if ($txt.length) {
-                        const caretPos = $txt[0].selectionStart;
-                        const textAreaTxt = $txt.val();
-                        $txt.val(textAreaTxt.substring(0, caretPos) + shortcode + textAreaTxt.substring(caretPos));
-                    }
-                }
-                tb_remove();
-            }
+				if (typeof tinyMCE !== 'undefined' && tinyMCE.get($editor_id.replace('#', ''))) {
+					tinyMCE.get($editor_id.replace('#', '')).execCommand('mceInsertContent', false, shortcode);
+				} else {
+					const $txt = jQuery($editor_id);
+					if ($txt.length) {
+						const caretPos = $txt[0].selectionStart;
+						const textAreaTxt = $txt.val();
+						$txt.val(textAreaTxt.substring(0, caretPos) + shortcode + textAreaTxt.substring(caretPos));
+					}
+				}
+				tb_remove();
+			}
 			<?php } ?>
 
-            function sd_copy_to_clipboard() {
-                const copyText = document.querySelector("#TB_ajaxContent #sd-shortcode-output");
-                copyText.disabled = false;
-                copyText.select();
-                document.execCommand("copy");
-                copyText.disabled = true;
-                alert("<?php echo esc_js( 'Copied the shortcode!', 'ayecode-connect' ); ?>");
-            }
+			function sd_copy_to_clipboard() {
+				const copyText = document.querySelector("#TB_ajaxContent #sd-shortcode-output");
+				copyText.disabled = false;
+				copyText.select();
+				document.execCommand("copy");
+				copyText.disabled = true;
+				alert("<?php echo esc_js( 'Copied the shortcode!', 'ayecode-connect' ); ?>");
+			}
 
-            function sd_get_shortcode_options(select) {
-                const shortcode = jQuery(select).val();
-                if (!shortcode) {
-                    jQuery('#TB_ajaxContent .sd-shortcode-settings').html('');
-                    return;
-                }
-                const data = {
-                    'action': 'super_duper_get_widget_settings',
-                    'shortcode': shortcode,
-                    '_ajax_nonce': '<?php echo wp_create_nonce( 'super_duper_output_shortcode' ); ?>'
-                };
-                jQuery.post(ajaxurl, data, function(response) {
-                    const settingsDiv = jQuery('#TB_ajaxContent .sd-shortcode-settings');
+			function sd_get_shortcode_options(select) {
+				const shortcode = jQuery(select).val();
+				if (!shortcode) {
+					jQuery('#TB_ajaxContent .sd-shortcode-settings').html('');
+					return;
+				}
+				const data = {
+					'action': 'super_duper_get_widget_settings',
+					'shortcode': shortcode,
+					'_ajax_nonce': '<?php echo wp_create_nonce( 'super_duper_output_shortcode' ); ?>'
+				};
+				jQuery.post(ajaxurl, data, function(response) {
+					const settingsDiv = jQuery('#TB_ajaxContent .sd-shortcode-settings');
 
-                    if ( response && response.success && response.data ) {
-                        // JSON response: inject html, css, js separately (no raw <style>/<script> tags)
-                        settingsDiv.html(response.data.html || '');
+					if ( response && response.success && response.data ) {
+						// JSON response: inject html, css, js separately (no raw <style>/<script> tags)
+						settingsDiv.html(response.data.html || '');
 
-                        if ( response.data.css ) {
-                            jQuery('#sd-widget-settings-css').remove();
-                            jQuery('<style id="sd-widget-settings-css">').text(response.data.css).appendTo('head');
-                        }
+						if ( response.data.css ) {
+							jQuery('#sd-widget-settings-css').remove();
+							jQuery('<style id="sd-widget-settings-css">').text(response.data.css).appendTo('head');
+						}
 
-                        if ( response.data.js ) {
-                            jQuery('#sd-widget-settings-js').remove();
-                            const script = document.createElement('script');
-                            script.id = 'sd-widget-settings-js';
-                            script.textContent = response.data.js;
-                            document.head.appendChild(script);
-                        }
-                    } else {
-                        // Legacy plain-HTML fallback (should not occur after this update)
-                        settingsDiv.html(response);
-                    }
+						if ( response.data.js ) {
+							jQuery('#sd-widget-settings-js').remove();
+							const script = document.createElement('script');
+							script.id = 'sd-widget-settings-js';
+							script.textContent = response.data.js;
+							document.head.appendChild(script);
+						}
+					} else {
+						// Legacy plain-HTML fallback (should not occur after this update)
+						settingsDiv.html(response);
+					}
 
-                    const form = settingsDiv.find('form');
-                    form.on('change keyup', 'input, select, textarea', () => sd_build_shortcode(shortcode));
-                    sd_build_shortcode(shortcode);
-                    jQuery('#TB_window').css('height', 'auto').css('width', '90%').css('max-width', '800px');
-                }, 'json');
-            }
+					const form = settingsDiv.find('form');
+					form.on('change keyup', 'input, select, textarea', () => sd_build_shortcode(shortcode));
+					sd_build_shortcode(shortcode);
+					jQuery('#TB_window').css('height', 'auto').css('width', '90%').css('max-width', '800px');
+				}, 'json');
+			}
 
-            function sd_build_shortcode(id) {
-                let shortcode = '[' + id;
-                const formData = jQuery("#" + id).serializeArray();
-                let content = '';
-                let attributes = {};
+			function sd_build_shortcode(id) {
+				let shortcode = '[' + id;
+				const formData = jQuery("#" + id).serializeArray();
+				let content = '';
+				let attributes = {};
 
-                formData.forEach(function(element) {
-                    if (element.value) {
-                        let fieldName = element.name.substring(element.name.indexOf('[') + 1, element.name.lastIndexOf(']'));
-                        if (fieldName === 'html') {
-                            content = element.value;
-                        } else if (element.name.endsWith('[]')) {
-                            fieldName = fieldName.slice(0, -2);
-                            if (!attributes[fieldName]) attributes[fieldName] = [];
-                            attributes[fieldName].push(element.value);
-                        } else {
-                            attributes[fieldName] = element.value;
-                        }
-                    }
-                });
+				formData.forEach(function(element) {
+					if (element.value) {
+						let fieldName = element.name.substring(element.name.indexOf('[') + 1, element.name.lastIndexOf(']'));
+						if (fieldName === 'html') {
+							content = element.value;
+						} else if (element.name.endsWith('[]')) {
+							fieldName = fieldName.slice(0, -2);
+							if (!attributes[fieldName]) attributes[fieldName] = [];
+							attributes[fieldName].push(element.value);
+						} else {
+							attributes[fieldName] = element.value;
+						}
+					}
+				});
 
-                for (const key in attributes) {
-                    let value = Array.isArray(attributes[key]) ? attributes[key].join(',') : attributes[key];
-                    shortcode += ` ${key}="${value.replace(/"/g, '&quot;')}"`;
-                }
+				for (const key in attributes) {
+					let value = Array.isArray(attributes[key]) ? attributes[key].join(',') : attributes[key];
+					shortcode += ` ${key}="${value.replace(/"/g, '&quot;')}"`;
+				}
 
-                shortcode += ']';
+				shortcode += ']';
 
-                if (content) {
-                    shortcode += content + '[/' + id + ']';
-                }
-                jQuery('#TB_ajaxContent #sd-shortcode-output').val(shortcode);
-            }
+				if (content) {
+					shortcode += content + '[/' + id + ']';
+				}
+				jQuery('#TB_ajaxContent #sd-shortcode-output').val(shortcode);
+			}
 
-            function sd_ajax_get_picker(id, search) {
-                if (search) {
-                    id = jQuery(id).closest('.wp-editor-wrap').find('.wp-editor-container textarea').attr('id');
-                }
-                const data = {
-                    'action': 'super_duper_get_picker',
-                    'editor_id': id,
-                    '_ajax_nonce': '<?php echo wp_create_nonce( 'super_duper_picker' ); ?>'
-                };
-                jQuery.post(ajaxurl, data, function(response) {
-                    jQuery('#TB_ajaxContent').html(response);
-                }).then(() => {
-                    jQuery('body').one('thickbox:removed', () => jQuery('#super-duper-content-ajaxed').html(''));
-                });
-            }
+			function sd_ajax_get_picker(id, search) {
+				if (search) {
+					id = jQuery(id).closest('.wp-editor-wrap').find('.wp-editor-container textarea').attr('id');
+				}
+				const data = {
+					'action': 'super_duper_get_picker',
+					'editor_id': id,
+					'_ajax_nonce': '<?php echo wp_create_nonce( 'super_duper_picker' ); ?>'
+				};
+				jQuery.post(ajaxurl, data, function(response) {
+					jQuery('#TB_ajaxContent').html(response);
+				}).then(() => {
+					jQuery('body').one('thickbox:removed', () => jQuery('#super-duper-content-ajaxed').html(''));
+				});
+			}
 
-            function sd_shortcode_button(id) {
-                return id ? '<?php echo self::shortcode_button( "\\'' + id + '\\'" ); ?>' : '<?php echo self::shortcode_button(); ?>';
-            }
+			function sd_shortcode_button(id) {
+				return id ? '<?php echo self::shortcode_button( "\\'' + id + '\\'" ); ?>' : '<?php echo self::shortcode_button(); ?>';
+			}
 
-            // Logic to dynamically add button to textareas
-            jQuery(document).ready(function($) {
-                // Simplified logic - you can add back the complex builder-specific selectors if needed
-                $('body').on('focus', 'textarea.wp-editor-area', function() {
-                    const $toolbar = $(this).closest('.wp-editor-wrap').find('.wp-core-ui.wp-editor-tabs');
-                    if ($toolbar.length && !$toolbar.find('.sd-lable-shortcode-inserter').length) {
-                        $toolbar.append(sd_shortcode_button($(this).attr('id')));
-                    }
-                });
-            });
+			// Logic to dynamically add button to textareas
+			jQuery(document).ready(function($) {
+				// Simplified logic - you can add back the complex builder-specific selectors if needed
+				$('body').on('focus', 'textarea.wp-editor-area', function() {
+					const $toolbar = $(this).closest('.wp-editor-wrap').find('.wp-core-ui.wp-editor-tabs');
+					if ($toolbar.length && !$toolbar.find('.sd-lable-shortcode-inserter').length) {
+						$toolbar.append(sd_shortcode_button($(this).attr('id')));
+					}
+				});
+			});
 		</script>
 		<?php
 	}
