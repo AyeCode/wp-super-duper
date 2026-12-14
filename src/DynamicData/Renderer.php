@@ -1,10 +1,9 @@
 <?php
-
-namespace AyeCode\SuperDuper\DynamicData;
-
 /**
  * Replaces dynamic data tags in a string with their escaped values.
  */
+
+namespace AyeCode\SuperDuper\DynamicData;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

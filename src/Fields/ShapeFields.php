@@ -78,7 +78,7 @@ final class ShapeFields {
 		];
 
 		$fields[ $prefix . '_position' ] = wp_parse_args(
-			$overwrite_color !== false ? (array) $overwrite_color : [],
+			false !== $overwrite_color ? (array) $overwrite_color : [],
 			[
 				'type'            => 'select',
 				'title'           => __( 'Position', 'ayecode-connect' ),
@@ -96,7 +96,7 @@ final class ShapeFields {
 			+ [ 'custom-color' => __( 'Custom Color', 'ayecode-connect' ) ];
 
 		$fields[ $prefix . '_color' ] = wp_parse_args(
-			$overwrite_color !== false ? (array) $overwrite_color : [],
+			false !== $overwrite_color ? (array) $overwrite_color : [],
 			[
 				'type'            => 'select',
 				'title'           => __( 'Color', 'ayecode-connect' ),
@@ -108,7 +108,7 @@ final class ShapeFields {
 		);
 
 		$fields[ $prefix . '_custom_color' ] = wp_parse_args(
-			$overwrite_color !== false ? (array) $overwrite_color : [],
+			false !== $overwrite_color ? (array) $overwrite_color : [],
 			[
 				'type'            => 'color',
 				'title'           => __( 'Custom color', 'ayecode-connect' ),
@@ -121,7 +121,7 @@ final class ShapeFields {
 		);
 
 		$fields[ $prefix . '_width' ] = wp_parse_args(
-			$overwrite_width !== false ? (array) $overwrite_width : [],
+			false !== $overwrite_width ? (array) $overwrite_width : [],
 			[
 				'type'              => 'range',
 				'title'             => __( 'Width', 'ayecode-connect' ),

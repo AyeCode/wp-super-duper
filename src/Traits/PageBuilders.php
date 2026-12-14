@@ -1,7 +1,4 @@
 <?php
-
-namespace AyeCode\SuperDuper\Traits;
-
 /**
  * WP Super Duper Page Builders Trait
  *
@@ -10,6 +7,8 @@ namespace AyeCode\SuperDuper\Traits;
  *
  * @version 1.2.25
  */
+
+namespace AyeCode\SuperDuper\Traits;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -79,7 +78,7 @@ trait PageBuilders {
 					$val['type']
 				);
 
-				if ( $val['type'] == 'multiselect' || ( ( $param['type'] == 'select' || $val['type'] == 'select' ) && ! empty( $val['multiple'] ) ) ) {
+				if ( 'multiselect' == $val['type'] || ( ( 'select' == $param['type'] || 'select' == $val['type'] ) && ! empty( $val['multiple'] ) ) ) {
 					$param['type']     = 'multiple_select';
 					$param['multiple'] = true;
 				}
@@ -93,15 +92,15 @@ trait PageBuilders {
 					$param['group'] = $val['group'];
 				}
 
-				if ( $val['type'] == 'checkbox' ) {
-					if ( isset( $val['default'] ) && $val['default'] == '0' ) {
+				if ( 'checkbox' == $val['type'] ) {
+					if ( isset( $val['default'] ) && '0' == $val['default'] ) {
 						unset( $param['default'] );
 					}
 					$param['value'] = [
 						'0' => __( 'No', 'ayecode-connect' ),
 						'1' => __( 'Yes', 'ayecode-connect' ),
 					];
-				} elseif ( $param['type'] == 'select' || $param['type'] == 'multiple_select' ) {
+				} elseif ( 'select' == $param['type'] || 'multiple_select' == $param['type'] ) {
 					$param['value'] = isset( $val['options'] ) ? $val['options'] : [];
 
 					// Flatten optgroups for page builders (they typically don't support optgroups)

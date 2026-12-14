@@ -1,7 +1,4 @@
 <?php
-
-namespace AyeCode\SuperDuper\DynamicData;
-
 /**
  * Registry of dynamic data groups, tags and option sources.
  *
@@ -31,6 +28,8 @@ namespace AyeCode\SuperDuper\DynamicData;
  *
  * Registering a name that already exists replaces it, so an addon can override a core tag.
  */
+
+namespace AyeCode\SuperDuper\DynamicData;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

@@ -296,7 +296,7 @@ final class TypographyFields {
 	public static function font_size_group( string $prefix = 'font_size', array $overwrite = [], $overwrite_custom = [] ): array {
 		$fields = [];
 
-		if ( $overwrite !== false ) {
+		if ( false !== $overwrite ) {
 			$fields[ $prefix ] = self::_font_size_field( true, $overwrite );
 		}
 
@@ -336,7 +336,7 @@ final class TypographyFields {
 	public static function text_color_group( string $prefix = 'text_color', array $overwrite = [], $overwrite_custom = [] ): array {
 		$fields = [];
 
-		if ( $overwrite !== false ) {
+		if ( false !== $overwrite ) {
 			$fields[ $prefix ] = self::_text_color_field( true, $overwrite );
 		}
 

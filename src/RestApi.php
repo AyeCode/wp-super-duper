@@ -1,7 +1,4 @@
 <?php
-
-namespace AyeCode\SuperDuper;
-
 /**
  * WP Super Duper REST API
  *
@@ -12,6 +9,8 @@ namespace AyeCode\SuperDuper;
  *
  * @version 3.0.8-beta
  */
+
+namespace AyeCode\SuperDuper;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

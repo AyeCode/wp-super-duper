@@ -1,7 +1,4 @@
 <?php
-
-namespace AyeCode\SuperDuper\DynamicData;
-
 /**
  * What a tag resolves against: the post, the viewing user and the queried object.
  *
@@ -9,6 +6,8 @@ namespace AyeCode\SuperDuper\DynamicData;
  * touches the post or user. Pass a post ID to resolve against a specific post,
  * as the editor preview does.
  */
+
+namespace AyeCode\SuperDuper\DynamicData;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

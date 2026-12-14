@@ -1,7 +1,4 @@
 <?php
-
-namespace AyeCode\SuperDuper\Traits;
-
 /**
  * WP Super Duper Utilities Trait
  *
@@ -10,6 +7,8 @@ namespace AyeCode\SuperDuper\Traits;
  *
  * @version 1.2.25
  */
+
+namespace AyeCode\SuperDuper\Traits;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -320,14 +319,14 @@ trait Utilities {
 	 * @return bool True if it's a block content AJAX call.
 	 */
 	public function is_block_content_call() {
-		return wp_doing_ajax() && isset( $_REQUEST['action'] ) && $_REQUEST['action'] == 'super_duper_output_shortcode';
+		return wp_doing_ajax() && isset( $_REQUEST['action'] ) && 'super_duper_output_shortcode' == $_REQUEST['action'];
 	}
 
 	/**
 	 * Handle media_buttons hook to prevent conflicts.
 	 */
 	public function wp_media_buttons() {
-		if ( defined( 'US_CORE_DIR' ) && ! empty( $_REQUEST['action'] ) && $_REQUEST['action'] == 'us_ajax_hb_get_ebuilder_html' ) {
+		if ( defined( 'US_CORE_DIR' ) && ! empty( $_REQUEST['action'] ) && 'us_ajax_hb_get_ebuilder_html' == $_REQUEST['action'] ) {
 			\AyeCode\SuperDuper\State::$insert_button_done = true;
 		}
 	}

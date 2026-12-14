@@ -1,7 +1,4 @@
 <?php
-
-namespace AyeCode\SuperDuper;
-
 /**
  * Turns a block's background image from a CSS background into a real image.
  *
@@ -15,6 +12,8 @@ namespace AyeCode\SuperDuper;
  * goes in as the wrapper's first child, behind the content. A gradient or a
  * blended color that sat over the image becomes an overlay element over it.
  */
+
+namespace AyeCode\SuperDuper;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

@@ -1,10 +1,9 @@
 <?php
-
-namespace AyeCode\SuperDuper\DynamicData;
-
 /**
  * The tags Super Duper ships with, and the option sources they use.
  */
+
+namespace AyeCode\SuperDuper\DynamicData;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

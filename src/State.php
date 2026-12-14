@@ -1,7 +1,4 @@
 <?php
-
-namespace AyeCode\SuperDuper;
-
 /**
  * WP Super Duper request state
  *
@@ -13,6 +10,8 @@ namespace AyeCode\SuperDuper;
  *
  * @version 3.0.10-beta
  */
+
+namespace AyeCode\SuperDuper;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

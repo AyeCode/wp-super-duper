@@ -1,7 +1,4 @@
 <?php
-
-namespace AyeCode\SuperDuper\Traits;
-
 /**
  * WP Super Duper Shortcode Inserter Trait
  *
@@ -11,6 +8,8 @@ namespace AyeCode\SuperDuper\Traits;
  *
  * @version 1.2.25
  */
+
+namespace AyeCode\SuperDuper\Traits;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -75,7 +74,7 @@ trait ShortcodeInserter {
 		<div class="sd-shortcode-right-wrap">
 			<textarea id='sd-shortcode-output' disabled></textarea>
 			<div id='sd-shortcode-output-actions'>
-				<?php if ( $editor_id != '' ) : ?>
+				<?php if ( '' != $editor_id ) : ?>
 					<button class="button sd-insert-shortcode-button" onclick="sd_insert_shortcode(<?php if ( ! empty( $editor_id ) ) {
 						echo "'" . esc_js( $editor_id ) . "'"; } ?>)"><?php _e( 'Insert shortcode', 'ayecode-connect' ); ?></button>
 				<?php endif; ?>

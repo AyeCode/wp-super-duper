@@ -49,7 +49,7 @@ class Utils {
 	 */
 	public static function is_preview(): bool {
 		// Check for Elementor
-		if ( isset( $_REQUEST['elementor-preview'] ) || ( is_admin() && isset( $_REQUEST['action'] ) && $_REQUEST['action'] == 'elementor' ) || ( isset( $_REQUEST['action'] ) && $_REQUEST['action'] == 'elementor_ajax' ) ) {
+		if ( isset( $_REQUEST['elementor-preview'] ) || ( is_admin() && isset( $_REQUEST['action'] ) && 'elementor' == $_REQUEST['action'] ) || ( isset( $_REQUEST['action'] ) && 'elementor_ajax' == $_REQUEST['action'] ) ) {
 			return true;
 		}
 		// Check for Divi
@@ -85,7 +85,7 @@ class Utils {
 			return true;
 		}
 		// Check for Gutenberg AJAX render
-		if ( wp_doing_ajax() && isset( $_REQUEST['action'] ) && $_REQUEST['action'] == 'super_duper_output_shortcode' ) {
+		if ( wp_doing_ajax() && isset( $_REQUEST['action'] ) && 'super_duper_output_shortcode' == $_REQUEST['action'] ) {
 			return true;
 		}
 		// Check for the dynamic data picker's REST preview
@@ -107,9 +107,9 @@ class Utils {
 			return $options;
 		}
 		foreach ( $options as $key => $val ) {
-			if ( $val === 'false' ) {
+			if ( 'false' === $val ) {
 				$options[ $key ] = false;
-			} elseif ( $val === 'true' ) {
+			} elseif ( 'true' === $val ) {
 				$options[ $key ] = true;
 			}
 		}
@@ -307,25 +307,25 @@ class Utils {
 		$p_pr = 'pe-';
 
 		// margins.
-		if ( isset( $args['mt'] ) && $args['mt'] !== '' ) {
+		if ( isset( $args['mt'] ) && '' !== $args['mt'] ) {
 			$classes[] = 'mt-' . sanitize_html_class( $args['mt'] );
 			$mt        = $args['mt'];
 		} else {
 			$mt = null;
 		}
-		if ( isset( $args['mr'] ) && $args['mr'] !== '' ) {
+		if ( isset( $args['mr'] ) && '' !== $args['mr'] ) {
 			$classes[] = $p_mr . sanitize_html_class( $args['mr'] );
 			$mr        = $args['mr'];
 		} else {
 			$mr = null;
 		}
-		if ( isset( $args['mb'] ) && $args['mb'] !== '' ) {
+		if ( isset( $args['mb'] ) && '' !== $args['mb'] ) {
 			$classes[] = 'mb-' . sanitize_html_class( $args['mb'] );
 			$mb        = $args['mb'];
 		} else {
 			$mb = null;
 		}
-		if ( isset( $args['ml'] ) && $args['ml'] !== '' ) {
+		if ( isset( $args['ml'] ) && '' !== $args['ml'] ) {
 			$classes[] = $p_ml . sanitize_html_class( $args['ml'] );
 			$ml        = $args['ml'];
 		} else {
@@ -333,25 +333,25 @@ class Utils {
 		}
 
 		// margins tablet.
-		if ( isset( $args['mt_md'] ) && $args['mt_md'] !== '' ) {
+		if ( isset( $args['mt_md'] ) && '' !== $args['mt_md'] ) {
 			$classes[] = 'mt-md-' . sanitize_html_class( $args['mt_md'] );
 			$mt_md     = $args['mt_md'];
 		} else {
 			$mt_md = null;
 		}
-		if ( isset( $args['mr_md'] ) && $args['mr_md'] !== '' ) {
+		if ( isset( $args['mr_md'] ) && '' !== $args['mr_md'] ) {
 			$classes[] = $p_mr . 'md-' . sanitize_html_class( $args['mr_md'] );
 			$mr_md     = $args['mr_md'];
 		} else {
 			$mr_md = null;
 		}
-		if ( isset( $args['mb_md'] ) && $args['mb_md'] !== '' ) {
+		if ( isset( $args['mb_md'] ) && '' !== $args['mb_md'] ) {
 			$classes[] = 'mb-md-' . sanitize_html_class( $args['mb_md'] );
 			$mb_md     = $args['mb_md'];
 		} else {
 			$mb_md = null;
 		}
-		if ( isset( $args['ml_md'] ) && $args['ml_md'] !== '' ) {
+		if ( isset( $args['ml_md'] ) && '' !== $args['ml_md'] ) {
 			$classes[] = $p_ml . 'md-' . sanitize_html_class( $args['ml_md'] );
 			$ml_md     = $args['ml_md'];
 		} else {
@@ -359,29 +359,29 @@ class Utils {
 		}
 
 		// margins desktop.
-		if ( isset( $args['mt_lg'] ) && $args['mt_lg'] !== '' ) {
-			if ( $mt == null && $mt_md == null ) {
+		if ( isset( $args['mt_lg'] ) && '' !== $args['mt_lg'] ) {
+			if ( null == $mt && null == $mt_md ) {
 				$classes[] = 'mt-' . sanitize_html_class( $args['mt_lg'] );
 			} else {
 				$classes[] = 'mt-lg-' . sanitize_html_class( $args['mt_lg'] );
 			}
 		}
-		if ( isset( $args['mr_lg'] ) && $args['mr_lg'] !== '' ) {
-			if ( $mr == null && $mr_md == null ) {
+		if ( isset( $args['mr_lg'] ) && '' !== $args['mr_lg'] ) {
+			if ( null == $mr && null == $mr_md ) {
 				$classes[] = $p_mr . sanitize_html_class( $args['mr_lg'] );
 			} else {
 				$classes[] = $p_mr . 'lg-' . sanitize_html_class( $args['mr_lg'] );
 			}
 		}
-		if ( isset( $args['mb_lg'] ) && $args['mb_lg'] !== '' ) {
-			if ( $mb == null && $mb_md == null ) {
+		if ( isset( $args['mb_lg'] ) && '' !== $args['mb_lg'] ) {
+			if ( null == $mb && null == $mb_md ) {
 				$classes[] = 'mb-' . sanitize_html_class( $args['mb_lg'] );
 			} else {
 				$classes[] = 'mb-lg-' . sanitize_html_class( $args['mb_lg'] );
 			}
 		}
-		if ( isset( $args['ml_lg'] ) && $args['ml_lg'] !== '' ) {
-			if ( $ml == null && $ml_md == null ) {
+		if ( isset( $args['ml_lg'] ) && '' !== $args['ml_lg'] ) {
+			if ( null == $ml && null == $ml_md ) {
 				$classes[] = $p_ml . sanitize_html_class( $args['ml_lg'] );
 			} else {
 				$classes[] = $p_ml . 'lg-' . sanitize_html_class( $args['ml_lg'] );
@@ -389,25 +389,25 @@ class Utils {
 		}
 
 		// padding.
-		if ( isset( $args['pt'] ) && $args['pt'] !== '' ) {
+		if ( isset( $args['pt'] ) && '' !== $args['pt'] ) {
 			$classes[] = 'pt-' . sanitize_html_class( $args['pt'] );
 			$pt        = $args['pt'];
 		} else {
 			$pt = null;
 		}
-		if ( isset( $args['pr'] ) && $args['pr'] !== '' ) {
+		if ( isset( $args['pr'] ) && '' !== $args['pr'] ) {
 			$classes[] = $p_pr . sanitize_html_class( $args['pr'] );
 			$pr        = $args['pr'];
 		} else {
 			$pr = null;
 		}
-		if ( isset( $args['pb'] ) && $args['pb'] !== '' ) {
+		if ( isset( $args['pb'] ) && '' !== $args['pb'] ) {
 			$classes[] = 'pb-' . sanitize_html_class( $args['pb'] );
 			$pb        = $args['pb'];
 		} else {
 			$pb = null;
 		}
-		if ( isset( $args['pl'] ) && $args['pl'] !== '' ) {
+		if ( isset( $args['pl'] ) && '' !== $args['pl'] ) {
 			$classes[] = $p_pl . sanitize_html_class( $args['pl'] );
 			$pl        = $args['pl'];
 		} else {
@@ -415,25 +415,25 @@ class Utils {
 		}
 
 		// padding tablet.
-		if ( isset( $args['pt_md'] ) && $args['pt_md'] !== '' ) {
+		if ( isset( $args['pt_md'] ) && '' !== $args['pt_md'] ) {
 			$classes[] = 'pt-md-' . sanitize_html_class( $args['pt_md'] );
 			$pt_md     = $args['pt_md'];
 		} else {
 			$pt_md = null;
 		}
-		if ( isset( $args['pr_md'] ) && $args['pr_md'] !== '' ) {
+		if ( isset( $args['pr_md'] ) && '' !== $args['pr_md'] ) {
 			$classes[] = $p_pr . 'md-' . sanitize_html_class( $args['pr_md'] );
 			$pr_md     = $args['pr_md'];
 		} else {
 			$pr_md = null;
 		}
-		if ( isset( $args['pb_md'] ) && $args['pb_md'] !== '' ) {
+		if ( isset( $args['pb_md'] ) && '' !== $args['pb_md'] ) {
 			$classes[] = 'pb-md-' . sanitize_html_class( $args['pb_md'] );
 			$pb_md     = $args['pb_md'];
 		} else {
 			$pb_md = null;
 		}
-		if ( isset( $args['pl_md'] ) && $args['pl_md'] !== '' ) {
+		if ( isset( $args['pl_md'] ) && '' !== $args['pl_md'] ) {
 			$classes[] = $p_pl . 'md-' . sanitize_html_class( $args['pl_md'] );
 			$pl_md     = $args['pl_md'];
 		} else {
@@ -441,29 +441,29 @@ class Utils {
 		}
 
 		// padding desktop.
-		if ( isset( $args['pt_lg'] ) && $args['pt_lg'] !== '' ) {
-			if ( $pt == null && $pt_md == null ) {
+		if ( isset( $args['pt_lg'] ) && '' !== $args['pt_lg'] ) {
+			if ( null == $pt && null == $pt_md ) {
 				$classes[] = 'pt-' . sanitize_html_class( $args['pt_lg'] );
 			} else {
 				$classes[] = 'pt-lg-' . sanitize_html_class( $args['pt_lg'] );
 			}
 		}
-		if ( isset( $args['pr_lg'] ) && $args['pr_lg'] !== '' ) {
-			if ( $pr == null && $pr_md == null ) {
+		if ( isset( $args['pr_lg'] ) && '' !== $args['pr_lg'] ) {
+			if ( null == $pr && null == $pr_md ) {
 				$classes[] = $p_pr . sanitize_html_class( $args['pr_lg'] );
 			} else {
 				$classes[] = $p_pr . 'lg-' . sanitize_html_class( $args['pr_lg'] );
 			}
 		}
-		if ( isset( $args['pb_lg'] ) && $args['pb_lg'] !== '' ) {
-			if ( $pb == null && $pb_md == null ) {
+		if ( isset( $args['pb_lg'] ) && '' !== $args['pb_lg'] ) {
+			if ( null == $pb && null == $pb_md ) {
 				$classes[] = 'pb-' . sanitize_html_class( $args['pb_lg'] );
 			} else {
 				$classes[] = 'pb-lg-' . sanitize_html_class( $args['pb_lg'] );
 			}
 		}
-		if ( isset( $args['pl_lg'] ) && $args['pl_lg'] !== '' ) {
-			if ( $pl == null && $pl_md == null ) {
+		if ( isset( $args['pl_lg'] ) && '' !== $args['pl_lg'] ) {
+			if ( null == $pl && null == $pl_md ) {
 				$classes[] = $p_pl . sanitize_html_class( $args['pl_lg'] );
 			} else {
 				$classes[] = $p_pl . 'lg-' . sanitize_html_class( $args['pl_lg'] );
@@ -471,20 +471,20 @@ class Utils {
 		}
 
 		// row cols, mobile, tablet, desktop
-		if ( ! empty( $args['row_cols'] ) && $args['row_cols'] !== '' ) {
+		if ( ! empty( $args['row_cols'] ) && '' !== $args['row_cols'] ) {
 			$classes[] = sanitize_html_class( 'row-cols-' . $args['row_cols'] );
 			$row_cols  = $args['row_cols'];
 		} else {
 			$row_cols = null;
 		}
-		if ( ! empty( $args['row_cols_md'] ) && $args['row_cols_md'] !== '' ) {
+		if ( ! empty( $args['row_cols_md'] ) && '' !== $args['row_cols_md'] ) {
 			$classes[]   = sanitize_html_class( 'row-cols-md-' . $args['row_cols_md'] );
 			$row_cols_md = $args['row_cols_md'];
 		} else {
 			$row_cols_md = null;
 		}
-		if ( ! empty( $args['row_cols_lg'] ) && $args['row_cols_lg'] !== '' ) {
-			if ( $row_cols == null && $row_cols_md == null ) {
+		if ( ! empty( $args['row_cols_lg'] ) && '' !== $args['row_cols_lg'] ) {
+			if ( null == $row_cols && null == $row_cols_md ) {
 				$classes[] = sanitize_html_class( 'row-cols-' . $args['row_cols_lg'] );
 			} else {
 				$classes[] = sanitize_html_class( 'row-cols-lg-' . $args['row_cols_lg'] );
@@ -492,20 +492,20 @@ class Utils {
 		}
 
 		// columns, mobile, tablet, desktop
-		if ( ! empty( $args['col'] ) && $args['col'] !== '' ) {
+		if ( ! empty( $args['col'] ) && '' !== $args['col'] ) {
 			$classes[] = sanitize_html_class( 'col-' . $args['col'] );
 			$col       = $args['col'];
 		} else {
 			$col = null;
 		}
-		if ( ! empty( $args['col_md'] ) && $args['col_md'] !== '' ) {
+		if ( ! empty( $args['col_md'] ) && '' !== $args['col_md'] ) {
 			$classes[] = sanitize_html_class( 'col-md-' . $args['col_md'] );
 			$col_md    = $args['col_md'];
 		} else {
 			$col_md = null;
 		}
-		if ( ! empty( $args['col_lg'] ) && $args['col_lg'] !== '' ) {
-			if ( $col == null && $col_md == null ) {
+		if ( ! empty( $args['col_lg'] ) && '' !== $args['col_lg'] ) {
+			if ( null == $col && null == $col_md ) {
 				$classes[] = sanitize_html_class( 'col-' . $args['col_lg'] );
 			} else {
 				$classes[] = sanitize_html_class( 'col-lg-' . $args['col_lg'] );
@@ -513,7 +513,7 @@ class Utils {
 		}
 
 		// border
-		if ( isset( $args['border'] ) && ( $args['border'] == 'none' || $args['border'] === '0' || $args['border'] === 0 ) ) {
+		if ( isset( $args['border'] ) && ( 'none' == $args['border'] || '0' === $args['border'] || 0 === $args['border'] ) ) {
 			$classes[] = 'border-0';
 		} elseif ( ! empty( $args['border'] ) ) {
 			$border_class = 'border';
@@ -537,20 +537,20 @@ class Utils {
 			}
 		} else {
 			// border radius size, mobile, tablet, desktop
-			if ( isset( $args['rounded_size'] ) && $args['rounded_size'] !== '' ) {
+			if ( isset( $args['rounded_size'] ) && '' !== $args['rounded_size'] ) {
 				$classes[]    = sanitize_html_class( 'rounded-' . $args['rounded_size'] );
 				$rounded_size = $args['rounded_size'];
 			} else {
 				$rounded_size = null;
 			}
-			if ( isset( $args['rounded_size_md'] ) && $args['rounded_size_md'] !== '' ) {
+			if ( isset( $args['rounded_size_md'] ) && '' !== $args['rounded_size_md'] ) {
 				$classes[]       = sanitize_html_class( 'rounded-md-' . $args['rounded_size_md'] );
 				$rounded_size_md = $args['rounded_size_md'];
 			} else {
 				$rounded_size_md = null;
 			}
-			if ( isset( $args['rounded_size_lg'] ) && $args['rounded_size_lg'] !== '' ) {
-				if ( $rounded_size == null && $rounded_size_md == null ) {
+			if ( isset( $args['rounded_size_lg'] ) && '' !== $args['rounded_size_lg'] ) {
+				if ( null == $rounded_size && null == $rounded_size_md ) {
 					$classes[] = sanitize_html_class( 'rounded-' . $args['rounded_size_lg'] );
 				} else {
 					$classes[] = sanitize_html_class( 'rounded-lg-' . $args['rounded_size_lg'] );
@@ -589,14 +589,14 @@ class Utils {
 			} else {
 				$text_align = null;
 			}
-			if ( ! empty( $args['text_align_md'] ) && $args['text_align_md'] !== '' ) {
+			if ( ! empty( $args['text_align_md'] ) && '' !== $args['text_align_md'] ) {
 				$classes[]     = sanitize_html_class( $args['text_align_md'] );
 				$text_align_md = $args['text_align_md'];
 			} else {
 				$text_align_md = null;
 			}
-			if ( ! empty( $args['text_align_lg'] ) && $args['text_align_lg'] !== '' ) {
-				if ( $text_align == null && $text_align_md == null ) {
+			if ( ! empty( $args['text_align_lg'] ) && '' !== $args['text_align_lg'] ) {
+				if ( null == $text_align && null == $text_align_md ) {
 					$classes[] = sanitize_html_class( str_replace( '-lg', '', $args['text_align_lg'] ) );
 				} else {
 					$classes[] = sanitize_html_class( $args['text_align_lg'] );
@@ -611,14 +611,14 @@ class Utils {
 		} else {
 			$display = null;
 		}
-		if ( ! empty( $args['display_md'] ) && $args['display_md'] !== '' ) {
+		if ( ! empty( $args['display_md'] ) && '' !== $args['display_md'] ) {
 			$classes[]  = sanitize_html_class( $args['display_md'] );
 			$display_md = $args['display_md'];
 		} else {
 			$display_md = null;
 		}
-		if ( ! empty( $args['display_lg'] ) && $args['display_lg'] !== '' ) {
-			if ( $display == null && $display_md == null ) {
+		if ( ! empty( $args['display_lg'] ) && '' !== $args['display_lg'] ) {
+			if ( null == $display && null == $display_md ) {
 				$classes[] = sanitize_html_class( str_replace( '-lg', '', $args['display_lg'] ) );
 			} else {
 				$classes[] = sanitize_html_class( $args['display_lg'] );
@@ -683,27 +683,27 @@ class Utils {
 					$k = str_replace( '-MTD', '', $key );
 
 					// Mobile, Tablet, Desktop
-					if ( ! empty( $args[ $k ] ) && $args[ $k ] !== '' ) {
+					if ( ! empty( $args[ $k ] ) && '' !== $args[ $k ] ) {
 						$classes[] = sanitize_html_class( $args[ $k ] );
 						$v         = $args[ $k ];
 					} else {
 						$v = null;
 					}
-					if ( ! empty( $args[ $k . '_md' ] ) && $args[ $k . '_md' ] !== '' ) {
+					if ( ! empty( $args[ $k . '_md' ] ) && '' !== $args[ $k . '_md' ] ) {
 						$classes[] = sanitize_html_class( $args[ $k . '_md' ] );
 						$v_md      = $args[ $k . '_md' ];
 					} else {
 						$v_md = null;
 					}
-					if ( ! empty( $args[ $k . '_lg' ] ) && $args[ $k . '_lg' ] !== '' ) {
-						if ( $v == null && $v_md == null ) {
+					if ( ! empty( $args[ $k . '_lg' ] ) && '' !== $args[ $k . '_lg' ] ) {
+						if ( null == $v && null == $v_md ) {
 							$classes[] = sanitize_html_class( str_replace( '-lg', '', $args[ $k . '_lg' ] ) );
 						} else {
 							$classes[] = sanitize_html_class( $args[ $k . '_lg' ] );
 						}
 					}
 				} else {
-					if ( $key == 'font_size' && ! empty( $args[ $key ] ) && $args[ $key ] == 'custom' ) {
+					if ( 'font_size' == $key && ! empty( $args[ $key ] ) && 'custom' == $args[ $key ] ) {
 						continue;
 					}
 					if ( ! empty( $args[ $key ] ) ) {
@@ -755,13 +755,13 @@ class Utils {
 	public static function build_aui_styles( $args ) {
 		$styles = [];
 
-		if ( ! empty( $args['bg'] ) && $args['bg'] !== '' ) {
-			if ( $args['bg'] == 'custom-color' ) {
+		if ( ! empty( $args['bg'] ) && '' !== $args['bg'] ) {
+			if ( 'custom-color' == $args['bg'] ) {
 				$bg_color = isset( $args['bg_color'] ) ? self::sanitize_css_color( $args['bg_color'] ) : '';
 				if ( '' !== $bg_color ) {
 					$styles['background-color'] = $bg_color;
 				}
-			} elseif ( $args['bg'] == 'custom-gradient' ) {
+			} elseif ( 'custom-gradient' == $args['bg'] ) {
 				$bg_gradient = isset( $args['bg_gradient'] ) ? self::sanitize_css_gradient( $args['bg_gradient'] ) : '';
 				if ( '' !== $bg_gradient ) {
 					$styles['background-image'] = $bg_gradient;
@@ -780,12 +780,12 @@ class Utils {
 
 		if ( '' !== $bg_image ) {
 			$hasImage = true;
-			if ( ! empty( $styles['background-color'] ) && $args['bg'] == 'custom-color' ) {
+			if ( ! empty( $styles['background-color'] ) && 'custom-color' == $args['bg'] ) {
 				$styles['background-image']      = 'url(' . $bg_image . ')';
 				$styles['background-blend-mode'] = 'overlay';
-			} elseif ( ! empty( $styles['background-image'] ) && $args['bg'] == 'custom-gradient' ) {
+			} elseif ( ! empty( $styles['background-image'] ) && 'custom-gradient' == $args['bg'] ) {
 				$styles['background-image'] .= ',url(' . $bg_image . ')';
-			} elseif ( ! empty( $args['bg'] ) && $args['bg'] != '' && $args['bg'] != 'transparent' ) {
+			} elseif ( ! empty( $args['bg'] ) && '' != $args['bg'] && 'transparent' != $args['bg'] ) {
 				$hasImage = false;
 			} else {
 				$styles['background-image'] = 'url(' . $bg_image . ')';
@@ -823,14 +823,14 @@ class Utils {
 			}
 		}
 
-		if ( ! empty( $args['font_line_height'] ) && $args['font_line_height'] !== '' ) {
+		if ( ! empty( $args['font_line_height'] ) && '' !== $args['font_line_height'] ) {
 			$line_height = self::sanitize_css_length( $args['font_line_height'] );
 			if ( '' !== $line_height ) {
 				$styles['line-height'] = $line_height;
 			}
 		}
 
-		if ( ! empty( $args['max_height'] ) && $args['max_height'] !== '' ) {
+		if ( ! empty( $args['max_height'] ) && '' !== $args['max_height'] ) {
 			$max_height = self::sanitize_css_length( $args['max_height'] );
 			if ( '' !== $max_height ) {
 				$styles['max-height'] = $max_height;
@@ -1181,20 +1181,6 @@ class Utils {
 		if ( ! $rules ) {
 			return '';
 		}
-		//
-		//      $handle = wp_style_is( 'super-duper-universal-block-editor', 'registered' )
-		//          ? 'super-duper-universal-block-editor'
-		//          : 'sd-hover-styles';
-		//
-		//      if ( ! wp_style_is( $handle, 'registered' ) ) {
-		//          wp_register_style( $handle, false, array(), false, false );
-		//      }
-		//
-		//      wp_add_inline_style( $handle, $rules );
-
-		//      $rules = 'body{display:none;};';
-		//      echo '###'.$rules;exit;
-		//      wp_add_inline_style( 'ayecode-ui', $rules );
 
 		return '<style>' . $rules . '</style>';
 	}
@@ -1362,9 +1348,9 @@ class Utils {
 				// tags are stripped and nothing is entity-encoded, which would show twice.
 				$keys[ $field['htmlvar_name'] ] = $field['htmlvar_name'] . ' ( ' . wp_strip_all_tags( (string) $field['admin_title'] ) . ' )';
 
-				if ( $field['htmlvar_name'] == 'address' && ( $address_fields = geodir_post_meta_address_fields( '' ) ) ) {
+				if ( 'address' == $field['htmlvar_name'] && ( $address_fields = geodir_post_meta_address_fields( '' ) ) ) {
 					foreach ( $address_fields as $_field => $args ) {
-						if ( $_field != 'map_directions' && $_field != 'street' ) {
+						if ( 'map_directions' != $_field && 'street' != $_field ) {
 							$keys[ $_field ] = $_field . ' ( ' . wp_strip_all_tags( (string) $args['frontend_title'] ) . ' )';
 						}
 					}
@@ -1415,7 +1401,7 @@ class Utils {
 		$fields          = [];
 
 		foreach ( $standard_fields as $key => $field ) {
-			if ( $key != 'post_link' && strpos( $key, 'event' ) === false && ! empty( $field['frontend_title'] ) ) {
+			if ( 'post_link' != $key && strpos( $key, 'event' ) === false && ! empty( $field['frontend_title'] ) ) {
 				$fields[ $key ] = $field;
 			}
 		}
@@ -1494,7 +1480,7 @@ class Utils {
 
 		$args = wp_parse_args( $args, $defaults );
 
-		if ( self::$tmpl_page_options !== null && empty( $args['nocache'] ) ) {
+		if ( null !== self::$tmpl_page_options && empty( $args['nocache'] ) ) {
 			return self::$tmpl_page_options;
 		}
 
@@ -1553,7 +1539,7 @@ class Utils {
 	 * @return array
 	 */
 	public static function template_part_options( $args = [] ) {
-		if ( self::$tmpl_part_options !== null ) {
+		if ( null !== self::$tmpl_part_options ) {
 			return self::$tmpl_part_options;
 		}
 
@@ -1585,7 +1571,7 @@ class Utils {
 
 		$template_query = get_block_templates( [ 'slug__in' => [ $slug ] ], 'wp_template_part' );
 		$query_post     = ! empty( $template_query ) ? $template_query[0] : [];
-		$template_part  = ! empty( $query_post ) && $query_post->status == 'publish' ? $query_post : [];
+		$template_part  = ! empty( $query_post ) && 'publish' == $query_post->status ? $query_post : [];
 
 		self::$tmpl_part_by_slug[ $slug ] = $template_part;
 
@@ -1696,7 +1682,7 @@ class Utils {
 					case 'message':
 						$valid_type = true;
 						if ( isset( $output_condition['message'] ) ) {
-							$content = $output_condition['message'] != '' ? __( stripslashes( $output_condition['message'] ), 'ayecode-connect' ) : $output_condition['message'];
+							$content = '' != $output_condition['message'] ? __( stripslashes( $output_condition['message'] ), 'ayecode-connect' ) : $output_condition['message'];
 							if ( ! empty( $output_condition['message_type'] ) ) {
 								$content = aui()->alert(
 									[
@@ -1722,7 +1708,7 @@ class Utils {
 				}
 
 				if ( $valid_type ) {
-					$block_content = '<div class="' . esc_attr( wp_get_block_default_classname( $instance->name ) ) . ' sd-block-has-rule' . ( $output_condition['type'] == 'hide' ? ' sd-block-hide-rule' : '' ) . '">' . $content . '</div>';
+					$block_content = '<div class="' . esc_attr( wp_get_block_default_classname( $instance->name ) ) . ' sd-block-has-rule' . ( 'hide' == $output_condition['type'] ? ' sd-block-hide-rule' : '' ) . '">' . $content . '</div>';
 				}
 			}
 		}
@@ -1794,8 +1780,8 @@ class Utils {
 					$match = ! is_user_logged_in();
 					break;
 				case 'post_author':
-					if ( ! empty( $post ) && $post->post_type != 'page' && ! empty( $post->post_author ) && is_user_logged_in() ) {
-						$match = (int) $post->post_author === (int) get_current_user_id();
+					if ( ! empty( $post ) && 'page' != $post->post_type && ! empty( $post->post_author ) && is_user_logged_in() ) {
+						$match = get_current_user_id() === (int) $post->post_author;
 					} else {
 						$match = false;
 					}
@@ -2072,15 +2058,15 @@ class Utils {
 				$args['condition'] = 'is_' . $args['condition'];
 			}
 
-			if ( $args['key'] == 'street' ) {
+			if ( 'street' == $args['key'] ) {
 				$args['key'] = 'address';
 			}
 
 			$match_field = $_match_field = $args['key'];
 
-			if ( $match_field == 'address' ) {
+			if ( 'address' == $match_field ) {
 				$match_field = 'street';
-			} elseif ( $match_field == 'post_images' ) {
+			} elseif ( 'post_images' == $match_field ) {
 				$match_field = 'featured_image';
 			}
 
@@ -2092,7 +2078,7 @@ class Utils {
 				$find_post_keys = ! empty( $find_post ) ? array_keys( (array) $find_post ) : [];
 			}
 
-			if ( $match_field === '' || ( ! empty( $find_post_keys ) && ( in_array( $match_field, $find_post_keys ) || in_array( $_match_field, $find_post_keys ) ) ) ) {
+			if ( '' === $match_field || ( ! empty( $find_post_keys ) && ( in_array( $match_field, $find_post_keys ) || in_array( $_match_field, $find_post_keys ) ) ) ) {
 				$address_fields  = [ 'street2', 'neighbourhood', 'city', 'region', 'country', 'zip', 'latitude', 'longitude' ];
 				$field           = [];
 				$empty_field     = false;
@@ -2126,49 +2112,49 @@ class Utils {
 				}
 
 				$search      = self::gd_field_rule_search( $args['search'], $find_post->post_type, $rule, $field, $find_post );
-				$is_date     = ( ! empty( $field['type'] ) && $field['type'] == 'datepicker' ) || in_array( $match_field, [ 'post_date', 'post_modified' ] );
+				$is_date     = ( ! empty( $field['type'] ) && 'datepicker' == $field['type'] ) || in_array( $match_field, [ 'post_date', 'post_modified' ] );
 				$is_date     = apply_filters( 'geodir_post_badge_is_date', $is_date, $match_field, $field, $args, $find_post );
 				$match_value = isset( $find_post->{$match_field} ) && empty( $empty_field ) ? esc_attr( trim( $find_post->{$match_field} ) ) : '';
-				$match_found = $match_field === '' ? true : false;
+				$match_found = '' === $match_field ? true : false;
 
 				if ( ! $match_found ) {
-					if ( ( $match_field == 'post_date' || $match_field == 'post_modified' ) && ( empty( $args['condition'] ) || $args['condition'] == 'is_greater_than' || $args['condition'] == 'is_less_than' ) ) {
+					if ( ( 'post_date' == $match_field || 'post_modified' == $match_field ) && ( empty( $args['condition'] ) || 'is_greater_than' == $args['condition'] || 'is_less_than' == $args['condition'] ) ) {
 						if ( strpos( $search, '+' ) === false && strpos( $search, '-' ) === false ) {
 							$search = '+' . $search;
 						}
-						$the_time   = $match_field == 'post_modified' ? get_the_modified_date( 'Y-m-d', $find_post ) : get_the_time( 'Y-m-d', $find_post );
+						$the_time   = 'post_modified' == $match_field ? get_the_modified_date( 'Y-m-d', $find_post ) : get_the_time( 'Y-m-d', $find_post );
 						$until_time = strtotime( $the_time . ' ' . $search . ' days' );
 						$now_time   = strtotime( date_i18n( 'Y-m-d', current_time( 'timestamp' ) ) );
-						if ( ( empty( $args['condition'] ) || $args['condition'] == 'is_less_than' ) && $until_time > $now_time ) {
+						if ( ( empty( $args['condition'] ) || 'is_less_than' == $args['condition'] ) && $until_time > $now_time ) {
 							$match_found = true;
-						} elseif ( $args['condition'] == 'is_greater_than' && $until_time < $now_time ) {
+						} elseif ( 'is_greater_than' == $args['condition'] && $until_time < $now_time ) {
 							$match_found = true;
 						}
 					} else {
 						switch ( $args['condition'] ) {
 							case 'is_equal':
-								$match_found = (bool) ( $search != '' && $match_value == $search );
+								$match_found = (bool) ( '' != $search && $match_value == $search );
 								break;
 							case 'is_not_equal':
-								$match_found = (bool) ( $search != '' && $match_value != $search );
+								$match_found = (bool) ( '' != $search && $match_value != $search );
 								break;
 							case 'is_greater_than':
-								$match_found = (bool) ( $search != '' && is_numeric( $search ) && is_numeric( $match_value ) && $match_value > $search );
+								$match_found = (bool) ( '' != $search && is_numeric( $search ) && is_numeric( $match_value ) && $match_value > $search );
 								break;
 							case 'is_less_than':
-								$match_found = (bool) ( $search != '' && is_numeric( $search ) && is_numeric( $match_value ) && $match_value < $search );
+								$match_found = (bool) ( '' != $search && is_numeric( $search ) && is_numeric( $match_value ) && $match_value < $search );
 								break;
 							case 'is_empty':
-								$match_found = (bool) ( $match_value === '' || $match_value === false || $match_value === '0' || is_null( $match_value ) );
+								$match_found = (bool) ( '' === $match_value || false === $match_value || '0' === $match_value || is_null( $match_value ) );
 								break;
 							case 'is_not_empty':
-								$match_found = (bool) ( $match_value !== '' && $match_value !== false && $match_value !== '0' && ! is_null( $match_value ) );
+								$match_found = (bool) ( '' !== $match_value && false !== $match_value && '0' !== $match_value && ! is_null( $match_value ) );
 								break;
 							case 'is_contains':
-								$match_found = (bool) ( $search != '' && stripos( $match_value, $search ) !== false );
+								$match_found = (bool) ( '' != $search && stripos( $match_value, $search ) !== false );
 								break;
 							case 'is_not_contains':
-								$match_found = (bool) ( $search != '' && stripos( $match_value, $search ) === false );
+								$match_found = (bool) ( '' != $search && stripos( $match_value, $search ) === false );
 								break;
 						}
 					}
@@ -2180,15 +2166,15 @@ class Utils {
 				$search = self::gd_field_rule_search( $args['search'], $find_post->post_type, $rule, $field, $find_post );
 
 				$match_value = '';
-				$match_found = $match_field === '' ? true : false;
+				$match_found = '' === $match_field ? true : false;
 
 				if ( ! $match_found ) {
 					switch ( $args['condition'] ) {
 						case 'is_equal':
-							$match_found = (bool) ( $search != '' && $match_value == $search );
+							$match_found = (bool) ( '' != $search && $match_value == $search );
 							break;
 						case 'is_not_equal':
-							$match_found = (bool) ( $search != '' && $match_value != $search );
+							$match_found = (bool) ( '' != $search && $match_value != $search );
 							break;
 						case 'is_greater_than':
 							$match_found = false;
@@ -2238,23 +2224,23 @@ class Utils {
 		$orig_search = $search;
 		$_search     = strtolower( $search );
 
-		if ( ! empty( $rule['field'] ) && $rule['field'] == 'post_author' ) {
-			if ( $search == 'current_user' ) {
+		if ( ! empty( $rule['field'] ) && 'post_author' == $rule['field'] ) {
+			if ( 'current_user' == $search ) {
 				$search = is_user_logged_in() ? (int) get_current_user_id() : - 1;
-			} elseif ( $search == 'current_author' ) {
-				$search = ( ! empty( $post ) && $post->post_type != 'page' && isset( $post->post_author ) ) ? absint( $post->post_author ) : - 1;
+			} elseif ( 'current_author' == $search ) {
+				$search = ( ! empty( $post ) && 'page' != $post->post_type && isset( $post->post_author ) ) ? absint( $post->post_author ) : - 1;
 			}
-		} elseif ( $_search == 'date_today' ) {
+		} elseif ( 'date_today' == $_search ) {
 			$search = date( 'Y-m-d' );
-		} elseif ( $_search == 'date_tomorrow' ) {
+		} elseif ( 'date_tomorrow' == $_search ) {
 			$search = date( 'Y-m-d', strtotime( '+1 day' ) );
-		} elseif ( $_search == 'date_yesterday' ) {
+		} elseif ( 'date_yesterday' == $_search ) {
 			$search = date( 'Y-m-d', strtotime( '-1 day' ) );
-		} elseif ( $_search == 'time_his' ) {
+		} elseif ( 'time_his' == $_search ) {
 			$search = date( 'H:i:s' );
-		} elseif ( $_search == 'time_hi' ) {
+		} elseif ( 'time_hi' == $_search ) {
 			$search = date( 'H:i' );
-		} elseif ( $_search == 'datetime_now' ) {
+		} elseif ( 'datetime_now' == $_search ) {
 			$search = date( 'Y-m-d H:i:s' );
 		} elseif ( strpos( $_search, 'datetime_after_' ) === 0 ) {
 			$_searches = explode( 'datetime_after_', $_search, 2 );
@@ -2311,7 +2297,7 @@ class Utils {
 	 * @return string The tag slug.
 	 */
 	public static function get_shortcode_slug( $str ) {
-		if ( isset( $str[0] ) && $str[0] === '[' ) {
+		if ( isset( $str[0] ) && '[' === $str[0] ) {
 			$str = substr( $str, 1 );
 		}
 

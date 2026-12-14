@@ -312,7 +312,6 @@ final class CommonFields {
 			'options'         => [
 				'start' => __( 'Start', 'ayecode-connect' ),
 				'end'   => __( 'End', 'ayecode-connect' ),
-		//              'none'  => __( 'Remove', 'ayecode-connect' ),
 			],
 			'default'         => 'start',
 			'desc_tip'        => true,

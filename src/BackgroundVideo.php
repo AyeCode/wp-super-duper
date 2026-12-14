@@ -1,7 +1,4 @@
 <?php
-
-namespace AyeCode\SuperDuper;
-
 /**
  * The video of a block's background: a media library file, YouTube or Vimeo.
  *
@@ -9,6 +6,8 @@ namespace AyeCode\SuperDuper;
  * it is, and assets/js/background-media.js attaches it once the page has loaded and
  * the block is in view, then fades it in over the image when it is playing.
  */
+
+namespace AyeCode\SuperDuper;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

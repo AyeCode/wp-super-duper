@@ -1,7 +1,4 @@
 <?php
-
-namespace AyeCode\SuperDuper\Traits;
-
 /**
  * WP Super Duper Output Handler Trait
  *
@@ -11,6 +8,8 @@ namespace AyeCode\SuperDuper\Traits;
  *
  * @version 1.2.25
  */
+
+namespace AyeCode\SuperDuper\Traits;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -78,7 +77,7 @@ trait OutputHandler {
 					// An empty string is kept: it is a setting emptied on purpose (a select put on
 					// None), and the front end renders it that way. Dropping it made the preview
 					// fall back to the setting's default, so None showed as the default colour.
-					if ( ! empty( $value ) || $value === '0' || $value === '' ) { // Allow '0' as a value
+					if ( ! empty( $value ) || '0' === $value || '' === $value ) { // Allow '0' as a value
 						$value       = $is_preview ? \AyeCode\SuperDuper\Utils::encode_shortcodes( $value ) : $value;
 						$attributes .= ' ' . esc_attr( sanitize_key( $key ) ) . "='" . esc_attr( $value ) . "'";
 					}
@@ -526,6 +525,6 @@ trait OutputHandler {
 	 * @return bool
 	 */
 	public function is_elementor_widget_output() {
-		return defined( 'ELEMENTOR_VERSION' ) && isset( $this->number ) && $this->number == 'REPLACE_TO_ID';
+		return defined( 'ELEMENTOR_VERSION' ) && isset( $this->number ) && 'REPLACE_TO_ID' == $this->number;
 	}
 }

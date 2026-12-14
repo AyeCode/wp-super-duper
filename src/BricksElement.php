@@ -1,7 +1,4 @@
 <?php
-
-namespace AyeCode\SuperDuper;
-
 /**
  * WP Super Duper Bricks Builder Element
  *
@@ -9,6 +6,8 @@ namespace AyeCode\SuperDuper;
  *
  * @version 3.0.4-beta
  */
+
+namespace AyeCode\SuperDuper;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -170,7 +169,7 @@ class BricksElement extends \Bricks\Element {
 
 				// Bricks doesn't render dropdown when first option key is 0.
 				if ( in_array( $key, [ 'zoom', 'mapzoom' ] ) && ! empty( $arg['options'] ) && is_array( $arg['options'] ) && ( $option_keys = array_keys( $arg['options'] ) ) ) {
-					if ( $option_keys[0] === 0 || $option_keys[0] === '0' ) {
+					if ( 0 === $option_keys[0] || '0' === $option_keys[0] ) {
 						$options = $arg['options'];
 						unset( $arg['options'][0] );
 						$arg['options'][0] = $options[0];
@@ -207,7 +206,7 @@ class BricksElement extends \Bricks\Element {
 		preg_match_all( '/(!)?\[%(.*?)%\](?:\s*([!=<>]=?)\s*(".*?"|\'.*?\'|\d+))?/', $element_require, $matches, PREG_SET_ORDER );
 
 		foreach ( $matches as $match ) {
-			$is_negation = isset( $match[1] ) && $match[1] === '!';
+			$is_negation = isset( $match[1] ) && '!' === $match[1];
 			$control_id  = $match[2];
 			$operator    = isset( $match[3] ) ? str_replace( '==', '=', $match[3] ) : ( $is_negation ? '=' : '!=' );
 			$value       = isset( $match[4] ) ? trim( $match[4], '"\'' ) : ( $is_negation ? '' : '' );

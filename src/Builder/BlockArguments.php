@@ -1,13 +1,4 @@
 <?php
-
-namespace AyeCode\SuperDuper\Builder;
-
-use AyeCode\SuperDuper\Fields\CommonFields;
-use AyeCode\SuperDuper\Fields\LayoutFields;
-use AyeCode\SuperDuper\Fields\SpacingFields;
-use AyeCode\SuperDuper\Fields\StyleFields;
-use AyeCode\SuperDuper\Fields\TypographyFields;
-
 /**
  * BlockArguments: Fluent builder for Super Duper widget arguments.
  *
@@ -29,6 +20,15 @@ use AyeCode\SuperDuper\Fields\TypographyFields;
  *
  * @version 3.0.4-beta
  */
+
+namespace AyeCode\SuperDuper\Builder;
+
+use AyeCode\SuperDuper\Fields\CommonFields;
+use AyeCode\SuperDuper\Fields\LayoutFields;
+use AyeCode\SuperDuper\Fields\SpacingFields;
+use AyeCode\SuperDuper\Fields\StyleFields;
+use AyeCode\SuperDuper\Fields\TypographyFields;
+
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -196,7 +196,7 @@ class BlockArguments {
 	 */
 	public function add_margins( string $prefix = '', array $overwrite = [], bool $include_negatives = true ): self {
 		$fields = SpacingFields::margin_group( $overwrite, $include_negatives );
-		if ( $prefix !== '' ) {
+		if ( '' !== $prefix ) {
 			$fields = array_combine(
 				array_map( fn( $k ) => $prefix . $k, array_keys( $fields ) ),
 				array_values( $fields )
@@ -253,7 +253,7 @@ class BlockArguments {
 	 */
 	public function add_padding( string $prefix = '', array $overwrite = [] ): self {
 		$fields = SpacingFields::padding_group( $overwrite );
-		if ( $prefix !== '' ) {
+		if ( '' !== $prefix ) {
 			$fields = array_combine(
 				array_map( fn( $k ) => $prefix . $k, array_keys( $fields ) ),
 				array_values( $fields )
@@ -412,11 +412,6 @@ class BlockArguments {
 				TypographyFields::font_case( array_merge( $overwrite, is_array( $fo['font_case'] ?? null ) ? $fo['font_case'] : [] ) )
 			);
 		}
-
-		//      if ( ( $fo['font_italic'] ?? null ) !== false ) {
-		//          $this->add_field( $prefix . 'font_italic',
-		//              TypographyFields::font_italic( array_merge( $overwrite, is_array( $fo['font_italic'] ?? null ) ? $fo['font_italic'] : [] ) ) );
-		//      }
 
 		if ( ( $fo['line_height'] ?? null ) !== false ) {
 			$this->add_field(

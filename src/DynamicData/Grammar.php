@@ -1,7 +1,4 @@
 <?php
-
-namespace AyeCode\SuperDuper\DynamicData;
-
 /**
  * Dynamic data tag grammar.
  *
@@ -21,6 +18,8 @@ namespace AyeCode\SuperDuper\DynamicData;
  * The block editor parses the same grammar in JS. Both are held to
  * tests/fixtures/dynamic-data-grammar.json, so change that file with this one.
  */
+
+namespace AyeCode\SuperDuper\DynamicData;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

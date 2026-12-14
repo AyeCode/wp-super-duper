@@ -1,7 +1,4 @@
 <?php
-
-namespace AyeCode\SuperDuper\Traits;
-
 /**
  * WP Super Duper Gutenberg Block Trait
  *
@@ -11,6 +8,8 @@ namespace AyeCode\SuperDuper\Traits;
  *
  * @version 1.2.25
  */
+
+namespace AyeCode\SuperDuper\Traits;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -22,8 +21,6 @@ trait GutenbergBlock {
 	 * Add the dynamic block code inline when the wp-blocks script is enqueued.
 	 */
 	public function register_block() {
-
-		//      add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_block_assets' ] );
 
 		if ( class_exists( 'SiteOrigin_Panels' ) ) {
 			wp_add_inline_script( 'wp-blocks', self::siteorigin_js() );
@@ -71,7 +68,7 @@ trait GutenbergBlock {
 		$block_name = str_replace( '_', '-', sanitize_title_with_dashes( $this->options['textdomain'] ) . '/' . sanitize_title_with_dashes( $class_name ) );
 		$raw_icon   = isset( $this->options['block-icon'] ) ? $this->options['block-icon'] : 'shield-alt';
 
-		// account for $this->block_element( $this->options['block-output'] ); //@todo we can just change the below to return instead of echo once we are done with conversion
+		// block_element() echoes the block-output template, so it is buffered here. @todo return it instead once the conversion is done.
 		if ( empty( $this->options['block-edit-return'] ) && ! empty( $this->options['block-output'] ) ) {
 			ob_start();
 			$this->block_element( $this->options['block-output'] );
@@ -86,8 +83,6 @@ trait GutenbergBlock {
 			<?php $this->block_element( $this->options['block-output'], true ); ?>
 			)<?php
 			$this->options['block-save-return'] = rtrim( str_replace( [ "\r\n", "\r", "\n" ], '', ob_get_clean() ), ',' );
-
-			//unset( $this->options['block-output'] );
 		}
 
 		// onChangeContent() no longer used, switch to more efficient react useEffect, previewHtml
@@ -549,11 +544,11 @@ JS;
 				$device_type         = ! empty( $args['device_type'] ) ? esc_attr( $args['device_type'] ) : '';
 				$device_type_require = ! empty( $args['device_type'] ) ? " deviceType == '" . esc_attr( $device_type ) . "' && " : '';
 				$device_type_icon    = '';
-				if ( $device_type == 'Desktop' ) {
+				if ( 'Desktop' == $device_type ) {
 					$device_type_icon = '<span class="dashicons dashicons-desktop" style="font-size: 18px;" onclick="sd_show_view_options(this);"></span>';
-				} elseif ( $device_type == 'Tablet' ) {
+				} elseif ( 'Tablet' == $device_type ) {
 					$device_type_icon = '<span class="dashicons dashicons-tablet" style="font-size: 18px;" onclick="sd_show_view_options(this);"></span>';
-				} elseif ( $device_type == 'Mobile' ) {
+				} elseif ( 'Mobile' == $device_type ) {
 					$device_type_icon = '<span class="dashicons dashicons-smartphone" style="font-size: 18px;" onclick="sd_show_view_options(this);"></span>';
 				}
 				echo $element_require;
@@ -750,9 +745,9 @@ JS;
 							unset( $new_args['element_require'] );
 						}
 
-						if ( $new_args['element'] == 'InnerBlocks' ) {
+						if ( 'InnerBlocks' == $new_args['element'] ) {
 							echo "\n el( InnerBlocks, {";
-						} elseif ( $new_args['element'] == 'innerBlocksProps' ) {
+						} elseif ( 'innerBlocksProps' == $new_args['element'] ) {
 							if ( isset( $new_args['if_inner_element'] ) ) {
 								$element = $new_args['if_inner_element'];
 							} else {
@@ -767,10 +762,7 @@ JS;
 
 							echo '} ), {';
 							echo ! empty( $new_args['innerBlocksProps'] ) && ! $save ? $this->block_element( $new_args['innerBlocksProps'], $save ) : '';
-							//    echo '###';
-
-							//  echo '###';
-						} elseif ( $new_args['element'] == 'BlocksProps' ) {
+						} elseif ( 'BlocksProps' == $new_args['element'] ) {
 
 							if ( isset( $new_args['if_inner_element'] ) ) {
 								$element = $new_args['if_inner_element'];
@@ -780,12 +772,8 @@ JS;
 
 							unset( $new_args['inner_element'] );
 							echo $save ? "\n el( $element, wp.blockEditor.useBlockProps.save( {" : "\n el( $element, wp.blockEditor.useBlockProps( {";
-							//                          echo $save ? "\n el( $element, {...blockProps," : "\n el( $element, {...blockProps,";
 							echo ! empty( $new_args['blockProps'] ) ? $this->block_element( $new_args['blockProps'], $save ) : '';
-
-							// echo "} ),";
-
-						} elseif ( $new_args['element'] == 'Fragment' ) {
+						} elseif ( 'Fragment' == $new_args['element'] ) {
 							echo "\n el( Fragment, {";
 						} else {
 							echo "\n el( '" . $new_args['element'] . "', {";
@@ -794,24 +782,24 @@ JS;
 						// get the attributes
 						foreach ( $new_args as $new_key => $new_value ) {
 
-							if ( $new_key == 'element' || $new_key == 'content' || $new_key == 'if_content' || $new_key == 'element_require' || $new_key == 'element_repeat' || is_array( $new_value ) ) {
+							if ( 'element' == $new_key || 'content' == $new_key || 'if_content' == $new_key || 'element_require' == $new_key || 'element_repeat' == $new_key || is_array( $new_value ) ) {
 								// do nothing
 							} else {
 								echo $this->block_element( [ $new_key => $new_value ], $save );
 							}
 						}
 
-						echo $new_args['element'] == 'BlocksProps' ? '} ),' : '},';// end attributes
-						//                      echo $new_args['element'] == 'BlocksProps' ? '},' : "},";// end attributes
+						echo 'BlocksProps' == $new_args['element'] ? '} ),' : '},';// end attributes
+						//                      echo 'BlocksProps' == $new_args['element'] ? '},' : "},";// end attributes
 
 						// get the content
 						$first_item = 0;
 						foreach ( $new_args as $new_key => $new_value ) {
-							if ( $new_key === 'content' || $new_key === 'if_content' || is_array( $new_value ) ) {
+							if ( 'content' === $new_key || 'if_content' === $new_key || is_array( $new_value ) ) {
 
-								if ( $new_key === 'content' ) {
+								if ( 'content' === $new_key ) {
 									echo "'" . $this->block_props_replace( wp_slash( $new_value ) ) . "'";
-								} elseif ( $new_key === 'if_content' ) {
+								} elseif ( 'if_content' === $new_key ) {
 									echo $this->block_props_replace( $new_value );
 								}
 
@@ -843,9 +831,9 @@ JS;
 							}
 						}
 
-						if ( $new_args['element'] == 'innerBlocksProps' && ! $save ) {
+						if ( 'innerBlocksProps' == $new_args['element'] && ! $save ) {
 							echo '), props ))';// end content
-						} elseif ( $new_args['element'] == 'innerBlocksProps' || $new_args['element'] == 'xBlocksProps' ) {
+						} elseif ( 'innerBlocksProps' == $new_args['element'] || 'xBlocksProps' == $new_args['element'] ) {
 							echo '))';// end content
 						} else {
 							echo ')';// end content
@@ -869,16 +857,15 @@ JS;
 						$prop_key = wp_json_encode( $prop_key );
 					}
 						echo $prop_key . ': ' . $this->block_props_replace( $new_args, true ) . ',';
-				} elseif ( $element == 'style' && strpos( $new_args, '[%WrapStyle%]' ) !== false ) {
+				} elseif ( 'style' == $element && strpos( $new_args, '[%WrapStyle%]' ) !== false ) {
 					$new_args = str_replace( '[%WrapStyle%]', '', $new_args );
 					echo $element . ': {...' . $this->block_props_replace( $new_args ) . ' , ...sd_build_aui_styles(props.attributes) },';
-					//                            echo $element . ": " . $this->block_props_replace( $new_args ) . ",";
-				} elseif ( $element == 'style' ) {
+				} elseif ( 'style' == $element ) {
 					echo $element . ': ' . $this->block_props_replace( $new_args ) . ',';
-				} elseif ( ( $element == 'class' || $element == 'className' ) && strpos( $new_args, '[%WrapClass%]' ) !== false ) {
+				} elseif ( ( 'class' == $element || 'className' == $element ) && strpos( $new_args, '[%WrapClass%]' ) !== false ) {
 					$new_args = str_replace( '[%WrapClass%]', '', $new_args );
 					echo $element . ": '" . $this->block_props_replace( $new_args ) . "' + sd_build_aui_class(props.attributes),";
-				} elseif ( $element == 'template' && $new_args ) {
+				} elseif ( 'template' == $element && $new_args ) {
 					echo $element . ": $new_args,";
 				} else {
 					echo $element . ": '" . $this->block_props_replace( $new_args ) . "',";

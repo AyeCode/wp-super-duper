@@ -1,7 +1,4 @@
 <?php
-
-namespace AyeCode\SuperDuper\DynamicData;
-
 /**
  * REST endpoints the dynamic data picker loads on demand.
  *
@@ -9,6 +6,8 @@ namespace AyeCode\SuperDuper\DynamicData;
  * Options: GET /ayecode/v3/dynamic-data/options/{source}?post_type=post
  * Preview: POST /ayecode/v3/render/dynamic-data-preview { text, post_id }
  */
+
+namespace AyeCode\SuperDuper\DynamicData;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

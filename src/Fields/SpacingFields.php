@@ -108,7 +108,7 @@ final class SpacingFields {
 		$input = wp_parse_args( $overwrite, $defaults );
 
 		// Keep row key in sync with group when overridden.
-		if ( $input['group'] !== 'wrapper-styles' ) {
+		if ( 'wrapper-styles' !== $input['group'] ) {
 			$input['row']['key'] = $input['group'];
 		}
 
