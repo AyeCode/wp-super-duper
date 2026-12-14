@@ -325,8 +325,8 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 	// Hide WP's BlockInspector "Advanced" PanelBody for SD blocks. We render our own
 	// "Additional CSS" textarea inside SD's tabbed inspector that writes to the same
 	// attributes.style.css path, so WP's duplicate would otherwise sit at the bottom
-	// of the inspector. We can't selectively disable just the UI HOC — the customCSS
-	// supports flag also gates the useStyleOverride live-preview HOC — so we keep WP's
+	// of the inspector. We can't selectively disable just the UI HOC (the customCSS
+	// supports flag also gates the useStyleOverride live-preview HOC), so we keep WP's
 	// UI registered (for live preview) and visually hide it.
 	window.sdRegisteredBlocks = window.sdRegisteredBlocks || new Set();
 	(function setupSDAdvancedHide() {
@@ -767,7 +767,7 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 		const [cssError, setCssError] = useState(null);
 
 		const handleChange = (newCss) => {
-			// Block HTML tags — matches WP's validateCSS regex (and the PHP custom-css.php check on save).
+			// Block HTML tags: matches WP's validateCSS regex (and the PHP custom-css.php check on save).
 			if (typeof newCss === 'string' && /<\/?\w/.test(newCss)) { return; }
 			const newStyle = { ...(attributes.style || {}) };
 			if (newCss && newCss.trim()) {
@@ -1294,7 +1294,7 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 				if (optionsToUse && typeof optionsToUse === 'object') {
 					// Check if it's an array (from API) or object (from PHP config)
 					if (Array.isArray(optionsToUse)) {
-						// API format: [{label, value}] — use directly.
+						// API format: [{label, value}]: use directly.
 						// PHP sequential arrays (e.g. array_merge with range()) also land here as
 						// JS arrays; convert them the same way as the object branch below.
 						if (optionsToUse.length > 0 && typeof optionsToUse[0] === 'object' && optionsToUse[0] !== null && 'value' in optionsToUse[0]) {
@@ -1453,7 +1453,7 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 			if (arg.advanced) hasAdvancedFields = true;
 
 			// Custom CSS: register attributes.style as an object so our textarea can write
-			// into attributes.style.css — the same path WP's customCSS support reads for
+			// into attributes.style.css, the same path WP's customCSS support reads for
 			// its useStyleOverride live preview.
 			if (arg.type === 'custom_css') {
 				blockAttributes.style = { type: 'object' };

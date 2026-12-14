@@ -240,7 +240,7 @@ final class FlexFields {
 	}
 
 	/**
-	 * Gap select field (single breakpoint) — the flex/grid gutter (gap-0 … gap-5).
+	 * Gap select field (single breakpoint): the flex/grid gutter (gap-0 … gap-5).
 	 *
 	 * Pass 'device_type' => 'Tablet' or 'Desktop' in $overwrite for responsive variants.
 	 *
@@ -425,7 +425,7 @@ final class FlexFields {
 	 * Build three responsive fields (mobile / tablet / desktop) using a single-field callable.
 	 *
 	 * @param callable $factory   A single-field factory method (must accept $overwrite).
-	 * @param string   $prefix    Base key — mobile gets no suffix, tablet '_md', desktop '_lg'.
+	 * @param string   $prefix    Base key: mobile gets no suffix, tablet '_md', desktop '_lg'.
 	 * @param array    $overwrite Per-field base config (device_type is injected per breakpoint).
 	 * @return array<string, array>
 	 */

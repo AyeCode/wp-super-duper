@@ -57,7 +57,7 @@ final class CommonFields {
 		$defaults = [
 			'type'     => 'text',
 			'title'    => __( 'HTML anchor', 'ayecode-connect' ),
-			'desc'     => __( 'Enter a word or two — without spaces — to make a unique web address just for this block, called an "anchor." Then, you\'ll be able to link directly to this section of your page.', 'ayecode-connect' ),
+			'desc'     => __( 'Enter a word or two (without spaces) to make a unique web address just for this block, called an "anchor." Then, you\'ll be able to link directly to this section of your page.', 'ayecode-connect' ),
 			'default'  => '',
 			'desc_tip' => true,
 			'group'    => 'advanced',
@@ -76,7 +76,7 @@ final class CommonFields {
 	}
 
 	/**
-	 * Additional CSS textarea — stores into attributes.style.css (the same path WP's
+	 * Additional CSS textarea: stores into attributes.style.css (the same path WP's
 	 * native customCSS support uses). We render our own textarea inside SD's Advanced
 	 * tab; WP's editor.BlockEdit HOC still mounts its own copy in the BlockInspector
 	 * (it can't be disabled without also killing the useStyleOverride live-preview
@@ -175,7 +175,7 @@ final class CommonFields {
 	/**
 	 * Style ID hidden field.
 	 *
-	 * Stores the block style identifier as a hidden attribute — no UI control is rendered.
+	 * Stores the block style identifier as a hidden attribute: no UI control is rendered.
 	 *
 	 * @param array $overwrite Field config overrides.
 	 * @return array

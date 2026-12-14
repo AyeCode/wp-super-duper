@@ -10,7 +10,7 @@ namespace AyeCode\SuperDuper\Ai;
  *   GET  /ai/schemas?blocks=a,b,c
  *   GET  /ai/vocabulary
  *   POST /ai/convert
- *   POST /ai/render      (dev-gated)
+ *   POST /render/ai-blocks   (dev-gated)
  *
  * These sit alongside the internal /blocks endpoints (AyeCode\SuperDuper\RestApi)
  * and never touch them. See docs/dev/ai-api.md for the response contract.
@@ -36,6 +36,7 @@ class RestApi {
 						'required'          => false,
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_key',
+						'validate_callback' => 'rest_validate_request_arg',
 						'description'       => __( 'Filter to a single context: page, site, archive, single.', 'ayecode-connect' ),
 					),
 				),
@@ -54,11 +55,13 @@ class RestApi {
 						'required'          => true,
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_text_field',
+						'validate_callback' => 'rest_validate_request_arg',
 						'description'       => __( 'Comma-separated block ids.', 'ayecode-connect' ),
 					),
 					'raw_compare' => array(
-						'required' => false,
-						'type'     => 'boolean',
+						'required'    => false,
+						'type'        => 'boolean',
+						'description' => __( 'Also return the size of each block\'s untransformed arguments, to compare with its schema.', 'ayecode-connect' ),
 					),
 				),
 			)
@@ -76,6 +79,7 @@ class RestApi {
 						'required'          => false,
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_key',
+						'validate_callback' => 'rest_validate_request_arg',
 						'description'       => __( 'Filter to a single context: page, site, archive, single.', 'ayecode-connect' ),
 					),
 				),
@@ -103,7 +107,7 @@ class RestApi {
 
 		register_rest_route(
 			self::NAMESPACE,
-			'/' . self::BASE . '/render',
+			'/render/ai-blocks',
 			array(
 				'methods'             => \WP_REST_Server::CREATABLE,
 				'callback'            => array( static::class, 'post_render' ),
@@ -232,7 +236,10 @@ class RestApi {
 	}
 
 	/**
-	 * POST /ai/render — dev-gated front-end render of a native tree.
+	 * POST /render/ai-blocks: dev-gated front-end render of a native tree.
+	 *
+	 * It returns HTML, so it sits under /render/ with the other fragment routes and
+	 * not beside the data routes under /ai/.
 	 *
 	 * @param \WP_REST_Request $request
 	 * @return \WP_REST_Response|\WP_Error
@@ -248,7 +255,7 @@ class RestApi {
 
 		$blocks = (array) $request->get_param( 'blocks' );
 
-		return new \WP_REST_Response( array( 'html' => Renderer::render( $blocks ) ), 200 );
+		return \AyeCode\SuperDuper\Rest\Fragment::response( Renderer::render( $blocks ) );
 	}
 
 	/**

@@ -9,7 +9,7 @@ use AyeCode\SuperDuper\Fields\StyleFields;
 use AyeCode\SuperDuper\Fields\TypographyFields;
 
 /**
- * BlockArguments — Fluent builder for Super Duper widget arguments.
+ * BlockArguments: Fluent builder for Super Duper widget arguments.
  *
  * Provides a chainable API as the modern alternative to passing an
  * 'arguments' array in the WP_Super_Duper constructor options.
@@ -43,7 +43,7 @@ class BlockArguments {
 	 */
 	private array $fields = [];
 
-	/** @var string Last group seen via add_field() — inherited by tab marker fields. */
+	/** @var string Last group seen via add_field(), inherited by tab marker fields. */
 	private string $current_group = '';
 
 	/** @var int Counter for generating unique tab close marker names. */

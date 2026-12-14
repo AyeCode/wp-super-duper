@@ -135,7 +135,7 @@ trait Initializer {
 			add_action( 'wp_print_footer_scripts', array( __CLASS__, 'maybe_cornerstone_builder' ) );
 
 			// The AJAX handlers and the generator meta tag are registered by Loader at
-			// plugins_loaded — they must not depend on a block having been instantiated.
+			// plugins_loaded. They must not depend on a block having been instantiated.
 		}
 
 		do_action( 'wp_super_duper_widget_init', $options, $this );

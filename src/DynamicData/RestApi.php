@@ -7,7 +7,7 @@ namespace AyeCode\SuperDuper\DynamicData;
  *
  * Schema:  GET /ayecode/v3/dynamic-data
  * Options: GET /ayecode/v3/dynamic-data/options/{source}?post_type=post
- * Preview: POST /ayecode/v3/dynamic-data/preview { text, post_id }
+ * Preview: POST /ayecode/v3/render/dynamic-data-preview { text, post_id }
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -43,12 +43,17 @@ class RestApi {
 				'args'                => array(
 					'source'    => array(
 						'required'          => true,
+						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_key',
+						'validate_callback' => 'rest_validate_request_arg',
+						'description'       => __( 'The option source to list, as named by a tag argument.', 'ayecode-connect' ),
 					),
 					'post_type' => array(
 						'required'          => false,
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_key',
+						'validate_callback' => 'rest_validate_request_arg',
+						'description'       => __( 'Limit the options to this post type, for a source that depends on one.', 'ayecode-connect' ),
 					),
 				),
 			)
@@ -56,20 +61,22 @@ class RestApi {
 
 		register_rest_route(
 			self::NAMESPACE,
-			'/' . self::BASE . '/preview',
+			'/render/dynamic-data-preview',
 			array(
 				'methods'             => \WP_REST_Server::CREATABLE,
 				'callback'            => array( static::class, 'preview' ),
 				'permission_callback' => array( static::class, 'can_preview' ),
 				'args'                => array(
 					'text'    => array(
-						'required' => true,
-						'type'     => 'string',
+						'required'    => true,
+						'type'        => 'string',
+						'description' => __( 'The text to render, with its dynamic data tags.', 'ayecode-connect' ),
 					),
 					'post_id' => array(
-						'required' => false,
-						'type'     => 'integer',
-						'minimum'  => 0,
+						'required'    => false,
+						'type'        => 'integer',
+						'minimum'     => 0,
+						'description' => __( 'The post to render the tags against. The user must be able to edit it.', 'ayecode-connect' ),
 					),
 				),
 			)
@@ -133,7 +140,7 @@ class RestApi {
 			\AyeCode\SuperDuper\State::$dynamic_data_preview = false;
 		}
 
-		return rest_ensure_response( array( 'html' => $html ) );
+		return \AyeCode\SuperDuper\Rest\Fragment::response( $html );
 	}
 
 	public static function get_schema(): \WP_REST_Response {

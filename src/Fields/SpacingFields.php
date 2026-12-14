@@ -109,7 +109,7 @@ final class SpacingFields {
 			$input['row']['key'] = $input['group'];
 		}
 
-		// block_component identifier used by Gutenberg JS — kept stable for backward compat.
+		// block_component identifier used by Gutenberg JS, kept stable for backward compat.
 		$clean_overwrite = $overwrite;
 		unset( $clean_overwrite['device_type'] );
 		if ( empty( $clean_overwrite ) && $include_negatives ) {
@@ -191,7 +191,7 @@ final class SpacingFields {
 
 		$input = wp_parse_args( $overwrite, $defaults );
 
-		// block_component identifier used by Gutenberg JS — kept stable for backward compat.
+		// block_component identifier used by Gutenberg JS, kept stable for backward compat.
 		$clean_overwrite = $overwrite;
 		unset( $clean_overwrite['device_type'] );
 		if ( empty( $clean_overwrite ) ) {

@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Color palette option arrays for use inside select / color field definitions.
  *
- * This class returns arrays of option values — it is NOT a field factory.
+ * This class returns arrays of option values. It is NOT a field factory.
  * Use the results as the `options` key inside a field definition array.
  *
  * @version 3.0.4-beta
@@ -58,7 +58,7 @@ final class ColorOptions {
 			];
 		}
 
-		// 2. Subtle colors (replaces translucent — adapts to dark mode).
+		// 2. Subtle colors (replaces translucent, adapts to dark mode).
 		if ( in_array( 'subtle', $types, true ) ) {
 			$grouped[ __( 'Subtle Colors - adapts to dark mode', 'ayecode-connect' ) ] = [
 				'primary-subtle'   => __( 'Primary Subtle', 'ayecode-connect' ),
@@ -75,7 +75,7 @@ final class ColorOptions {
 			];
 		}
 
-		// 3. Emphasis (text colors — adapts to dark mode).
+		// 3. Emphasis (text colors, adapts to dark mode).
 		if ( in_array( 'emphasis', $types, true ) ) {
 			$grouped[ __( 'Emphasis - adapts to dark mode', 'ayecode-connect' ) ] = [
 				'primary-emphasis'   => __( 'Primary Emphasis', 'ayecode-connect' ),

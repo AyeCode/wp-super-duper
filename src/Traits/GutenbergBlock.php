@@ -737,8 +737,6 @@ JS;
      */
     public function block_element( $args, $save = false ) {
 
-//            print_r($args);echo '###';exit;
-
         if ( ! empty( $args ) ) {
             foreach ( $args as $element => $new_args ) {
 

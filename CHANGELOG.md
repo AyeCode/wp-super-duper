@@ -1,6 +1,10 @@
 # Changelog
 
 ## [3.0.10-beta] — 2026-09-TBD
+- Abilities: Super Duper's own routes are offered as abilities through the bridge (`src/Abilities/Map.php`): `super-duper/blocks-list`, `blocks-get`, `ai-catalog`, `ai-schemas`, `ai-vocabulary` and `ai-convert`; filter `ayecode_sd_abilities` removes one - ADDED
+- REST: the two routes that return HTML are under `/render/` (`ayecode/v3/render/dynamic-data-preview` and `ayecode/v3/render/ai-blocks`), and every route argument declares its type and description and is validated against it - CHANGED
+- AI schema: the block title's styling (size, color, weight, border, spacing) is left out of the catalog and sent with the block's own schema like every other style setting; it was most of a titled block's catalog entry, and the catalog for 113 blocks drops from 245 KB to 124 KB - CHANGED
+- Block preview request: a `post_id` is only used when the user can read that post; a contributor could preview a block against another author's draft or private post - FIXED
 - Sticky offsets (`add_sticky_offset_group()`) take a value per screen size: `sticky_offset_top_md`, `sticky_offset_top_lg`, `sticky_offset_bottom_md` and `sticky_offset_bottom_lg` join the existing two, which are now the mobile value; the larger ones print as `--aui-sticky-*` custom properties that AyeCode UI applies, and a block saved with one value prints what it did before - ADDED
 - Block editor: a settings row can show one help text under it (`row.desc`) - ADDED
 - Abilities bridge: a GET ability takes `_fields`, the standard REST field picker, so an agent can ask for a few fields of each item instead of the whole item (10 GeoDirectory places: 61 KB down to 1.6 KB) - ADDED
@@ -89,7 +93,7 @@
 - Text that is not a registered tag, such as inline CSS or JSON, is no longer blanked by dynamic data replacement - FIXED
 - {post_content} no longer double escapes its HTML and cannot render itself recursively - FIXED
 - REST endpoints ayecode/v3/dynamic-data and ayecode/v3/dynamic-data/options/{source} added for the editor picker - ADDED
-- REST endpoint ayecode/v3/dynamic-data/preview renders a tag against the post being edited, for users who can edit that post - ADDED
+- REST endpoint ayecode/v3/render/dynamic-data-preview renders a tag against the post being edited, for users who can edit that post - ADDED
 - Dynamic data button on text fields reopens the tag at the caret for editing and replaces it on insert - ADDED
 - Dynamic data modal on RichText blocks reopens the tag at the caret, exposed to edit components as dynamicDataInitialTag - ADDED
 - {author_meta}, {user_meta} and {term_meta} tags added; user meta is limited to an allowlist (first_name, last_name, nickname, description) extended with sd_dynamic_data_meta_key_allowed - ADDED
@@ -126,7 +130,7 @@
 - Added ai-hint, ai-context and ai-nesting block options for AI schema metadata - ADDED
 - Added AI HTML-to-blocks endpoint (ayecode/v3/ai/convert) that maps Bootstrap 5.3 HTML to a native block tree with a loss report - ADDED
 - Added AI vocabulary endpoint (ayecode/v3/ai/vocabulary) listing authoring rules and custom-element blocks - ADDED
-- Added dev-gated AI render endpoint (ayecode/v3/ai/render) for the conversion fidelity harness - ADDED
+- Added dev-gated AI render endpoint (ayecode/v3/render/ai-blocks) for the conversion fidelity harness - ADDED
 - Added class_prefix metadata to token-enum style attributes in the AI schema - ADDED
 - Added ai-html block option so blocks can claim native HTML elements for conversion - ADDED
 - AI convert depth limit raised to 12 so ordinary nested sections are not truncated - FIXED

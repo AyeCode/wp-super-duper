@@ -64,7 +64,7 @@ class Registry {
 	 *
 	 * Lazy (frontend, admin-ajax): registers one static shortcode handler for every
 	 * non-widget class. Widget-type classes go to register_widget(), which builds
-	 * them immediately — that is WordPress's behaviour, not a lazy path.
+	 * them immediately. That is WordPress's behaviour, not a lazy path.
 	 */
 	public static function boot(): void {
 		/**
@@ -72,7 +72,7 @@ class Registry {
 		 *
 		 * Runs after all plugins have registered and before anything is instantiated or
 		 * hooked, so it is the single point at which any entry from any plugin can be
-		 * removed or altered — a global or context-specific off switch.
+		 * removed or altered: a global or context-specific off switch.
 		 *
 		 * @since 3.0.9
 		 *
@@ -95,7 +95,7 @@ class Registry {
 				continue;
 			}
 
-			// Frontend — lazy loading.
+			// Frontend: lazy loading.
 			if ( $needs_widget && is_subclass_of( $class_name, 'WP_Widget' ) ) {
 				// WordPress instantiates widget classes at widgets_init priority 100.
 				register_widget( $class_name );
@@ -142,8 +142,8 @@ class Registry {
 	 * Admin screens with no use for blocks at all are skipped via Utils::pagenow_exclude().
 	 *
 	 * admin-ajax.php is the exception. is_admin() is true there, which previously made
-	 * every AJAX request on the site — WooCommerce cart fragments, Heartbeat, any other
-	 * plugin's — build all registered blocks for nothing. Our own three AJAX actions now
+	 * every AJAX request on the site (WooCommerce cart fragments, Heartbeat, any other
+	 * plugin's) build all registered blocks for nothing. Our own three AJAX actions now
 	 * resolve the single block they need through this Registry, and third-party handlers
 	 * that render a shortcode are served by the lazy handler registered in boot().
 	 *
@@ -167,7 +167,7 @@ class Registry {
 
 		if ( is_admin() ) {
 			// Utils::pagenow_exclude() is the long-standing list of admin screens that have
-			// no use for Super Duper at all — Dashboard, Users, Media, Comments and friends.
+			// no use for Super Duper at all: Dashboard, Users, Media, Comments and friends.
 			// It predates the registry and was written to skip widget registration; skipping
 			// the whole instantiation pass is the same intent applied one level up. The
 			// editor screens (post.php, post-new.php, widgets.php, customize.php) are

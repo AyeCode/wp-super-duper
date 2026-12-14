@@ -30,14 +30,14 @@ function ayecode_sd_register( string $base_id, string $class_name, array $output
  * Return color options for use in block field definitions.
  *
  * Replaces the old sd_aui_colors() boolean-flag signature with a clean type array.
- * Pass 'none' to prepend an empty "— None —" option.
+ * Pass 'none' to prepend an empty "None" option.
  *
  * Examples:
- *   ayecode_get_sd_colors()                                         — core colors, flat
- *   ayecode_get_sd_colors( ['none', 'core', 'outline'] )           — with None prepended
- *   ayecode_get_sd_colors( ['core', 'outline', 'branding'] )       — with branding appended
- *   ayecode_get_sd_colors( ['core', 'subtle', 'emphasis'] )        — adaptive dark-mode colors
- *   ayecode_get_sd_colors( ['core', 'outline', 'branding'], false ) — as optgroups
+ *   ayecode_get_sd_colors()                                         - core colors, flat
+ *   ayecode_get_sd_colors( ['none', 'core', 'outline'] )           - with None prepended
+ *   ayecode_get_sd_colors( ['core', 'outline', 'branding'] )       - with branding appended
+ *   ayecode_get_sd_colors( ['core', 'subtle', 'emphasis'] )        - adaptive dark-mode colors
+ *   ayecode_get_sd_colors( ['core', 'outline', 'branding'], false ) - as optgroups
  *
  * @param array $types   Types to include: 'none', 'transparent', 'core', 'subtle', 'emphasis',
  *                       'outline', 'outline_btn_text', 'branding'. Defaults to ['core'].
@@ -126,7 +126,7 @@ function ayecode_get_current_url( $with_query_string = true ) {
 	}
 
 	// esc_url_raw sanitizes (strips invalid protocols, control chars, etc.)
-	// without HTML-encoding ampersands — correct for non-display contexts.
+	// without HTML-encoding ampersands, correct for non-display contexts.
 	// REQUEST_URI already starts with the site's own folder when WordPress lives in one
 	// (a subfolder install or a multisite subsite), so it is joined to the host alone.
 	// Joining it to the full home URL printed that folder twice.

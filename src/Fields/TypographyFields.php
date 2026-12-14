@@ -362,7 +362,7 @@ final class TypographyFields {
 	 * @return array
 	 */
 	private static function _font_size_field( bool $has_custom, array $overwrite ): array {
-		// Numeric key 0 matches the legacy array structure — intentional.
+		// Numeric key 0 matches the legacy array structure, intentional.
 		$options    = [];
 		$options[]  = __( 'Inherit from parent', 'ayecode-connect' );
 		$options   += [

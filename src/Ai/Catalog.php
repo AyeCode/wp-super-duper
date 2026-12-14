@@ -12,7 +12,7 @@ use AyeCode\SuperDuper\Registry;
  * block itself declares (`ai-hint`, `ai-context`, `ai-nesting`, `ai-save`) or
  * supplied through filters, and everything else is derived from data the block
  * already registers. A block that declares nothing still appears and still has a
- * usable schema — adding a block to any product needs no change here.
+ * usable schema: adding a block to any product needs no change here.
  */
 class Catalog {
 
@@ -76,7 +76,7 @@ class Catalog {
 			'version'     => defined( 'SUPER_DUPER_VER' ) ? SUPER_DUPER_VER : '',
 			'schema_hash' => self::schema_hash(),
 			'meta'        => array(
-				'attributes' => 'Attribute keys and values are native — pass them straight to createBlock. Responsive variants are separate attributes (mt, mt_md, mt_lg). Checkboxes are strings ("" / "1"), never booleans.',
+				'attributes' => 'Attribute keys and values are native: pass them straight to createBlock. Responsive variants are separate attributes (mt, mt_md, mt_lg). Checkboxes are strings ("" / "1"), never booleans.',
 				'delta_rule' => 'Only set attributes that differ from their default; omit the rest.',
 				'framework'  => 'bootstrap-5.3',
 			),
@@ -371,8 +371,8 @@ class Catalog {
 
 	/**
 	 * Translate full block names (blockstrap/blockstrap-widget-nav) back to the
-	 * base_ids the AI uses (bs_nav). Names with no registered match — core
-	 * blocks like core/template-part — are passed through unchanged.
+	 * base_ids the AI uses (bs_nav). Names with no registered match (core
+	 * blocks like core/template-part) are passed through unchanged.
 	 *
 	 * @param mixed $names
 	 * @return string[]

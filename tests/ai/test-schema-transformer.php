@@ -130,6 +130,16 @@ foreach ( Catalog::block_ids() as $base_id ) {
 SD_Ai_Test::ok( 'no leaks across all blocks; every attr tiered + typed', empty( $leaks ), implode( ', ', array_slice( $leaks, 0, 8 ) ) );
 SD_Ai_Test::note( sprintf( 'largest full block schema: %s at %d bytes', $worst, $max_bytes ) );
 
+// The title group's styling shares the `title` group with the title text, but only the
+// text and its tag are content: the rest would ship in every titled block's catalog entry.
+SD_Ai_Test::group( 'tiers/title' );
+
+$title_names = array( 'title', 'widget_title_tag', 'widget_title_color_class', 'widget_title_mt_class' );
+SD_Ai_Test::same( 'title text is content', 'content', SchemaTransformer::tier_of( 'title', array( 'group' => 'title' ), $title_names ) );
+SD_Ai_Test::same( 'title tag is content', 'content', SchemaTransformer::tier_of( 'widget_title_tag', array( 'group' => 'title' ), $title_names ) );
+SD_Ai_Test::same( 'title color is style', 'style', SchemaTransformer::tier_of( 'widget_title_color_class', array( 'group' => 'title' ), $title_names ) );
+SD_Ai_Test::same( 'title margin is style', 'style', SchemaTransformer::tier_of( 'widget_title_mt_class', array( 'group' => 'title' ), $title_names ) );
+
 SD_Ai_Test::group( 'catalog' );
 
 $catalog = Catalog::catalog();

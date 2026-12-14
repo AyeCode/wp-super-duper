@@ -109,6 +109,10 @@ $_SERVER['HTTP_HOST']      = $_SERVER['HTTP_HOST'] ?? 'localhost';
 $_SERVER['REQUEST_URI']    = $_SERVER['REQUEST_URI'] ?? '/';
 $_SERVER['REQUEST_METHOD'] = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
+// The AI routes are REST only, and a block built on a visitor's page drops the
+// editor options (ai-html, ai-hint) these tests read.
+define( 'REST_REQUEST', true );
+
 require_once $wp_load;
 
 // Registry::boot() runs on widgets_init, which a CLI load does not reach.

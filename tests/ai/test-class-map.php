@@ -89,14 +89,15 @@ foreach ( $cases as $case ) {
 	);
 }
 
-// An lg-only responsive column must keep its breakpoint: col_lg "6" with no base
-// col renders col-lg-6, not col-6 (which would widen it to every breakpoint).
+// A desktop value set on its own is the value for every screen, so it prints without
+// its breakpoint: someone who wants one width everywhere sets it once. The -lg- class
+// appears once a smaller screen has a value of its own.
 $col_lg_only = explode( ' ', Utils::build_aui_class( array( 'container' => 'col', 'col_lg' => '6' ) ) );
-SD_Ai_Test::ok( 'col_lg-only keeps -lg- breakpoint', in_array( 'col-lg-6', $col_lg_only, true ), implode( ' ', $col_lg_only ) );
-SD_Ai_Test::ok( 'col_lg-only does not collapse to col-6', ! in_array( 'col-6', $col_lg_only, true ) );
+SD_Ai_Test::ok( 'col_lg alone applies to every screen', in_array( 'col-6', $col_lg_only, true ), implode( ' ', $col_lg_only ) );
+SD_Ai_Test::ok( 'col_lg alone prints no -lg- class', ! in_array( 'col-lg-6', $col_lg_only, true ) );
 
 $col_base_lg = explode( ' ', Utils::build_aui_class( array( 'col' => '4', 'col_lg' => '6' ) ) );
 SD_Ai_Test::ok( 'col + col_lg both present', in_array( 'col-4', $col_base_lg, true ) && in_array( 'col-lg-6', $col_base_lg, true ), implode( ' ', $col_base_lg ) );
 
 $rc_lg = explode( ' ', Utils::build_aui_class( array( 'row_cols_lg' => '3' ) ) );
-SD_Ai_Test::ok( 'row_cols_lg-only keeps -lg- breakpoint', in_array( 'row-cols-lg-3', $rc_lg, true ), implode( ' ', $rc_lg ) );
+SD_Ai_Test::ok( 'row_cols_lg alone applies to every screen', in_array( 'row-cols-3', $rc_lg, true ), implode( ' ', $rc_lg ) );

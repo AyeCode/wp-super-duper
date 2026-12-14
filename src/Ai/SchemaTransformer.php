@@ -11,7 +11,7 @@ use AyeCode\SuperDuper\Utils;
  * Native means: attribute keys and values are exactly what the registered block
  * accepts, because the consumer inserts with Gutenberg `createBlock()`, which
  * matches attributes against the block's registered definitions and silently
- * drops anything else. So this transformer does NOT compress — no responsive
+ * drops anything else. So this transformer does NOT compress: no responsive
  * collapse, no enum normalization. It keeps values authentic and instead cuts
  * size by tiering: every attribute is `content`, `style`, or dropped, and the
  * catalog ships content-tier only.
@@ -21,7 +21,7 @@ use AyeCode\SuperDuper\Utils;
 class SchemaTransformer {
 
 	/**
-	 * Attribute names dropped wholesale — editor/runtime plumbing an AI must
+	 * Attribute names dropped wholesale: editor/runtime plumbing an AI must
 	 * never emit, image internals (the AI uses the URL path only), and the
 	 * visibility/animation features held back for a later phase.
 	 */
@@ -163,7 +163,7 @@ class SchemaTransformer {
 
 			case 'checkbox':
 				// Checkboxes are string '' / '1' (or the registered on-value), never
-				// boolean — a boolean would be coerced to true/false the block rejects.
+				// boolean: a boolean would be coerced to true/false the block rejects.
 				$on                    = isset( $arg['value'] ) && '' !== (string) $arg['value'] ? (string) $arg['value'] : '1';
 				$schema['json_type']   = 'string';
 				$schema['enum']        = array( '', $on );
@@ -222,7 +222,7 @@ class SchemaTransformer {
 			$schema['description'] = (string) $arg['ai-desc'];
 		}
 
-		// A placeholder that documents a format (not a sentence) — e.g. a URL example.
+		// A placeholder that documents a format (not a sentence), e.g. a URL example.
 		if ( ! empty( $arg['placeholder'] ) && ! self::looks_like_sentence( $arg['placeholder'] ) ) {
 			$schema['hint'] = (string) $arg['placeholder'];
 		}
@@ -259,6 +259,13 @@ class SchemaTransformer {
 
 		if ( in_array( $name, self::CONTENT_NAMES, true ) ) {
 			return 'content';
+		}
+
+		// The title's own styling (size, color, spacing) is style; only its text and tag
+		// are content. It shares the `title` group, and on a block with a title it was
+		// most of that block's catalog entry.
+		if ( 0 === strpos( $name, 'widget_title_' ) && 'widget_title_tag' !== $name ) {
+			return 'style';
 		}
 
 		$group = $arg['group'] ?? '';

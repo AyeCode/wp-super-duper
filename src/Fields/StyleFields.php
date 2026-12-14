@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class StyleFields {
 
 	// -------------------------------------------------------------------------
-	// Border — single-field methods
+	// Border: single-field methods
 	// -------------------------------------------------------------------------
 
 	/**
@@ -769,7 +769,7 @@ final class StyleFields {
 		$ow_gradient = array_key_exists( 'gradient', $field_overwrites )
 			? ( false === $field_overwrites['gradient'] ? false : array_merge( $overwrite, (array) $field_overwrites['gradient'] ) )
 			: $overwrite;
-		// on_text defaults to following gradient — disabling gradient also disables on_text unless explicitly set.
+		// on_text defaults to following gradient: disabling gradient also disables on_text unless explicitly set.
 		$ow_on_text  = array_key_exists( 'on_text', $field_overwrites )
 			? ( false === $field_overwrites['on_text']  ? false : array_merge( $overwrite, (array) $field_overwrites['on_text'] ) )
 			: $ow_gradient;

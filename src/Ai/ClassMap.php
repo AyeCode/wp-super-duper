@@ -7,8 +7,8 @@ use AyeCode\SuperDuper\Utils;
 /**
  * The single source of truth for how block attributes become Bootstrap classes.
  *
- * This is a deliberate mirror of Utils::build_aui_class() — the render code that
- * turns attribute values into CSS classes — read in reverse. The converter
+ * This is a deliberate mirror of Utils::build_aui_class(), the render code that
+ * turns attribute values into CSS classes, read in reverse. The converter
  * (HTML → blocks) needs to know, for every styling attribute, exactly which
  * class a value produces, and build_aui_class is where that truth lives. Any
  * divergence here would make the AI schema advertise a class mapping the front
@@ -20,7 +20,7 @@ use AyeCode\SuperDuper\Utils;
  *
  *  - Token attrs (`mt`, `bg`, `col_md`): the stored value is a token and the
  *    class is `prefix + value` (`mt` "3" → `mt-3`, `bg` "primary" → `bg-primary`).
- *    The prefix is not guessable — margin-right renders `me-`, not `mr-` — so it
+ *    The prefix is not guessable (margin-right renders `me-`, not `mr-`), so it
  *    is enumerated in PREFIXES.
  *  - Literal attrs (`text_align`, `display`, `shadow`): the stored value already
  *    IS the class (`text-center`, `d-none`, `shadow-lg`). These come from
@@ -119,8 +119,8 @@ class ClassMap {
 
 	/**
 	 * Attribute names whose select-enum values are literal utility classes
-	 * (value === class). Derived from Utils::get_class_build_keys() — expanding
-	 * the `-MTD` responsive markers into base/_md/_lg — plus the text_align and
+	 * (value === class). Derived from Utils::get_class_build_keys() (expanding
+	 * the `-MTD` responsive markers into base/_md/_lg), plus the text_align and
 	 * display families that build_aui_class emits outside that list. Non-class
 	 * plumbing keys are removed.
 	 *

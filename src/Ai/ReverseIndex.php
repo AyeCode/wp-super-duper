@@ -8,8 +8,8 @@ namespace AyeCode\SuperDuper\Ai;
  * Given a block's raw `get_arguments()`, this builds the reverse of
  * build_aui_class: a `class string → [attribute => value]` map, so the converter
  * can turn a Bootstrap class on an HTML element back into the native attribute
- * that produces it. The map is derived entirely from the block's own schema —
- * enum option keys combined with ClassMap's prefix table and exception list — so
+ * that produces it. The map is derived entirely from the block's own schema
+ * (enum option keys combined with ClassMap's prefix table and exception list), so
  * a block that registers a new styling field is covered with no change here.
  *
  * It also resolves, by field presence rather than by hardcoded block id, the
@@ -128,8 +128,8 @@ class ReverseIndex {
 	}
 
 	/**
-	 * The neutral value for a select attribute — the option that renders no
-	 * class — preferring an empty string, then "0". Null when neither exists.
+	 * The neutral value for a select attribute, the option that renders no
+	 * class, preferring an empty string, then "0". Null when neither exists.
 	 *
 	 * @param string $name
 	 * @return string|null
@@ -209,7 +209,7 @@ class ReverseIndex {
 	}
 
 	/**
-	 * The block's icon attribute — the first field flagged as an icon picker —
+	 * The block's icon attribute (the first field flagged as an icon picker)
 	 * or null if it has none.
 	 *
 	 * @return string|null

@@ -227,12 +227,12 @@ The `post_meta_keys`, `user_meta_keys` and `term_meta_keys` option sources apply
 
 ## REST
 
-Both need `edit_posts`. An option source can require a different capability through `register_source()`.
+All three need `edit_posts`. The preview returns HTML, so its path is under `/render/` with the other fragment routes. An option source can require a different capability through `register_source()`.
 
 ```
 GET  /ayecode/v3/dynamic-data                              groups, tags and modifiers, without callbacks
 GET  /ayecode/v3/dynamic-data/options/{source}?post_type=  array of { value, label }
-POST /ayecode/v3/dynamic-data/preview { text, post_id }    { html } rendered as the frontend would
+POST /ayecode/v3/render/dynamic-data-preview { text, post_id }   { html } rendered as the frontend would
 ```
 
 Preview with a `post_id` needs `edit_post` on that post, since it prints the post's data. Without one, post tags render empty (or their fallback).

@@ -20,7 +20,7 @@ class Utils {
 	 * Output the package version as a meta tag in the head.
 	 *
 	 * Static so Loader can register it at plugins_loaded, independent of whether
-	 * any block is ever instantiated — on the lazy path a block constructor runs
+	 * any block is ever instantiated: on the lazy path a block constructor runs
 	 * during the_content, long after wp_head has fired.
 	 */
 	public static function generator(): void {
@@ -1359,12 +1359,14 @@ class Utils {
 					continue;
 				}
 
-				$keys[ $field['htmlvar_name'] ] = $field['htmlvar_name'] . ' ( ' . __( $field['admin_title'], 'geodirectory' ) . ' )';
+				// Labels leave here as plain text: the editor prints them as text nodes, so
+				// tags are stripped and nothing is entity-encoded, which would show twice.
+				$keys[ $field['htmlvar_name'] ] = $field['htmlvar_name'] . ' ( ' . wp_strip_all_tags( (string) $field['admin_title'] ) . ' )';
 
 				if ( $field['htmlvar_name'] == 'address' && ( $address_fields = geodir_post_meta_address_fields( '' ) ) ) {
 					foreach ( $address_fields as $_field => $args ) {
 						if ( $_field != 'map_directions' && $_field != 'street' ) {
-							$keys[ $_field ] = $_field . ' ( ' . $args['frontend_title'] . ' )';
+							$keys[ $_field ] = $_field . ' ( ' . wp_strip_all_tags( (string) $args['frontend_title'] ) . ' )';
 						}
 					}
 				}
@@ -1643,7 +1645,7 @@ class Utils {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Filter callback on `render_block` — applies block visibility conditions.
+	 * Filter callback on `render_block`: applies block visibility conditions.
 	 *
 	 * @param string   $block_content The rendered block content.
 	 * @param array    $block         The parsed block array.
@@ -1773,7 +1775,7 @@ class Utils {
 	}
 
 	/**
-	 * Filter callback on `sd_block_check_rule` — evaluates a single rule.
+	 * Filter callback on `sd_block_check_rule`: evaluates a single rule.
 	 *
 	 * @param bool  $match Current match state.
 	 * @param array $rule  Single rule array with 'type' key.
@@ -2311,7 +2313,7 @@ class Utils {
 	/**
 	 * Build a shortcode string from a tag name, attributes array, and optional content.
 	 *
-	 * @param string $name    Shortcode tag name (or full "[tag …]" string — slug is extracted).
+	 * @param string $name    Shortcode tag name (or full "[tag …]" string, slug is extracted).
 	 * @param array  $args    Attribute key/value pairs.
 	 * @param string $content Content to wrap between opening and closing tags.
 	 * @return string The compiled shortcode string, or '' if $name is empty.

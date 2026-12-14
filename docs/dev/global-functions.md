@@ -219,6 +219,15 @@ Settings that produce classes: the responsive margin and padding keys (`mt`, `mb
 `rounded_size`, `bg` (the named colors), `bg_image_fixed`, `ratio`, `absolute_position`,
 `hover_animations` and `hover_icon_animation`.
 
+A desktop value set on its own applies to every screen. For the settings that come as a
+mobile, tablet (`_md`) and desktop (`_lg`) trio (margins, padding, `col`, `row_cols`,
+`rounded_size`, `text_align`, `display`), the `_lg` value prints without its breakpoint when
+the mobile and tablet values are both empty: `col_lg` 6 alone prints `col-6`, not `col-lg-6`.
+The editor opens on the desktop value, so someone who wants one value everywhere sets it once
+there. The breakpoint class is printed as soon as a smaller screen has a value: `col` 12 with
+`col_lg` 6 prints `col-12 col-lg-6`. A block that wants a value on desktop only sets the
+smaller screens too.
+
 Each class is built from a value passed through `sanitize_html_class()`, so the string is safe
 in a class attribute as it is. `sd_build_aui_class_attr()` adds the attribute itself, merges
 your extra classes and handles the empty case.

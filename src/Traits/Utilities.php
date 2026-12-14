@@ -239,7 +239,7 @@ trait Utilities {
 	 * to widget HTML output will see no change in behaviour.
 	 *
 	 * @param array $rules An array of CSS rules (selector suffix → declarations).
-	 * @return string Always empty — styles are enqueued, not returned.
+	 * @return string Always empty: styles are enqueued, not returned.
 	 */
 	public function get_instance_style( $rules = array() ) {
 		if ( empty( $rules ) ) {

@@ -24,7 +24,7 @@ their native language than in an attribute dialect they have never seen.
 | [`GET /ai/schemas`](#schemas) | The **full** attribute schema (content + style) for chosen blocks. Used for single-block editing. |
 | [`GET /ai/vocabulary`](#vocabulary) | The authoring rules + custom-element list a model needs to emit convertible HTML. |
 | [`POST /ai/convert`](#convert) | Convert a Bootstrap 5.3 HTML fragment into a native block tree, with a loss report. |
-| [`POST /ai/render`](#render) | Dev-gated: render a native tree to front-end HTML for the fidelity harness. |
+| [`POST /render/ai-blocks`](#render) | Dev-gated: render a native tree to front-end HTML for the fidelity harness. |
 
 > **`/validate` is still absent.** `createBlock` cannot produce an invalid block (unknown names
 > and undeclared attributes are dropped, values coerced), so no server-side validator is needed
@@ -668,7 +668,10 @@ attribute with no recoverable source class is dropped and noted.
 ---
 
 <a id="render"></a>
-## `POST /ai/render` (dev-gated)
+## `POST /render/ai-blocks` (dev-gated)
+
+The full path is `ayecode/v3/render/ai-blocks`. It returns HTML, so it sits under `/render/` with
+the other fragment routes and not under `/ai/` with the data routes above.
 
 Renders a native tree to front-end HTML, returning `{ "html": "…" }` — the output of a converted
 tree without a browser, for the fidelity harness. SuperDuper blocks are not registered as

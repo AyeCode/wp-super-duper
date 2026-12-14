@@ -68,7 +68,7 @@ Consequences that shape everything here:
 | `/ai/schemas?blocks=…` | GET | ✅ Live (native) | Per-block full native schema (content + style tiers), for the single-block edit "wand". |
 | `/ai/vocabulary` | GET | ✅ Live | Authoring rules + custom-element list for the HTML-first prompt. |
 | `/ai/convert` | POST | ✅ Live | HTML → native block tree + loss report (the HTML-first pivot). |
-| `/ai/render` | POST | ✅ Live (dev-gated) | Native tree → front-end HTML, for the fidelity harness. |
+| `/render/ai-blocks` | POST | ✅ Live (dev-gated) | Native tree → front-end HTML, for the fidelity harness. |
 | `/ai/validate` | POST | ⏸ Deferred (quality phase) | — |
 
 ### Test (replace with your app password)

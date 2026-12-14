@@ -8,7 +8,7 @@ namespace AyeCode\SuperDuper;
  * Holds the per-request "have we already done this" flags that used to live in
  * global variables. They are static rather than instance properties because the
  * guards must be shared across every block instance, and across both SuperDuper
- * and SuperDuperWidget — a static declared inside a trait would be per-using-class
+ * and SuperDuperWidget: a static declared inside a trait would be per-using-class
  * and would fire twice.
  *
  * @version 3.0.10-beta

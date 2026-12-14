@@ -28,13 +28,13 @@ class Loader {
 	public function __construct() {
 		$includes = SUPER_DUPER_INCLUDES_PATH;
 
-		// Core helper functions (build_aui_class, build_aui_styles, etc.) — cannot be autoloaded.
+		// Core helper functions (build_aui_class, build_aui_styles, etc.). They cannot be autoloaded.
 		if ( ! function_exists( 'sd_build_aui_class' ) ) {
 			require_once $includes . 'functions.php';
 			require_once $includes . 'helpers.php';
 		}
 
-		// Deprecated sd_get_* field shims — loaded separately so the core utilities
+		// Deprecated sd_get_* field shims, loaded separately so the core utilities
 		// are always available even when a consuming plugin has already loaded these.
 		if ( ! function_exists( 'sd_get_margin_input' ) ) {
 			require_once $includes . 'functions-deprecated.php';
@@ -73,6 +73,10 @@ class Loader {
 		// request this is two hook registrations and the classes are never loaded.
 		add_action( 'wp_abilities_api_categories_init', [ 'AyeCode\\SuperDuper\\Abilities\\Bridge', 'register_categories' ] );
 		add_action( 'wp_abilities_api_init', [ 'AyeCode\\SuperDuper\\Abilities\\Bridge', 'register_abilities' ] );
+
+		// Super Duper's own routes as abilities. A callable array, so the class loads
+		// only when the bridge asks for the maps.
+		add_filter( 'ayecode_abilities_map', [ 'AyeCode\\SuperDuper\\Abilities\\Map', 'add_map' ] );
 
 		// Registered here rather than from a block constructor. On the lazy frontend path
 		// a constructor does not run until a shortcode renders during the_content, by which

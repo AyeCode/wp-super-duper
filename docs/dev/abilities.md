@@ -145,6 +145,24 @@ Say why in the class docblock, so the decision is in one file:
 
 ---
 
+## Super Duper's own abilities
+
+Super Duper follows the same rule for the routes it registers. Its map is
+`src/Abilities/Map.php`, category `super-duper`:
+
+| Ability | Route | Effect |
+|---|---|---|
+| `super-duper/blocks-list` | `GET /ayecode/v3/blocks` | read |
+| `super-duper/blocks-get` | `GET /ayecode/v3/blocks/{slug}` | read |
+| `super-duper/ai-catalog` | `GET /ayecode/v3/ai/catalog` | read |
+| `super-duper/ai-schemas` | `GET /ayecode/v3/ai/schemas` | read |
+| `super-duper/ai-vocabulary` | `GET /ayecode/v3/ai/vocabulary` | read |
+| `super-duper/ai-convert` | `POST /ayecode/v3/ai/convert` | write |
+
+`ai-convert` saves nothing. It is a `write` only because a `read` must be a `GET`.
+The routes left out, and why, are in the class docblock. The `ayecode_sd_abilities`
+filter removes an entry a site should not offer.
+
 ## What a route needs
 
 An ability is only as good as the route's `args`.

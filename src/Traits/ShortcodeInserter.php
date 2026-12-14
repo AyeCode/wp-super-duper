@@ -106,7 +106,7 @@ trait ShortcodeInserter {
 	public static function get_widget_settings() {
 		check_ajax_referer( 'super_duper_output_shortcode', '_ajax_nonce' ); // Nonce check for security
 
-		// A valid nonce is not authorisation — form() renders a widget's admin settings.
+		// A valid nonce is not authorisation: form() renders a widget's admin settings.
 		if ( ! current_user_can( 'edit_posts' ) ) {
 			wp_die( -1, 403 );
 		}
@@ -203,7 +203,7 @@ trait ShortcodeInserter {
 		</style>
 		<?php
 		if ( class_exists( 'SiteOrigin_Panels' ) ) {
-			// Use wp_add_inline_script() — hooked at wp_footer priority 10,
+			// Use wp_add_inline_script(), hooked at wp_footer priority 10,
 			// before wp_print_footer_scripts() fires at priority 20.
 			wp_add_inline_script( 'jquery', self::siteorigin_js() );
 		}

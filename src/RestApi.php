@@ -38,6 +38,7 @@ class RestApi {
 						'required'          => false,
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_text_field',
+						'validate_callback' => 'rest_validate_request_arg',
 						'description'       => __( 'Filter blocks by textdomain.', 'ayecode-connect' ),
 					),
 				),
@@ -54,7 +55,10 @@ class RestApi {
 				'args'                => array(
 					'slug' => array(
 						'required'          => true,
+						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_key',
+						'validate_callback' => 'rest_validate_request_arg',
+						'description'       => __( 'The block base ID, e.g. bs_heading.', 'ayecode-connect' ),
 					),
 				),
 			)
@@ -73,6 +77,7 @@ class RestApi {
 						'required'          => true,
 						'type'              => 'string',
 						'sanitize_callback' => 'esc_url_raw',
+						'validate_callback' => 'rest_validate_request_arg',
 						'description'       => __( 'The YouTube or Vimeo address of the video.', 'ayecode-connect' ),
 					],
 				],

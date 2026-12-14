@@ -21,7 +21,7 @@ $contrib = wp_insert_user(
 
 $preview = static function ( int $user_id, array $body ) {
 	wp_set_current_user( $user_id );
-	$request = new WP_REST_Request( 'POST', '/ayecode/v3/dynamic-data/preview' );
+	$request = new WP_REST_Request( 'POST', '/ayecode/v3/render/dynamic-data-preview' );
 	$request->set_body_params( $body );
 	return rest_do_request( $request );
 };

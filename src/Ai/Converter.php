@@ -24,7 +24,7 @@ use AyeCode\SuperDuper\Registry;
  * bs_text), or an unmappable element (descended into if it has children, else
  * dropped). Classes are turned back into attributes through ReverseIndex; anything
  * left over lands in `css_class` so nothing styling is ever silently lost. Every
- * loss — dropped elements, spilled classes, inline styles, ignored children — is
+ * loss (dropped elements, spilled classes, inline styles, ignored children) is
  * recorded in the report the consumer surfaces to the user.
  *
  * See docs/dev/ai-api.md for the request/response contract.
@@ -47,7 +47,7 @@ class Converter {
 	);
 
 	/**
-	 * Attributes whose element_require is an editor-form visibility rule only —
+	 * Attributes whose element_require is an editor-form visibility rule only:
 	 * build_aui_class renders them regardless of the condition. The border radius
 	 * family is gated behind a visible border in the editor UI, but the radius
 	 * class is emitted independent of border, so an unmet require must NOT spill it
@@ -282,7 +282,7 @@ class Converter {
 		foreach ( $nodes as $node ) {
 			if ( ! $node instanceof \DOMElement ) {
 				// A loose text node directly inside a container (mock-browser chrome
-				// copy, stray labels) has no element home — wrap it in a text block
+				// copy, stray labels) has no element home: wrap it in a text block
 				// so its copy is not silently lost.
 				if ( $node instanceof \DOMText && '' !== $this->text_fallback && '' !== trim( $node->textContent ) ) {
 					$blocks[] = $this->build_text_node( trim( $node->textContent ) );
@@ -310,8 +310,8 @@ class Converter {
 
 			$resolution = $this->resolve( $node, $tag );
 
-			// An icon chip — a coloured/rounded wrapper whose only content is an
-			// icon — becomes a single icon-box with populated controls, whether the
+			// An icon chip (a coloured/rounded wrapper whose only content is an
+			// icon) becomes a single icon-box with populated controls, whether the
 			// wrapper is a claimed <div> or an unmapped inline element.
 			if ( $this->is_icon_chip( $node, $tag ) ) {
 				$blocks[] = $this->build_icon_chip( $node );
@@ -470,13 +470,13 @@ class Converter {
 
 		$text = $idx->text_attr();
 		if ( null !== $text && 'img' !== $tag ) {
-			// Always pin the text attribute — an empty value included — so the
+			// Always pin the text attribute (an empty value included) so the
 			// block does not fall back to its placeholder copy ("Add Your Text").
 			$attrs[ $text['name'] ] = $text['html'] ? $this->inner_html( $node ) : trim( $node->textContent );
 		}
 
 		// A leaf that captures no children as content (a <form> mapped to the
-		// contact block, which renders its own fields) drops them — reported, not
+		// contact block, which renders its own fields) drops them, reported, not
 		// silent, so the loss is visible.
 		if ( null === $text && null === $icon_attr && self::has_element_children( $node ) ) {
 			$this->note( sprintf( 'Dropped the hand-built markup inside <%s>; the block renders its own interior.', $tag ) );
@@ -488,7 +488,7 @@ class Converter {
 	/**
 	 * Split a button's Bootstrap variant classes into the block's link fields:
 	 * `btn-{v}` / `btn-outline-{v}` → link_bg, `btn-lg`/`btn-sm` → link_size,
-	 * `rounded-pill` → rounded_size. The bare `btn` is dropped — the block emits
+	 * `rounded-pill` → rounded_size. The bare `btn` is dropped: the block emits
 	 * it from its link type. Unrecognized classes are returned for normal
 	 * consumption.
 	 *
@@ -531,7 +531,7 @@ class Converter {
 	 * Split a badge's Bootstrap classes into the badge block's fields:
 	 * `rounded-pill` → badge_style, the bare `small` → font_size fs-sm (the block
 	 * has no font_case field, so text-uppercase spills). The bare `badge` is
-	 * dropped — the block emits it. bg-* / text-* / fs-* fall through to normal
+	 * dropped: the block emits it. bg-* / text-* / fs-* fall through to normal
 	 * consumption (badge_bg / text_color / font_size via the reverse index).
 	 *
 	 * @param string[]     $classes
@@ -577,13 +577,13 @@ class Converter {
 		$classes = self::classes_of( $node );
 
 		// Repair invalid flex `gap-*` on a `.row` before role inference strips the
-		// `row` marker — the rewrite depends on seeing it.
+		// `row` marker: the rewrite depends on seeing it.
 		$classes = $this->repair_row_gap( $classes );
 
 		list( $role, $role_value, $used ) = $this->infer_role( $classes, $idx );
 		if ( $idx->has_attribute( 'container' ) ) {
-			// Pin the container role explicitly — an empty value for a plain
-			// wrapper — so it never falls back to the "container" default, which
+			// Pin the container role explicitly (an empty value for a plain
+			// wrapper) so it never falls back to the "container" default, which
 			// would inject a max-width the design never asked for.
 			$attrs['container'] = $role_value ?? '';
 		}
@@ -601,7 +601,7 @@ class Converter {
 		$block           = $this->finish( $base_id, $attrs, $sources );
 		$block['__role'] = $role;
 
-		// A media object — an icon chip beside a heading/paragraph/label caption —
+		// A media object (an icon chip beside a heading/paragraph/label caption)
 		// folds into a single icon-box carrying the icon, title and description,
 		// rather than leaving a chip block next to stranded copy. Any trailing
 		// content (a feature list, a CTA) after the caption is preserved: the folded
@@ -628,7 +628,7 @@ class Converter {
 	/**
 	 * Build a core WordPress block from a synthetic vocabulary element
 	 * (<bs-post-content> → core/post-content). A dynamic block with no
-	 * attributes to author and no interior — any children are ignored and noted.
+	 * attributes to author and no interior: any children are ignored and noted.
 	 *
 	 * @param \DOMElement $node
 	 * @param string      $block_name The core block name.
@@ -636,7 +636,7 @@ class Converter {
 	 */
 	private function build_core( \DOMElement $node, string $block_name ): array {
 		if ( self::has_element_children( $node ) || '' !== trim( $node->textContent ) ) {
-			$this->note( sprintf( 'Ignored contents of <%s> — it renders the dynamic post body itself.', strtolower( $node->tagName ) ) );
+			$this->note( sprintf( 'Ignored contents of <%s>: it renders the dynamic post body itself.', strtolower( $node->tagName ) ) );
 		}
 
 		return array(
@@ -650,7 +650,7 @@ class Converter {
 	 * Build a custom-element block: HTML attributes map to same-named block
 	 * attributes (validated), classes are consumed. A leaf widget ignores any
 	 * children (it renders its own interior); a container widget (a block whose
-	 * `nested-block` is set — navbar, nav, accordion, tabs, modal, offcanvas)
+	 * `nested-block` is set: navbar, nav, accordion, tabs, modal, offcanvas)
 	 * recurses, converting its child custom/core elements into inner blocks.
 	 *
 	 * @param \DOMElement $node
@@ -737,7 +737,7 @@ class Converter {
 			}
 
 			if ( null !== $allowed && ! in_array( $resolution['base_id'], $allowed, true ) ) {
-				$this->note( sprintf( 'Ignored child <%s> — not allowed inside <%s>.', $child_tag, $parent_tag ) );
+				$this->note( sprintf( 'Ignored child <%s>: not allowed inside <%s>.', $child_tag, $parent_tag ) );
 				continue;
 			}
 
@@ -772,7 +772,7 @@ class Converter {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Whether an element is an icon + text item — the icon-box idiom — rather
+	 * Whether an element is an icon + text item (the icon-box idiom) rather
 	 * than a real container: it holds a Font Awesome icon and visible text, and
 	 * everything inside it is inline (no headings, images or nested blocks that
 	 * would convert on their own).
@@ -803,7 +803,7 @@ class Converter {
 			if ( 'a' === $dtag ) {
 				++$anchors;
 				// The single permitted link must be a plain (unclaimed) link wrapping
-				// the icon — one linked item. A claimed link (a.btn → bs_button) is
+				// the icon: one linked item. A claimed link (a.btn → bs_button) is
 				// its own block and outranks the composite, so it is never a wrapper.
 				if ( $anchors > 1
 					|| null !== $this->resolve( $descendant, 'a' )
@@ -817,7 +817,7 @@ class Converter {
 			}
 		}
 
-		// A single icon + label — not a multi-run inline row (a trust line with
+		// A single icon + label, not a multi-run inline row (a trust line with
 		// bullet-separated spans, a justify-between assurance strip). More than one
 		// text-bearing child element means several distinct label units, which belong
 		// in their own blocks rather than fused into one title. Only the bare icon
@@ -1001,7 +1001,7 @@ class Converter {
 
 	/**
 	 * Detect the media-object pattern inside a container: an icon chip (or bare
-	 * icon) as the first child, followed by a pure heading/paragraph text stack —
+	 * icon) as the first child, followed by a pure heading/paragraph text stack,
 	 * either as direct siblings ([chip][h][p]) or wrapped in one element
 	 * ([chip][div > h + p]). Returns the parts to fold, or null when the shape is
 	 * anything else (the guardrail: a card with a button, link, image, or a
@@ -1020,7 +1020,7 @@ class Converter {
 			return null;
 		}
 
-		// The icon leads the row ([chip][copy]) — a chip wrapper or a bare Font
+		// The icon leads the row ([chip][copy]): a chip wrapper or a bare Font
 		// Awesome icon. A trailing icon is only recognized for the narrow
 		// "name + verified badge" pattern: a single heading/label copy element
 		// followed by a bare decorative <i>, so ordinary [copy][chip] cards are not
@@ -1054,7 +1054,7 @@ class Converter {
 		if ( 1 === count( $rest )
 			&& in_array( strtolower( $rest[0]->tagName ), array( 'div', 'span' ), true )
 			&& self::has_block_children( $rest[0] ) ) {
-			// A wrapper groups the copy — a div or span holding block children (a
+			// A wrapper groups the copy: a div or span holding block children (a
 			// heading/paragraph, or two <div> caption rows). Its whole content must
 			// be foldable copy; a div/span carrying only inline content is itself a
 			// caption line and is left in the stack.
@@ -1079,7 +1079,7 @@ class Converter {
 		//
 		// In the sibling form, the run is contiguous from the icon: the first
 		// non-caption element (a list, a CTA, an image, a second heading/paragraph)
-		// ends the run and stays as a following sibling — the caption still folds so
+		// ends the run and stays as a following sibling: the caption still folds so
 		// nothing is stranded, and nothing beyond it is swallowed. In the wrapper
 		// form the entire wrapper must be caption, or the fold is abandoned.
 		$line_tags        = array( 'span', 'small', 'strong', 'b', 'em', 'div' );
@@ -1224,8 +1224,8 @@ class Converter {
 
 	/**
 	 * Map the stack's text-* alignment (from the wrapper, else the heading) onto
-	 * all three of the icon-box's alignment families — icon/title/desc, at each
-	 * breakpoint — so the folded card keeps its authored alignment instead of the
+	 * all three of the icon-box's alignment families (icon/title/desc, at each
+	 * breakpoint) so the folded card keeps its authored alignment instead of the
 	 * block's centred default.
 	 *
 	 * @param array        $media
@@ -1248,7 +1248,7 @@ class Converter {
 			if ( preg_match( '/-(md|lg)-/', $class, $bp ) ) {
 				$suffix = '_' . $bp[1];
 			} elseif ( preg_match( '/-(sm|xl|xxl)-/', $class ) ) {
-				$spill[] = $class; // No sm/xl/xxl attribute — keep verbatim.
+				$spill[] = $class; // No sm/xl/xxl attribute: keep verbatim.
 				continue;
 			}
 			$applied = false;
@@ -1348,7 +1348,7 @@ class Converter {
 				$attrs[ $prefix . '_font_case' ] = $class;
 			} elseif ( preg_match( '/^mb-(\d+)$/', $class, $m ) && $idx->has_attribute( $prefix . '_pb' ) && $idx->is_valid_value( $prefix . '_pb', $m[1] ) ) {
 				// An explicit bottom margin (including mb-0) maps to the part's
-				// padding-bottom, so blank ≠ zero — the block's default gap is not
+				// padding-bottom, so blank ≠ zero: the block's default gap is not
 				// injected over an explicit zero.
 				$attrs[ $prefix . '_pb' ] = $m[1];
 			} else {
@@ -1377,7 +1377,7 @@ class Converter {
 		}
 
 		// A wrapping link becomes a custom URL; otherwise the link type MUST be
-		// set to "none" — the block default is "home", which would silently link
+		// set to "none": the block default is "home", which would silently link
 		// every converted item to the site homepage.
 		$link = $node->getElementsByTagName( 'a' );
 		$href = $link->length ? trim( $link->item( 0 )->getAttribute( 'href' ) ) : '';
@@ -1389,7 +1389,7 @@ class Converter {
 			$this->maybe_set( $attrs, $idx, 'type', 'none' );
 		}
 
-		// The remaining text of the item is the title (always set — the block
+		// The remaining text of the item is the title (always set: the block
 		// default is placeholder copy). When the copy leads with a bold run
 		// (<strong>Systemic Efficiency:</strong> …), split it: the bold lead
 		// (trailing colon stripped) is the title, the remainder the description, so a
@@ -1419,7 +1419,7 @@ class Converter {
 			}
 		}
 		if ( ! empty( $absorbed ) ) {
-			$this->note( sprintf( 'Absorbed layout utilities "%s" — the icon-box lays out its own icon and copy.', implode( ' ', array_unique( $absorbed ) ) ) );
+			$this->note( sprintf( 'Absorbed layout utilities "%s": the icon-box lays out its own icon and copy.', implode( ' ', array_unique( $absorbed ) ) ) );
 		}
 
 		$sources = array();
@@ -1465,7 +1465,7 @@ class Converter {
 				continue;
 			}
 			if ( preg_match( '/^[mp][tbeslrxy]?-/', $class ) ) {
-				$this->note( sprintf( 'Absorbed icon spacing utility "%s" — the icon block renders its own gap.', $class ) );
+				$this->note( sprintf( 'Absorbed icon spacing utility "%s": the icon block renders its own gap.', $class ) );
 				continue;
 			}
 			$identity[] = $class;
@@ -1499,8 +1499,8 @@ class Converter {
 				$attrs[ $prefix . '_color' ] = $m[1];
 				continue;
 			}
-			// A font-size class — fs-*, h1-h6, display-*, or the bare `small`
-			// (Bootstrap's fs-sm) — that the size enum accepts becomes the size
+			// A font-size class, fs-*, h1-h6, display-*, or the bare `small`
+			// (Bootstrap's fs-sm), that the size enum accepts becomes the size
 			// attribute (the tag drives the element; the class drives the scale).
 			$size = 'small' === $class ? 'fs-sm' : $class;
 			if ( ( preg_match( '/^(fs-|h[1-6]$|display-)/', $class ) || 'small' === $class )
@@ -1593,7 +1593,7 @@ class Converter {
 			}
 
 			// The border-radius family is gated behind a visible border in the editor
-			// form, but build_aui_class emits the radius class regardless — so keep the
+			// form, but build_aui_class emits the radius class regardless, so keep the
 			// attribute even when the border condition is unmet (a rounded-4 card with
 			// border-0 still renders rounded-4), rather than spilling it to css_class.
 			if ( in_array( $name, self::RENDER_INDEPENDENT_ATTRS, true ) ) {
@@ -1614,7 +1614,7 @@ class Converter {
 				continue;
 			}
 
-			// Still unmet — keep the class verbatim in css_class if we can, so the
+			// Still unmet: keep the class verbatim in css_class if we can, so the
 			// design survives even though the block cannot hold it as an attribute.
 			$source = $sources[ $name ] ?? '';
 			unset( $attrs[ $name ] );
@@ -1625,7 +1625,7 @@ class Converter {
 				$this->report['classes_as_attributes'] = max( 0, $this->report['classes_as_attributes'] - $words );
 				$this->report['classes_as_css_class'] += $words;
 			} else {
-				$this->note( sprintf( 'Dropped attribute "%s" — its display condition could not be met.', $name ) );
+				$this->note( sprintf( 'Dropped attribute "%s": its display condition could not be met.', $name ) );
 			}
 		}
 
@@ -1633,7 +1633,7 @@ class Converter {
 
 		// Icon identity classes belong in a block's icon field, never in css_class:
 		// a fa-* token in css_class means a stray icon leaked from a composite. Strip
-		// it here — the universal choke point — so no block ever renders one.
+		// it here, the universal choke point, so no block ever renders one.
 		if ( isset( $attrs['css_class'] ) ) {
 			$kept    = array();
 			$dropped = array();
@@ -1648,7 +1648,7 @@ class Converter {
 				}
 			}
 			if ( ! empty( $dropped ) ) {
-				$this->note( sprintf( 'Dropped stray icon class(es) "%s" from css_class — icon identity belongs in an icon field.', implode( ' ', $dropped ) ) );
+				$this->note( sprintf( 'Dropped stray icon class(es) "%s" from css_class: icon identity belongs in an icon field.', implode( ' ', $dropped ) ) );
 			}
 			if ( empty( $kept ) ) {
 				unset( $attrs['css_class'] );
@@ -1671,7 +1671,7 @@ class Converter {
 	 * block's mb-3, an icon-box's centered alignment and primary background). For
 	 * each styling attribute the source did not set, this pins the neutral enum
 	 * value so the block renders nothing for it. Functional attributes (the HTML
-	 * tag, link type, image mode) are left alone — they carry no utility class.
+	 * tag, link type, image mode) are left alone: they carry no utility class.
 	 *
 	 * @param array        $attrs Modified in place.
 	 * @param ReverseIndex $idx
@@ -1858,7 +1858,7 @@ class Converter {
 		}
 
 		// Mirror the wp-ai-labs client-side rewrite (normalize.js): Bootstrap's gap
-		// scale is 0–5, so only those steps are the utilities that actually exist.
+		// scale is 0-5, so only those steps are the utilities that actually exist.
 		$map = array(
 			'/^gap(-(?:sm|md|lg|xl|xxl))?-([0-5])$/'        => 'g',
 			'/^row-gap(-(?:sm|md|lg|xl|xxl))?-([0-5])$/'    => 'gy',
@@ -1880,7 +1880,7 @@ class Converter {
 				continue;
 			}
 
-			// Drop the source when the target gutter class is already present —
+			// Drop the source when the target gutter class is already present,
 			// originally on the element or produced by an earlier rewrite this pass.
 			$dropped = in_array( $rewritten, $classes, true ) || in_array( $rewritten, $out, true );
 
@@ -2160,7 +2160,7 @@ class Converter {
 			return true;
 		}
 
-		// Transparent text-fill companions of the gradient-text combo — absorbed
+		// Transparent text-fill companions of the gradient-text combo: absorbed
 		// silently only when the combo is present, never reported as loss.
 		if ( $combo && 'transparent' === $value
 			&& in_array( $prop, array( '-webkit-text-fill-color', 'text-fill-color', 'color' ), true ) ) {
@@ -2254,8 +2254,8 @@ class Converter {
 			}
 		}
 
-		// Any column class — bare `col` (matched above) or a breakpoint-only
-		// variant (col-md-6, col-sm-4) — is a column: pin the role so the block
+		// Any column class, bare `col` (matched above) or a breakpoint-only
+		// variant (col-md-6, col-sm-4), is a column: pin the role so the block
 		// knows it is one, even when the markup omits the bare class. The variant
 		// classes still render their own widths (mapped or spilled).
 		foreach ( $classes as $class ) {
@@ -2583,7 +2583,7 @@ class Converter {
 	/**
 	 * Whether a node contains any block-level element descendant (a heading,
 	 * paragraph, div, list or sectioning element). Inline markup (<br>, <strong>,
-	 * <span>, <a>) does not count — a caption carrying only inline content is a
+	 * <span>, <a>) does not count: a caption carrying only inline content is a
 	 * label, not a wrapper grouping separate copy blocks.
 	 *
 	 * @param \DOMElement $node
@@ -2623,7 +2623,7 @@ class Converter {
 	}
 
 	/**
-	 * Whether a class is a chip's internal flex/centering utility — layout the
+	 * Whether a class is a chip's internal flex/centering utility: layout the
 	 * icon-box reproduces itself, so it must not travel to the icon-box wrapper.
 	 *
 	 * @param string $class

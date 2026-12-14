@@ -53,8 +53,11 @@ trait OutputHandler {
 		}
 
 		global $post;
-		if ( isset( $_POST['post_id'] ) && $_POST['post_id'] ) {
-			$post_obj = get_post( absint( $_POST['post_id'] ) );
+		$post_id = isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
+
+		// The preview renders this post's data, so the user must be allowed to read it.
+		if ( $post_id && current_user_can( 'read_post', $post_id ) ) {
+			$post_obj = get_post( $post_id );
 			if ( ! empty( $post_obj ) && empty( $post ) ) {
 				$post = $post_obj;
 			}
@@ -270,7 +273,7 @@ trait OutputHandler {
 	 * @return void
 	 */
 	protected function maybe_enqueue_scripts() {
-		// An AJAX render — the block editor preview, or a page builder's — never reaches
+		// An AJAX render (the block editor preview, or a page builder's) never reaches
 		// wp_footer, so nothing enqueued here would print. Page builder previews that render
 		// a full page are not skipped: the block has to look right in the editor too.
 		if ( isset( self::$sd_scripts_done[ $this->base_id ] ) || wp_doing_ajax() ) {

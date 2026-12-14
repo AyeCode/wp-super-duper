@@ -798,10 +798,10 @@ $a = $r['blocks'][0]['attributes'] ?? array();
 SD_Ai_Test::same( 'combined bg_color', '#1a2b3c', $a['bg_color'] ?? null );
 SD_Ai_Test::same( 'combined text_color_custom', '#ffd166', $a['text_color_custom'] ?? null );
 
-// A block WITHOUT text_color_custom (bs_image) leaves color: in the drop report.
-$r = Converter::convert( '<img src="https://picsum.photos/seed/x/400" style="color: #ffd166">' );
-$b = sd_ai_find_block( $r['blocks'], 'blockstrap/blockstrap-widget-image' )['attributes'] ?? array();
-SD_Ai_Test::ok( 'image gets no text_color_custom', ! isset( $b['text_color_custom'] ) );
+// A block WITHOUT text_color_custom (bs_map) leaves color: in the drop report.
+$r = Converter::convert( '<bs-map style="color: #ffd166"></bs-map>' );
+$b = $r['blocks'][0]['attributes'] ?? array();
+SD_Ai_Test::ok( 'map gets no text_color_custom', ! isset( $b['text_color_custom'] ) );
 SD_Ai_Test::ok( 'unsupported color reported dropped', false !== strpos( wp_json_encode( $r['report']['inline_styles_dropped'] ), 'color' ) );
 
 SD_Ai_Test::group( 'converter/gap-on-row-repair' );

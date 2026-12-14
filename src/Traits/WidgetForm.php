@@ -295,7 +295,7 @@ trait WidgetForm {
                             } else {
                                 jQuery(this).addClass('sd-require-hide');
                             }
-                        } catch(e) { console.log('SD eval error', e); }
+                        } catch(e) { console.error('SD eval error', e); }
                     }
                 });
             }

@@ -575,17 +575,11 @@ class BlockEditorAssets {
                         }
                     }
                     if (block.innerBlocks && block.innerBlocks.length) {
-                        if (block.tmplPartId) {
-                            console.log('Template part ' + block.tmplPartId + ' block ' + block.name + ' (' + block.clientId + ') starts');
-                        }
                         const newInnerBlocks = recoverBlocks(block.innerBlocks)
                         if (newInnerBlocks.some(block => block.recovered)) {
                             block.innerBlocks = newInnerBlocks
                             block.replacedClientId = block.clientId
                             block.recovered = true
-                        }
-                        if (block.tmplPartId) {
-                            console.log('Template part ' + block.tmplPartId + ' block ' + block.name + ' (' + block.clientId + ') ends');
                         }
                     }
                     if (!block.isValid) {
@@ -623,7 +617,6 @@ class BlockEditorAssets {
          * Try to auto-recover OUR blocks if traditional way fails.
          */
         function sd_auto_recover_blocks_fallback(editTmpl) {
-            console.log('sd_auto_recover_blocks_fallback()');
             var $bsRecoverBtn = jQuery(".edit-site-visual-editor__editor-canvas").contents().find('div[class*=" wp-block-blockstrap-"] .block-editor-warning__actions  .block-editor-warning__action .components-button.is-primary').not(":contains('Keep as HTML')");
             if ($bsRecoverBtn.length) {
                 if (jQuery('.edit-site-layout.is-full-canvas').length || jQuery('.edit-site-layout.is-edit-mode').length) {

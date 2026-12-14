@@ -962,7 +962,7 @@ if ( ! function_exists( 'sd_blocks_render_blocks' ) ) {
 
 			// The plugin that registered this shortcode is gone (deactivated or removed).
 			// do_shortcode() would leave the raw [tag ...] text in the page, so drop the
-			// missing wrapper but keep whatever it was wrapping — those children may come
+			// missing wrapper but keep whatever it was wrapping: those children may come
 			// from plugins that are still active.
 			if ( ! shortcode_exists( $parsed_block['attrs']['sd_shortcode'] ) ) {
 				return sd_missing_shortcode_notice( $parsed_block['attrs']['sd_shortcode'] ) . $content;

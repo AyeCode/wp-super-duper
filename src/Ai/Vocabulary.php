@@ -10,7 +10,7 @@ use AyeCode\SuperDuper\Registry;
  * Where the converter reads Bootstrap HTML back into blocks, this describes
  * everything a model must be told to *produce* convertible HTML: the fixed
  * authoring rules (semantic colour tokens, no inline styles, placeholder image
- * service) plus the list of custom elements — the product blocks that have no
+ * service) plus the list of custom elements: the product blocks that have no
  * native HTML equivalent and are addressed by their base_id as a tag
  * (`<gd-map>`). Native HTML needs no vocabulary; only custom elements do.
  *
@@ -50,7 +50,7 @@ class Vocabulary {
 				'tag'         => 'bs-post-content',
 				'attributes'  => array(),
 				'leaf'        => true,
-				'description' => __( 'Dynamic body content of the current post — REQUIRED exactly once in any single-post template\'s content area; never write literal article copy instead.', 'ayecode-connect' ),
+				'description' => __( 'Dynamic body content of the current post. REQUIRED exactly once in any single-post template\'s content area; never write literal article copy instead.', 'ayecode-connect' ),
 			),
 		);
 	}
@@ -63,11 +63,11 @@ class Vocabulary {
 	public static function rules(): array {
 		return array(
 			'Output Bootstrap 5.3 HTML only. No <script>, no <style>, no inline style attributes.',
-			'Use semantic color tokens (bg-body, bg-body-tertiary, *-subtle, *-emphasis, text-body-secondary). Never bg-white, text-dark, or hex colors — they break dark mode.',
+			'Use semantic color tokens (bg-body, bg-body-tertiary, *-subtle, *-emphasis, text-body-secondary). Never bg-white, text-dark, or hex colors: they break dark mode.',
 			'Spacing scale is 0-5 plus py-6/pt-6 style extensions where offered.',
 			'Lay out with the Bootstrap grid: a .container wrapping .row wrapping .col-* columns. A column must sit inside a row.',
 			'For images use <img> with https://picsum.photos/seed/<word>/W/H placeholders and real alt text.',
-			'For product widgets use the custom elements listed below. A leaf element (leaf: true) stays empty — never put content inside it. A non-leaf element (leaf: false) is a container that MUST be filled with its child elements; when it lists "children", use ONLY those tags inside it (e.g. <bs-navbar> holds <bs-navbar-brand> and <bs-nav>, and <bs-nav> holds <bs-nav-item>).',
+			'For product widgets use the custom elements listed below. A leaf element (leaf: true) stays empty: never put content inside it. A non-leaf element (leaf: false) is a container that MUST be filled with its child elements; when it lists "children", use ONLY those tags inside it (e.g. <bs-navbar> holds <bs-navbar-brand> and <bs-nav>, and <bs-nav> holds <bs-nav-item>).',
 		);
 	}
 
