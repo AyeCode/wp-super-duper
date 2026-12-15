@@ -5,7 +5,7 @@
  * ClassMap mirrors Utils::build_aui_class in reverse. These tests pin the
  * non-obvious pieces of that mirror (the logical me-/ms-/pe-/ps- prefixes,
  * responsive infixes) and confirm the class_prefix is stamped onto token
- * attributes in the transformed schema — plus a drift check that a value really
+ * attributes in the transformed schema - plus a drift check that a value really
  * does round-trip to the class build_aui_class emits.
  */
 
@@ -66,8 +66,7 @@ SD_Ai_Test::same( 'bg class_prefix stamped', 'bg-', $attrs['bg']['class_prefix']
 SD_Ai_Test::ok( 'literal attr has no class_prefix', ! isset( $attrs['shadow']['class_prefix'] ) );
 SD_Ai_Test::ok( 'text attr has no class_prefix', ! isset( $attrs['html_tag']['class_prefix'] ) );
 
-// Drift check: a value fed through build_aui_class must produce exactly the
-// class that prefix + value predicts, so the reverse mapping stays honest.
+// Drift check: build_aui_class must yield exactly prefix + value.
 SD_Ai_Test::group( 'class-map/drift' );
 
 $cases = array(

@@ -296,9 +296,7 @@ function sd_get_aui_colors( $types = [], $flatten = false ) {
 }
 
 /**
- * LEGACY WRAPPER
- * Keeps the old function signature alive but routes logic to ColorOptions::aui().
- * Always returns a flat array to maintain backward compatibility.
+ * Routes to ColorOptions::aui(), always returning a flat array.
  *
  * @deprecated 3.1.0 Use ayecode_get_sd_colors()
  * @param bool $include_branding

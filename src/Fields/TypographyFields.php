@@ -18,9 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class TypographyFields {
 
-	// -------------------------------------------------------------------------
 	// Single-field methods
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Font size select field (no custom-size option).
@@ -281,9 +279,7 @@ final class TypographyFields {
 		return self::_custom_color_field( '', $overwrite );
 	}
 
-	// -------------------------------------------------------------------------
 	// Group methods
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Return font size + custom size fields keyed by argument name.
@@ -350,9 +346,7 @@ final class TypographyFields {
 		return $fields;
 	}
 
-	// -------------------------------------------------------------------------
 	// Private helpers (shared logic between single + group variants)
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Build a font-size select field definition.

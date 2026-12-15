@@ -39,8 +39,7 @@ final class CarouselFields {
 	public static function group( string $prefix = '', array $overwrite = [] ): array {
 		$k = $prefix . 'carousel_';
 
-		// Checkboxes are tested with the :checked form, which reads the same in the block editor
-		// and the shortcode builder.
+		// Checkboxes use the :checked form, which works in the block editor and shortcode builder.
 		$stepping  = '[%' . $k . 'autoplay%]!="scroll" && [%' . $k . 'autoplay%]!="scroll_back"';
 		$scrolling = '([%' . $k . 'autoplay%]=="scroll" || [%' . $k . 'autoplay%]=="scroll_back")';
 		$peeking   = '[%' . $k . 'peek%:checked]';
@@ -62,8 +61,7 @@ final class CarouselFields {
 			'element_require' => $stepping,
 		];
 
-		// The standard margin steps, minus auto: 0 to 12 in from the slide edges, or -1 to -5 to push
-		// the arrows out past the edges, over the page.
+		// Standard margin steps minus auto: 0 to 12 inset, or -1 to -5 to push arrows outside.
 		$offsets = SpacingFields::margin( 'left' )['options'];
 		unset( $offsets['auto'] );
 		$offsets[''] = __( 'Default', 'ayecode-connect' );
@@ -77,8 +75,7 @@ final class CarouselFields {
 			'element_require' => '([%' . $k . 'arrows%]=="edge" || [%' . $k . 'arrows%]=="hover") && ' . $stepping,
 		];
 
-		// The look of the arrows. Empty leaves it to the carousel: see-through over the slides, solid
-		// in a row of their own.
+		// Empty leaves it to the carousel: see-through over slides, solid in their own row.
 		$fields[ $k . 'arrow_style' ] = [
 			'type'            => 'select',
 			'title'           => __( 'Arrow style', 'ayecode-connect' ),
@@ -103,8 +100,7 @@ final class CarouselFields {
 			'element_require' => $stepping,
 		];
 
-		// Forward is towards the next slide, which reads as left in LTR and right in RTL, so the two
-		// scroll labels follow the site's direction while the saved values stay direction neutral.
+		// Forward is left in RTL and right in LTR, so labels follow direction; values stay neutral.
 		$fields[ $k . 'autoplay' ] = [
 			'type'    => 'select',
 			'title'   => __( 'Autoplay', 'ayecode-connect' ),
@@ -246,9 +242,8 @@ final class CarouselFields {
 			'default' => '',
 		];
 
-		// One setting per device, shown one at a time behind the editor's device switcher. Auto is
-		// one on phones, two on tablets and the caller's column count on desktop. The row columns
-		// choices go up to MAX_PER_VIEW, so a full width strip of small logos fits.
+		// One setting per device behind the device switcher. Auto is 1 on phones, 2 on tablets,
+		// the caller's column count on desktop. Row columns go up to MAX_PER_VIEW.
 		$per_view_options = [ '' => LayoutFields::row_cols()['options'][''] ];
 		for ( $i = 1; $i <= self::MAX_PER_VIEW; $i++ ) {
 			$per_view_options[ (string) $i ] = (string) $i;
@@ -323,8 +318,7 @@ final class CarouselFields {
 		if ( 'step' === $v( 'autoplay' ) ) {
 			$args['autoplay'] = min( 60, max( 1, (int) $v( 'delay', 5 ) ) ) * 1000;
 		} elseif ( in_array( $v( 'autoplay' ), [ 'scroll', 'scroll_back' ], true ) ) {
-			// A continuous scroll is a marquee: arrows and dots cannot steer it, so they go, and it needs
-			// the loop. A negative speed runs it backward.
+			// A continuous scroll is a marquee: arrows and dots cannot steer it and it needs loop.
 			$args['auto_scroll'] = min( 10, max( 0.1, round( (float) $v( 'scroll_speed', 2 ), 1 ) ) ) * ( 'scroll_back' === $v( 'autoplay' ) ? -1 : 1 );
 			$args['arrows']      = false;
 			$args['dots']        = false;

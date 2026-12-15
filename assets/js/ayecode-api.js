@@ -51,7 +51,7 @@
 		return '[object Object]' === Object.prototype.toString.call( value );
 	}
 
-	// PHP style query pairs: a[]=1&a[]=2 for arrays, a[b]=1 for objects. Null and undefined are left out.
+	// PHP-style query pairs (a[]=1, a[b]=1); null and undefined are left out.
 	function addPairs( pairs, key, value ) {
 		if ( null === value || undefined === value ) {
 			return;
@@ -94,8 +94,7 @@
 		return url;
 	}
 
-	// Asks WordPress for a fresh nonce. Resolves with '' when there is none to be had: the
-	// session has ended, and core registers the refresh action for logged-in users only.
+	// Resolves with '' when no nonce is available (session ended, logged-out).
 	function refreshNonce() {
 		var endpoint = settings().nonceEndpoint;
 
@@ -124,8 +123,25 @@
 		return refreshing;
 	}
 
-	function send( path, options, retried ) {
-		var nonce = settings().nonce || '';
+	// On a rejected nonce: refresh once, then retry once without it.
+	function retryAfterBadNonce( path, options, sent, stage ) {
+		var current = settings().nonce || '';
+		// Another request may have refreshed or dropped the nonce while this one was in flight.
+		var fresh = 0 !== stage ? Promise.resolve( '' ) : ( current !== sent ? Promise.resolve( current ) : refreshNonce() );
+
+		return fresh.then( function ( nonce ) {
+			if ( nonce && nonce !== sent ) {
+				return send( path, options, 1 );
+			}
+			// A cached page can hand a visitor a logged-in user's nonce.
+			settings().nonce = '';
+			return send( path, options, 2 );
+		} );
+	}
+
+	// stage: 0 first try, 1 after a refresh, 2 without a nonce.
+	function send( path, options, stage ) {
+		var nonce = 2 === stage ? '' : settings().nonce || '';
 		var headers = { Accept: 'application/json' };
 		var body = options.body;
 		var init = {
@@ -134,8 +150,7 @@
 			headers: headers
 		};
 
-		// A plain object or an array is JSON. FormData, URLSearchParams, Blob and strings go as they are,
-		// and the browser sets their content type (with the multipart boundary for FormData).
+		// Plain objects and arrays go as JSON; other bodies are sent as they are.
 		if ( isPlainObject( body ) || Array.isArray( body ) ) {
 			headers[ 'Content-Type' ] = 'application/json';
 			body = JSON.stringify( body );
@@ -147,13 +162,14 @@
 			init.signal = options.signal;
 		}
 
+		// The client owns the nonce header, whatever its case.
 		Object.keys( options.headers || {} ).forEach( function ( name ) {
-			headers[ name ] = options.headers[ name ];
+			if ( 'x-wp-nonce' !== name.toLowerCase() ) {
+				headers[ name ] = options.headers[ name ];
+			}
 		} );
 
-		// Only ever for a logged-in user. A logged-out nonce goes stale on a cached page and REST answers 403.
-		// Set last, so a retry replaces whatever nonce the first attempt carried.
-		delete headers[ 'X-WP-Nonce' ];
+		// Logged-in users only: a logged-out nonce goes stale on a cached page (REST gives 403).
 		if ( nonce ) {
 			headers[ 'X-WP-Nonce' ] = nonce;
 		}
@@ -181,11 +197,9 @@
 					throw apiError( INVALID, 'The server returned an error without an error code.', status, null, true );
 				}
 
-				if ( 403 === status && BAD_NONCE === parsed.code && ! retried ) {
-					// Another request may have refreshed the nonce while this one was in flight.
-					return ( ( settings().nonce || '' ) !== nonce ? Promise.resolve() : refreshNonce() ).then( function () {
-						return send( path, options, true );
-					} );
+				// A request that sent no nonce has nothing to retry without.
+				if ( 403 === status && BAD_NONCE === parsed.code && nonce && 2 !== stage ) {
+					return retryAfterBadNonce( path, options, nonce, stage );
 				}
 
 				throw apiError( parsed.code, String( parsed.message || 'The request failed.' ), status, parsed.data, false );
@@ -203,9 +217,9 @@
 		function request( path, options ) {
 			// Inside a promise, so nothing here can throw synchronously: every failure is a rejection.
 			return Promise.resolve().then( function () {
-				return send( base + String( path || '' ).replace( /^\/+/, '' ), options || {}, false );
+				return send( base + String( path || '' ).replace( /^\/+/, '' ), options || {}, 0 );
 			} ).catch( function ( error ) {
-				// Anything that is not ours yet (a body JSON cannot encode, say) still leaves in the one shape.
+				// Anything else (a body JSON cannot encode, say) still leaves in the one shape.
 				throw error && 'AyeCodeApiError' === error.name ? error : apiError( NETWORK, 'The request could not be sent.', 0, null, true );
 			} );
 		}
@@ -233,8 +247,7 @@
 
 	AyeCode.api = client( '' );
 
-	// For code that can run before this deferred file, such as a bundle injected at runtime:
-	// if ( window.AyeCode && AyeCode.api ) { go(); } else { document.addEventListener( 'ayecode-api-ready', go ); }
+	// For code that runs before this deferred file: listen for 'ayecode-api-ready'.
 	if ( window.document && 'function' === typeof window.CustomEvent ) {
 		window.document.dispatchEvent( new window.CustomEvent( 'ayecode-api-ready' ) );
 	}

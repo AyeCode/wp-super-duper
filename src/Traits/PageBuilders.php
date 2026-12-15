@@ -21,11 +21,10 @@ trait PageBuilders {
 	 *
 	 * Only called when \Bricks\Elements exists (guarded in initialize_super_duper()).
 	 * Triggers the SPL autoloader for BricksElement (which extends \Bricks\Element)
-	 * and registers the backward-compat alias for Super_Duper_Bricks_Element.
+	 * and registers the Super_Duper_Bricks_Element alias.
 	 */
 	public function load_bricks_element_class() {
-		// \Bricks\Element is guaranteed to exist at this point (guarded by the caller).
-		// Trigger autoloading and set up the backward-compat alias in one step.
+		// \Bricks\Element exists here (guarded by the caller); this triggers autoloading.
 		if ( ! class_exists( 'Super_Duper_Bricks_Element', false ) ) {
 			class_alias( 'AyeCode\\SuperDuper\\BricksElement', 'Super_Duper_Bricks_Element' );
 		}
@@ -206,7 +205,6 @@ trait PageBuilders {
 	}
 
 	/**
-	 * FIX: Restored for backwards compatibility.
 	 * Tests if the current output is inside an Elementor preview.
 	 * @return bool
 	 */
@@ -215,7 +213,6 @@ trait PageBuilders {
 	}
 
 	/**
-	 * FIX: Restored for backwards compatibility.
 	 * Tests if the current output is inside a Divi preview.
 	 * @return bool
 	 */
@@ -224,7 +221,6 @@ trait PageBuilders {
 	}
 
 	/**
-	 * FIX: Restored for backwards compatibility.
 	 * Tests if the current output is inside a Beaver builder preview.
 	 * @return bool
 	 */
@@ -233,7 +229,6 @@ trait PageBuilders {
 	}
 
 	/**
-	 * FIX: Restored for backwards compatibility.
 	 * Tests if the current output is inside a siteorigin builder preview.
 	 * @return bool
 	 */
@@ -242,7 +237,6 @@ trait PageBuilders {
 	}
 
 	/**
-	 * FIX: Restored for backwards compatibility.
 	 * Tests if the current output is inside a cornerstone builder preview.
 	 * @return bool
 	 */
@@ -251,7 +245,6 @@ trait PageBuilders {
 	}
 
 	/**
-	 * FIX: Restored for backwards compatibility.
 	 * Tests if the current output is inside a fusion builder preview.
 	 * @return bool
 	 */
@@ -260,7 +253,6 @@ trait PageBuilders {
 	}
 
 	/**
-	 * FIX: Restored for backwards compatibility.
 	 * Tests if the current output is inside an Oxygen builder preview.
 	 * @return bool
 	 */
@@ -269,7 +261,6 @@ trait PageBuilders {
 	}
 
 	/**
-	 * FIX: Restored for backwards compatibility.
 	 * Check for Kallyas theme Zion builder preview.
 	 * @return bool
 	 */
@@ -278,7 +269,6 @@ trait PageBuilders {
 	}
 
 	/**
-	 * FIX: Restored for backwards compatibility.
 	 * Check for Bricks theme builder preview.
 	 * @return bool
 	 */

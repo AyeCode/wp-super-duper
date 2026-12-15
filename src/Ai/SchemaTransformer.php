@@ -107,9 +107,7 @@ class SchemaTransformer {
 		];
 	}
 
-	// -------------------------------------------------------------------------
 	// Per-argument transform
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Whether an argument is dropped entirely.
@@ -201,9 +199,7 @@ class SchemaTransformer {
 
 		$schema['tier'] = self::tier_of( $name, $arg, $all_names );
 
-		// Token-enum attributes carry the class prefix their value is rendered
-		// with (mt "3" → mt-3), so the reverse index can rebuild the class from a
-		// value without duplicating build_aui_class's prefix table.
+		// Token enums carry their class prefix (mt "3" is mt-3) so the reverse index can rebuild it.
 		$prefix = ClassMap::prefix_for( $name );
 		if ( null !== $prefix ) {
 			$schema['class_prefix'] = $prefix;

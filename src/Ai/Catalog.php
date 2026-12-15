@@ -88,10 +88,8 @@ class Catalog {
 	/**
 	 * Build the /schemas payload for a set of block ids.
 	 *
-	 * One entry per block, keyed by base_id, carrying the full authorable native
-	 * schema (content + style tiers) for the single-block edit path. Attributes
-	 * use native keys and values so the consumer can hand them straight to
-	 * createBlock().
+	 * One entry per block, keyed by base_id, with the full native schema (content + style
+	 * tiers) for the single-block edit path.
 	 *
 	 * @param string[] $block_ids
 	 * @return array
@@ -114,10 +112,7 @@ class Catalog {
 				'block_name'   => self::block_name( $options ),
 				'title'        => self::clean_title( $options['name'] ?? $base_id ),
 				'inner_blocks' => self::inner_blocks_of( $options ),
-				// The per-block schema carries each attribute's raw field `group`,
-				// so a consumer can disambiguate labels that repeat across sections
-				// (a "Font size" under `typography` vs a "Font size" under
-				// `icon-style`). The bulk /catalog omits it to stay lean.
+				// Carries the raw field `group` to tell repeated labels apart; the bulk /catalog omits it.
 				'attributes'   => self::with_groups(
 					self::attrs_for_tier( $result['attrs'], [ 'content', 'style' ] ),
 					$arguments
@@ -243,9 +238,7 @@ class Catalog {
 		return null !== Registry::get_instance_public( $base_id );
 	}
 
-	// -------------------------------------------------------------------------
 	// AI metadata resolution
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Merge declared hints with the filter override.
@@ -417,6 +410,7 @@ class Catalog {
 			$name    = self::block_name( $options );
 			if ( '' !== $name ) {
 				$map[ $name ] = $base_id;
+
 			}
 		}
 
@@ -443,9 +437,7 @@ class Catalog {
 		return str_replace( '_', '-', $name );
 	}
 
-	// -------------------------------------------------------------------------
 	// Misc
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Collapse runs of whitespace (including newlines from multi-line PHP

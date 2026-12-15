@@ -16,9 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class CommonFields {
 
-	// -------------------------------------------------------------------------
 	// Single-field methods
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Additional CSS class(es) text input.
@@ -195,10 +193,8 @@ final class CommonFields {
 	/**
 	 * Icon class text input with icon picker.
 	 *
-	 * Dynamic data is off: no tag gives an icon class, and a field that offers tags
-	 * only works in a block that resolves them. A block that reads its icon from a
-	 * custom field passes 'dynamic_data' => true and calls render_dynamic_fields()
-	 * as the first line of output().
+	 * Dynamic data is off, as no tag gives an icon class. A block reading its icon from a
+	 * custom field passes 'dynamic_data' => true and calls render_dynamic_fields() first.
 	 *
 	 * @param array $overwrite Field config overrides.
 	 * @return array
@@ -460,9 +456,7 @@ final class CommonFields {
 		return wp_parse_args( $overwrite, $defaults );
 	}
 
-	// -------------------------------------------------------------------------
 	// Group methods
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Return the standard set of title configuration fields.

@@ -20,10 +20,8 @@ trait OutputHandler {
 	/**
 	 * Blocks whose enqueue_scripts() has already run, keyed by base_id.
 	 *
-	 * Static rather than per-instance: the Registry caches one instance per base_id, but
-	 * in widget mode WordPress's widget factory builds its own separate object, so a page
-	 * carrying both the block and the widget of one class would otherwise attach the same
-	 * inline script twice.
+	 * Static because in widget mode WordPress's factory builds a separate object, so a page
+	 * with the block and the widget would attach the same inline script twice.
 	 *
 	 * @var array<string, bool>
 	 */
@@ -35,9 +33,8 @@ trait OutputHandler {
 	public function register_shortcode() {
 		add_shortcode( $this->base_id, [ $this, 'shortcode_output' ] );
 
-		// The block preview request is answered by Registry::handle_ajax_shortcode() at
-		// priority 1, which resolves the one class it needs; this per-instance handler
-		// is kept for AJAX requests only, where it can at least fire.
+		// Previews are answered by Registry::handle_ajax_shortcode() at priority 1; this
+		// per-instance handler only covers AJAX requests.
 		if ( wp_doing_ajax() ) {
 			add_action( 'wp_ajax_super_duper_output_shortcode', [ $this, 'render_shortcode' ] );
 		}
@@ -273,11 +270,8 @@ trait OutputHandler {
 	/**
 	 * Call enqueue_scripts() once per block, at a point where the handles exist.
 	 *
-	 * A block theme renders the template before wp_head, so wp_enqueue_scripts has not
-	 * fired yet and the handles we depend on are not registered. A classic theme renders
-	 * during the_content or dynamic_sidebar, long after it fired and too late to hook.
-	 * Both cases fail silently, so the framework picks the right one rather than leaving
-	 * it to each block.
+	 * A block theme renders before wp_head, so the handles are not registered yet; a classic
+	 * theme renders after wp_enqueue_scripts fired. Both fail silently, so the framework picks.
 	 *
 	 * @return void
 	 */
@@ -322,9 +316,7 @@ trait OutputHandler {
 		$output  = '';
 		$actions = $this->get_title_actions( $instance );
 
-		// The title sits beside the element that takes the block's classes, so it gets the
-		// block's entrance animation too, or it would stand still while the block plays in.
-		// With actions the row takes it; without, the heading does.
+		// The title gets the block's entrance animation too; with actions the row takes it.
 		$reveal = '';
 		if ( ! empty( $instance['entrance_animation'] ) && is_scalar( $instance['entrance_animation'] ) ) {
 			$reveal = 'aui-reveal aui-reveal-' . sanitize_html_class( (string) $instance['entrance_animation'] );
@@ -335,9 +327,8 @@ trait OutputHandler {
 		}
 		$title = isset( $instance['title'] ) && is_scalar( $instance['title'] ) ? (string) $instance['title'] : '';
 
-		// The title is text the author typed for visitors to read, so it takes dynamic
-		// data tags. They are resolved here, on the setting itself and before any
-		// filter adds to it. The editor preview keeps the tag as typed.
+		// The title is visitor-facing text, so dynamic data tags resolve here, before any filter.
+		// The editor preview keeps the tag as typed.
 		if ( '' !== $title && false !== strpos( $title, '{' ) && ! \AyeCode\SuperDuper\Utils::is_preview() ) {
 			$title = \AyeCode\SuperDuper\Utils::replace_variables( $title );
 		}
@@ -346,8 +337,7 @@ trait OutputHandler {
 			/** This filter is documented in wp-includes/widgets/class-wp-widget-pages.php */
 			$title = (string) apply_filters( 'widget_title', $title, $instance, $this->id_base );
 
-			// A block attribute or shortcode attribute is not cleaned on save the way a
-			// classic widget title is, so the title is cleaned where it is printed.
+			// Block and shortcode attributes are not cleaned on save, so clean the title on print.
 			$title = wp_kses_post( $title );
 		}
 
@@ -480,14 +470,8 @@ trait OutputHandler {
 	/**
 	 * Get the argument values for an instance, applying defaults.
 	 *
-	 * Rendering needs one thing from the argument definitions: the default of
-	 * each argument. The definitions themselves (titles, descriptions, option
-	 * lists, editor wiring) are what the block editor needs, and on a front end
-	 * request nothing asks for them after this point. Keeping them for the rest
-	 * of the request cost 50 to 100 KB per rendered block type, a few MB on a
-	 * page built from blocks, so the full set is released once the defaults have
-	 * been read. Anything that asks for it later gets it rebuilt by
-	 * get_arguments().
+	 * Rendering needs only each argument's default. The full definitions cost 50 to 100 KB per
+	 * block type, so they are released after the defaults are read; get_arguments() rebuilds them.
 	 *
 	 * @param array $instance The instance settings.
 	 * @return array The processed argument values.

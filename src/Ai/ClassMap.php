@@ -90,11 +90,9 @@ class ClassMap {
 	];
 
 	/**
-	 * Attribute names that must never participate in class mapping even though
-	 * they appear in the class-build key set: internal plumbing, the css_class
-	 * spillover target itself, and `container`, whose value drives structural
-	 * role (row/col/card) and is resolved by the converter, not consumed as a
-	 * utility class.
+	 * Attribute names that never take part in class mapping: internal plumbing, the
+	 * css_class spillover target, and `container`, whose value the converter resolves
+	 * as a structural role.
 	 */
 	const NON_CLASS_KEYS = [ 'styleid', 'css_class', 'container' ];
 

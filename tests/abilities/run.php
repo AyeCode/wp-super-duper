@@ -60,9 +60,7 @@ if ( ! function_exists( 'wp_register_ability' ) ) {
 	exit( "The Abilities API is not available (WordPress 6.9 or later is needed).\n" );
 }
 
-// ---------------------------------------------------------------------------
 // Nothing runs until the registry is asked for
-// ---------------------------------------------------------------------------
 
 $same( 'boot: the registry was not built by loading WordPress', 0, did_action( 'wp_abilities_api_init' ) );
 $same( 'boot: the bridge class is not loaded', false, class_exists( Bridge::class, false ) );
@@ -72,9 +70,7 @@ if ( did_action( 'wp_abilities_api_init' ) ) {
 	exit( "Another plugin built the abilities registry while WordPress loaded, so the test map cannot be added.\n" );
 }
 
-// ---------------------------------------------------------------------------
 // Test routes and map
-// ---------------------------------------------------------------------------
 
 $seen = [];
 
@@ -299,9 +295,7 @@ add_action(
 );
 add_filter( 'doing_it_wrong_trigger_error', '__return_false' );
 
-// ---------------------------------------------------------------------------
 // Registration
-// ---------------------------------------------------------------------------
 
 $list = wp_get_ability( 'sd-bridge-test/things-list' );
 
@@ -350,9 +344,7 @@ $same(
 	wp_get_ability( 'sd-bridge-test/things-delete' )->get_meta()['annotations']
 );
 
-// ---------------------------------------------------------------------------
 // Schema
-// ---------------------------------------------------------------------------
 
 $schema = $list->get_input_schema();
 
@@ -380,9 +372,7 @@ $same( 'schema: a path parameter is required', [ 'id' ], $get['required'] );
 $same( 'schema: a route with no arguments still has a schema', 'object', wp_get_ability( 'sd-bridge-test/status' )->get_input_schema()['type'] );
 $same( 'schema: path parameters are found', [ 'group' => '[\w-]+', 'id' => '[\d]+' ], Schema::url_params( '/x/v1/a/(?P<group>[\w-]+)/(?P<id>[\d]+)' ) );
 
-// ---------------------------------------------------------------------------
 // Permission
-// ---------------------------------------------------------------------------
 
 wp_set_current_user( 0 );
 
@@ -411,9 +401,7 @@ $same( 'permission: a 404 from the route is not a refusal', true, wp_get_ability
 $same( 'permission: running it reports the 404', 'sd_test_missing', $code_of( wp_get_ability( 'sd-bridge-test/things-get' )->execute( [ 'id' => 404 ] ) ) );
 $same( 'permission: an unregistered route is a no', false, wp_get_ability( 'sd-bridge-test/missing-route' )->check_permissions( [] ) );
 
-// ---------------------------------------------------------------------------
 // Running
-// ---------------------------------------------------------------------------
 
 $same( 'run: not dispatching before', false, Bridge::is_dispatching() );
 

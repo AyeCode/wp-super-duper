@@ -58,16 +58,14 @@ class ReverseIndex {
 
 				$class = null !== $prefix ? $prefix . $value : $value;
 
-				// First declaration wins; enums across attributes are disjoint in
-				// practice, so this only guards the rare literal/prefix overlap.
+				// First declaration wins; enums are disjoint in practice, so this guards a rare overlap.
 				if ( ! isset( $this->index[ $class ] ) ) {
 					$this->index[ $class ] = [ $name => $value ];
 				}
 			}
 		}
 
-		// Fixed classes from checkboxes / special-cased attributes, added only
-		// when the block actually declares the target attribute.
+		// Fixed classes from checkboxes and special cases, only where the block has the attribute.
 		foreach ( ClassMap::exceptions() as $class => $pair ) {
 			$attr = (string) array_key_first( $pair );
 			if ( isset( $this->arguments[ $attr ] ) && ! isset( $this->index[ $class ] ) ) {
@@ -182,10 +180,8 @@ class ReverseIndex {
 	/**
 	 * The block's primary text attribute and whether it accepts HTML.
 	 *
-	 * A textarea stores post-safe HTML (bs_text/bs_heading render it through
-	 * wp_kses_post), so inline markup can be preserved; a plain text field
-	 * (bs_button) stores a flat string. Resolved by the conventional field names
-	 * in priority order.
+	 * A textarea stores post-safe HTML so inline markup is kept; a text field stores a flat
+	 * string. Resolved by conventional field names in priority order.
 	 *
 	 * @return array{name: string, html: bool}|null
 	 */

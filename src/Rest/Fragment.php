@@ -22,11 +22,8 @@ class Fragment {
 	/**
 	 * Wrap HTML in the fragment envelope.
 	 *
-	 * The body is `{ "html": "..." }` plus whatever `$extra` adds, such as a
-	 * modal title or a redirect URL. `html` always holds `$html`: an `html`
-	 * key in `$extra` is ignored.
-	 *
-	 * The HTML is sent as given. Escaping is the job of the template that made it.
+	 * The body is `{ "html": "..." }` plus `$extra`; an `html` key in `$extra` is ignored.
+	 * The HTML is sent as given, so escaping is the template's job.
 	 *
 	 * @param string $html  The rendered HTML.
 	 * @param array  $extra Optional. Further keys for the body.

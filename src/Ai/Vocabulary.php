@@ -115,10 +115,7 @@ class Vocabulary {
 				'leaf'       => true,
 			];
 
-			// A block that accepts inner blocks is not a leaf: it must be filled with
-			// its child elements, not left empty. When the block declares an explicit
-			// allowlist, expose the allowed children as custom-element tags so the
-			// model knows exactly what may nest inside.
+			// A block accepting inner blocks is not a leaf; expose any allowlisted children as tags.
 			$inner = Catalog::inner_blocks_of_public( $options );
 			if ( 'none' !== $inner ) {
 				$entry['leaf'] = false;

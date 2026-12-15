@@ -125,9 +125,8 @@ final class ColorOptions {
 	}
 
 	/**
-	 * The social brand colors (facebook, twitter and the like) are no longer offered:
-	 * AyeCode UI has no brand color classes, and a custom color does the same job.
-	 * Kept, returning nothing, so callers that still ask for 'branding' keep working.
+	 * Social brand colors are not offered; AyeCode UI has no brand color classes.
+	 * Returns nothing so callers that ask for 'branding' keep working.
 	 *
 	 * @deprecated 3.0.10-beta
 	 * @return array

@@ -45,9 +45,7 @@ class Renderer {
 			$parts[] = self::render_node( (array) $block );
 		}
 
-		// Separate siblings with a newline so adjacent blocks do not fuse their
-		// text ("…support" + "Contact…" → "supportContact") once whitespace
-		// between tags is collapsed.
+		// Newline between siblings so adjacent text does not fuse once whitespace collapses.
 		return implode( "\n", $parts );
 	}
 
@@ -79,8 +77,7 @@ class Renderer {
 			return $children;
 		}
 
-		// Containers pass their rendered children as content; content blocks fall
-		// back to their own text/content attribute.
+		// Containers pass rendered children as content; content blocks use their own attribute.
 		$content = '' !== $children
 			? $children
 			: (string) ( $attrs['text'] ?? $attrs['content'] ?? '' );

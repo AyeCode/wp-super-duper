@@ -1,6 +1,6 @@
 <?php
 /**
- * ReverseIndex — class → attribute resolution per block.
+ * ReverseIndex - class → attribute resolution per block.
  *
  * Built from a block's own arguments, so these run against the real bs_container
  * / bs_text / bs_button / bs_image / bs_iconbox schemas registered on this

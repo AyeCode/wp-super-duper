@@ -87,10 +87,14 @@ class Registry {
 			$needs_widget = in_array( 'widget', $output_types, true );
 
 			if ( $eager ) {
-				self::get_instance( $base_id );
+				self::load_class( $entry );
+
+				// get_instance() reuses register_widget()'s instance, so the block registers once.
 				if ( $needs_widget && is_subclass_of( $class_name, 'WP_Widget' ) ) {
 					register_widget( $class_name );
 				}
+
+				self::get_instance( $base_id );
 				continue;
 			}
 
@@ -99,15 +103,13 @@ class Registry {
 				// WordPress instantiates widget classes at widgets_init priority 100.
 				register_widget( $class_name );
 			} else {
-				// One static handler for every tag: WordPress passes the tag name as the
-				// third argument, so no closure per entry is needed. A closure costs about
-				// 1 KB of request memory each, times every registered block on every page.
+				// One static handler for every tag (the tag name is the third argument): a closure
+				// each would cost about 1 KB per block on every page.
 				add_shortcode( $base_id, [ self::class, 'render_tag' ] );
 			}
 		}
 
-		// Single AJAX proxy so block preview requests work on any context without
-		// needing all classes pre-instantiated.
+		// Single AJAX proxy so previews work without pre-instantiating every class.
 		add_action( 'wp_ajax_super_duper_output_shortcode', [ self::class, 'handle_ajax_shortcode' ], 1 );
 	}
 
@@ -188,9 +190,7 @@ class Registry {
 	 * render_shortcode() handler which handles auth, output, and wp_die().
 	 */
 	public static function handle_ajax_shortcode(): void {
-		// Authenticate before touching the registry: resolving an entry loads a class
-		// file and runs its constructor, so it must not happen on an unverified request.
-		// render_shortcode() checks again, which is harmless and keeps it safe standalone.
+		// Authenticate before resolving an entry: that loads a class file and runs its constructor.
 		check_ajax_referer( 'super_duper_output_shortcode', '_ajax_nonce', true );
 		if ( ! current_user_can( 'edit_posts' ) ) {
 			wp_die( -1, 403 );
@@ -238,13 +238,28 @@ class Registry {
 	private static function get_instance( string $base_id ): object {
 		if ( ! isset( self::$instances[ $base_id ] ) ) {
 			$entry = self::$entries[ $base_id ];
-			if ( ! empty( $entry['file_path'] ) && ! class_exists( $entry['class_name'], false ) ) {
-				require_once $entry['file_path'];
-			}
-			$class                       = $entry['class_name'];
-			self::$instances[ $base_id ] = new $class();
+			self::load_class( $entry );
+			$class = $entry['class_name'];
+
+			// A widget class already has an instance from register_widget(); a second would hook again.
+			global $wp_widget_factory;
+			self::$instances[ $base_id ] = isset( $wp_widget_factory->widgets[ $class ] )
+				? $wp_widget_factory->widgets[ $class ]
+				: new $class();
 		}
 
 		return self::$instances[ $base_id ];
+	}
+
+	/**
+	 * Require an entry's class file when it was registered with one and is not loaded yet.
+	 *
+	 * @param array{class_name: string, output_types: string[], file_path: string} $entry A registered entry.
+	 * @return void
+	 */
+	private static function load_class( array $entry ): void {
+		if ( ! empty( $entry['file_path'] ) && ! class_exists( $entry['class_name'], false ) ) {
+			require_once $entry['file_path'];
+		}
 	}
 }

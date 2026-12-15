@@ -26,9 +26,8 @@ trait Initializer {
 	 * @param bool  $is_widget_context True if the class is being used as a widget.
 	 */
 	public function initialize_super_duper( $options, $is_widget_context ) {
-		// Block and shortcode are the default. Widget is opt-in: it is the only output type
-		// that forces WordPress to instantiate the class on every page load, so a class has
-		// to ask for it. Keep this in sync with the tuple passed to ayecode_sd_register().
+		// Widget is opt-in: it forces instantiation on every page load. Keep in sync with
+		// the tuple passed to ayecode_sd_register().
 		if ( empty( $options['output_types'] ) ) {
 			$options['output_types'] = [ 'block', 'shortcode' ];
 		}
@@ -38,7 +37,6 @@ trait Initializer {
 		// FIX: Set the id_base property to prevent undefined property errors.
 		$this->id_base = $options['base_id'];
 
-		// Manually set the 'id' property for backwards compatibility.
 		$this->id = $options['base_id'];
 
 		// Filter the options before processing.
@@ -85,9 +83,7 @@ trait Initializer {
 		if ( ! \AyeCode\SuperDuper\State::$widget_scripts_done ) {
 			\AyeCode\SuperDuper\State::$widget_scripts_done = true;
 
-			// The widget form script and style are printed on the widgets screen and in
-			// the Customizer, both wp-admin. On a visitor's page the handles exist but never
-			// print, so the strings would sit in $wp_scripts and $wp_styles for nothing.
+			// The widget form script and style print only in wp-admin and the Customizer.
 			if ( is_admin() ) {
 				// Same script on both handles: build the buffer once, not twice.
 				$widget_js = $this->widget_js();
@@ -123,11 +119,8 @@ trait Initializer {
 
 		do_action( 'wp_super_duper_widget_init', $options, $this );
 
-		// On a visitor's page only output() will run, and it reads a handful of these
-		// keys. The rest (edit and save components, output template, tabs, icon,
-		// keywords, supports, transforms, example, AI hints) is for the editor, the
-		// widget form, the REST API and the page builders, which never run in this
-		// request. A fresh array, not unset(): unset leaves the hash capacity allocated.
+		// On a visitor's page only output() runs. The rest (editor, widget form, REST, builders)
+		// is dropped. A fresh array, not unset(): unset leaves the hash capacity allocated.
 		if ( $this->is_front_end_render() ) {
 			$this->options = array_intersect_key( $this->options, self::$front_end_option_keys );
 		}

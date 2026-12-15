@@ -136,15 +136,9 @@ function ayecode_get_current_url( $with_query_string = true ) {
 	return esc_url_raw( untrailingslashit( $origin ) . '/' . ltrim( $request_uri, '/' ) );
 }
 
-// -----------------------------------------------------------------------------
 // Output attribute helpers
-//
-// Together with sd_build_aui_class() and sd_build_aui_styles() above these are
-// the public surface a block calls from output(). The *_attr helpers return a
-// finished attribute (or nothing); the two builders return the bare value.
-// All of them share one spacing convention: no leading space, a trailing space
-// when there is output, so they drop straight into an opening tag.
-// -----------------------------------------------------------------------------
+// *_attr helpers return a finished attribute or nothing; builders return the bare value.
+// No leading space, a trailing space when there is output.
 
 /**
  * Read the icon settings a block saved from add_icon_group().
@@ -223,9 +217,7 @@ function sd_build_aui_style_attr( $args ) {
 /**
  * Output a block's background image as a real image behind its content.
  *
- * Takes the block's finished markup, whose first tag is the wrapper, and moves the
- * background image off the wrapper's inline style into an <img> with a srcset,
- * which loads sooner and smaller than a CSS background.
+ * Moves the background image off the wrapper's inline style into an <img> with a srcset.
  *
  *     return sd_background_media( '<div ' . sd_build_aui_wrapper_attrs( $args ) . '>' . $content . '</div>', $args );
  *

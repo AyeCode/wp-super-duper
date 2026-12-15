@@ -74,16 +74,13 @@ class CoreTags {
 		Registry::register_source( 'user_roles', [ static::class, 'source_user_roles' ] );
 	}
 
-	// -------------------------------------------------------------------------
 	// Post
-	// -------------------------------------------------------------------------
 
 	private static function register_post_tags(): void {
 		$link = [ static::class, 'post_link' ];
 
-		// Simple fields are served by post_field(), which switches on the tag name
-		// the renderer passes. No closure per field: a closure costs about 1 KB of
-		// request memory each, and this registry loads on every page with a tag.
+		// Simple fields go through post_field(), keyed by tag name. No closure per field:
+		// each costs about 1 KB, and this registry loads on every page with a tag.
 		$simple = [
 			'post_title'    => [ __( 'Post Title', 'ayecode-connect' ), 'text' ],
 			'post_id'       => [ __( 'Post ID', 'ayecode-connect' ), 'number' ],
@@ -371,9 +368,7 @@ class CoreTags {
 		return is_scalar( $value ) ? $value : null;
 	}
 
-	// -------------------------------------------------------------------------
 	// User and term meta
-	// -------------------------------------------------------------------------
 
 	private static function register_meta_tags(): void {
 		Registry::register(
@@ -453,9 +448,7 @@ class CoreTags {
 		return $context->term() ? self::meta_value( 'term', $context->term()->term_id, (string) $args['key'] ) : null;
 	}
 
-	// -------------------------------------------------------------------------
 	// Featured image
-	// -------------------------------------------------------------------------
 
 	private static function register_featured_image_tags(): void {
 		Registry::register(
@@ -540,9 +533,7 @@ class CoreTags {
 		return null;
 	}
 
-	// -------------------------------------------------------------------------
 	// Post author
-	// -------------------------------------------------------------------------
 
 	private static function register_author_tags(): void {
 		$simple = [
@@ -635,9 +626,7 @@ class CoreTags {
 		return $id ? get_avatar_url( $id, [ 'size' => (int) $args['size'] ] ) : null;
 	}
 
-	// -------------------------------------------------------------------------
 	// Current user
-	// -------------------------------------------------------------------------
 
 	private static function register_user_tags(): void {
 		$simple = [
@@ -711,9 +700,7 @@ class CoreTags {
 		return $context->user() ? get_avatar_url( $context->user()->ID, [ 'size' => (int) $args['size'] ] ) : null;
 	}
 
-	// -------------------------------------------------------------------------
 	// Archive and term
-	// -------------------------------------------------------------------------
 
 	private static function register_archive_tags(): void {
 		Registry::register(
@@ -868,9 +855,7 @@ class CoreTags {
 		return $wp_query ? (int) $wp_query->found_posts : null;
 	}
 
-	// -------------------------------------------------------------------------
 	// Site
-	// -------------------------------------------------------------------------
 
 	private static function register_site_tags(): void {
 		$simple = [
@@ -956,9 +941,7 @@ class CoreTags {
 		return wp_date( '' !== $args['format'] ? $args['format'] : get_option( 'time_format' ) );
 	}
 
-	// -------------------------------------------------------------------------
 	// Counts
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Counts sit in the group of the thing they count. The ones WordPress keeps a
@@ -1190,9 +1173,7 @@ class CoreTags {
 		return (int) count_user_posts( $context->user()->ID, $args['post_type'], true );
 	}
 
-	// -------------------------------------------------------------------------
 	// Shared args
-	// -------------------------------------------------------------------------
 
 	/**
 	 * A date or time format arg, with presets labeled by what they print today.
@@ -1251,9 +1232,7 @@ class CoreTags {
 		];
 	}
 
-	// -------------------------------------------------------------------------
 	// Option sources
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Meta keys in use on a post type, protected keys excluded.

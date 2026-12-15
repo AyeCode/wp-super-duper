@@ -97,8 +97,7 @@ class RestApi {
 					'html' => [
 						'required'    => true,
 						'type'        => 'string',
-						// No sanitize_callback: the converter sanitizes the HTML
-						// itself and must receive the raw markup, not a stripped copy.
+						// No sanitize_callback: the converter sanitizes the HTML and needs the raw markup.
 						'description' => __( 'Bootstrap 5.3 HTML fragment to convert.', 'ayecode-connect' ),
 					],
 				],
@@ -228,8 +227,7 @@ class RestApi {
 
 		$result = Converter::convert( $html );
 
-		// Empty attribute maps must serialize as {} not [], so createBlock and the
-		// block markup see an object; PHP arrays encode empty as [].
+		// Empty attribute maps must encode as {} not [] so createBlock sees an object.
 		$result['blocks'] = self::objectify_attributes( $result['blocks'] );
 
 		return new \WP_REST_Response( $result, 200 );

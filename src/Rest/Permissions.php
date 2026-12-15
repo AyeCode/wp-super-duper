@@ -107,10 +107,8 @@ class Permissions {
 	/**
 	 * Whether an origin is this site's own, port included.
 	 *
-	 * Core builds its allowed origins from the host alone, so a site served on
-	 * a port other than 80 or 443 (`localhost:8080`, a staging box) has its own
-	 * `Origin` header refused by is_allowed_http_origin(). The scheme is not
-	 * compared, as in core, which allows both http and https for its own host.
+	 * Core builds allowed origins from the host alone, so a site on a port other than 80 or
+	 * 443 has its own `Origin` refused. The scheme is not compared, as in core.
 	 *
 	 * @param string $origin The `Origin` header.
 	 * @return bool

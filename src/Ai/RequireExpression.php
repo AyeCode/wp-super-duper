@@ -5,11 +5,8 @@ namespace AyeCode\SuperDuper\Ai;
 /**
  * Parser and evaluator for the `element_require` expression syntax.
  *
- * This is a deliberate port of the editor's own implementation,
- * parseLegacyRequireString() and executeLogicObject() in
- * assets/js/super-duper-block-editor.js. The editor decides which fields a user
- * can actually see, so it is the reference: any divergence here would mean the
- * AI schema documents a grammar the editor does not enforce.
+ * Mirrors the editor's parseLegacyRequireString() and executeLogicObject() in
+ * assets/js/super-duper-block-editor.js, which decide what a user can see.
  *
  * The grammar is what the shortcode builder gets from evaluating the string as
  * JavaScript: nested brackets, && binding tighter than ||, ! in front of a term
@@ -95,11 +92,8 @@ class RequireExpression {
 	/**
 	 * Reduce a parsed expression to the normalized form used in the AI schema.
 	 *
-	 * Only a flat chain of plain equality or truthiness terms translates into the
-	 * attribute => value shape the schema uses. Nested groups, negation,
-	 * inequality and a lossy parse are not described: a rule the model cannot
-	 * apply exactly is worse than none, so callers fall back to evaluating the
-	 * original expression.
+	 * Only a flat chain of equality or truthiness terms translates. Nested groups, negation,
+	 * inequality and lossy parses are not described, so callers evaluate the original.
 	 *
 	 * @param string $expression Raw element_require string.
 	 * @return array|null ['requires' => [...]] or ['requires_any' => [...]], null when not describable.
@@ -442,12 +436,10 @@ class RequireExpression {
 	}
 
 	/**
-	 * JavaScript loose equality for the string and number values left after normalize().
+	 * JavaScript loose equality for the values left after normalize().
 	 *
-	 * Two strings compare as strings. A string against a number is converted the
-	 * JavaScript way: blank is 0, a numeric string is its number, anything else
-	 * is NaN and never equal. PHP 8 differs on the blank case ('' == 0 is false),
-	 * so this is spelled out rather than left to ==.
+	 * Strings compare as strings; against a number, blank is 0, a numeric string is its number,
+	 * and anything else is NaN. PHP 8 differs for '' == 0, so this is spelled out.
 	 *
 	 * @param string|int|float $a
 	 * @param string|int|float $b

@@ -16,9 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class FlexFields {
 
-	// -------------------------------------------------------------------------
 	// Single-field methods
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Flex align-items select field (single breakpoint).
@@ -306,9 +304,7 @@ final class FlexFields {
 		return $input;
 	}
 
-	// -------------------------------------------------------------------------
 	// Group methods (responsive mobile / tablet / desktop)
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Return responsive align-items fields keyed by argument name.
@@ -398,9 +394,7 @@ final class FlexFields {
 		return self::_responsive_group( [ self::class, 'float' ], $prefix, $overwrite );
 	}
 
-	// -------------------------------------------------------------------------
 	// Private helpers
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Derive the CSS device-size suffix ('-md' / '-lg' / '') from device_type in $overwrite.

@@ -19,6 +19,44 @@ window.sdBlockInputComponents = window.sdBlockInputComponents || {};
 // Global cache for dependent field options to prevent duplicate API calls
 window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 
+// The device icon on a row with a device_type, called from the onclick the Gutenberg trait prints.
+window.sd_show_view_options = window.sd_show_view_options || function(icon) {
+	if (!icon) {
+		return;
+	}
+	if (icon.innerHTML.length) {
+		icon.innerHTML = '';
+		return;
+	}
+	const devices = [['Desktop', 'desktop'], ['Tablet', 'tablet'], ['Mobile', 'smartphone']];
+	const menu = document.createElement('div');
+	menu.className = 'position-absolute d-flex flex-column bg-white p-1 rounded border shadow-lg';
+	menu.style.top = '-80px';
+	menu.style.left = '-5px';
+	devices.forEach(function(device, index) {
+		const item = document.createElement('div');
+		item.className = 'dashicons dashicons-' + device[1] + (index < devices.length - 1 ? ' mb-1' : '');
+		item.addEventListener('click', function() {
+			window.sd_set_view_type(device[0]);
+		});
+		menu.appendChild(item);
+	});
+	icon.appendChild(menu);
+};
+
+// Switch the editor preview device. setDeviceType landed in WP 6.5, the experimental calls are the fallback.
+window.sd_set_view_type = window.sd_set_view_type || function(device) {
+	const editor = window.wp && wp.data ? wp.data.dispatch('core/editor') : null;
+	if (editor && typeof editor.setDeviceType === 'function') {
+		editor.setDeviceType(device);
+		return;
+	}
+	const legacy = wp.data.dispatch('core/edit-site') || wp.data.dispatch('core/edit-post');
+	if (legacy && typeof legacy.__experimentalSetPreviewDeviceType === 'function') {
+		legacy.__experimentalSetPreviewDeviceType(device);
+	}
+};
+
 (function(wp) { // MODIFICATION: Removed jQuery ($) from the function parameters.
 	if (!wp || !wp.blocks || !wp.element || !wp.blockEditor || !wp.components) {
 		console.error('Super Duper: A required WordPress script package is not available.');
@@ -27,22 +65,20 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 
 	const { blocks, element, blockEditor, components, i18n } = wp;
 
-	// Documents that already carry the navigation guard: the admin page, and the canvas iframe when there is one.
+	// Documents that already carry the navigation guard (admin page, canvas iframe).
 	const guardedDocuments = new WeakSet();
 
 	/**
 	 * Stop links and forms inside our blocks from navigating the editor away.
 	 *
-	 * A block preview is real markup with real hrefs, and core only steps in for links
-	 * inside editable text. Only the default action is cancelled, so the click still
-	 * selects the block and still reaches Bootstrap toggles. A click with a modifier key
-	 * is left alone, as the way to open the link in a new tab on purpose.
+	 * Only the default action is cancelled, so the click still selects the block and reaches
+	 * Bootstrap toggles. A click with a modifier key is left alone.
 	 */
 	const guardBlockNavigation = (doc) => {
 		if (!doc || guardedDocuments.has(doc)) return;
 		guardedDocuments.add(doc);
 
-		// The nearest block wrapper decides, so a core block nested in one of ours keeps core's behavior.
+		// The nearest block wrapper decides, so a nested core block keeps core's behavior.
 		const inOurBlock = (node) => {
 			const block = node && node.closest ? node.closest('[data-block][data-type]') : null;
 			return !!block && !!window.sdRegisteredBlocks && window.sdRegisteredBlocks.has(block.getAttribute('data-type'));
@@ -231,10 +267,7 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 	};
 
 	// ++ START: Placeholder for blocks whose AyeCode plugin is not active
-	// WordPress swaps such a block for core/missing, whose edit view offers "Keep as HTML".
-	// That turns the block into static markup for good, so for blocks we can name we show
-	// what the block needs instead. Only the edit view is replaced: the save output of
-	// core/missing still returns the original markup untouched, so content never changes.
+	// Only the edit view of core/missing changes; its save output keeps the original markup.
 	const { Placeholder } = components;
 	const { sprintf } = i18n;
 
@@ -284,8 +317,7 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 		const instructions = sprintf(strings.returns || '', plugin.name)
 			+ (plugin.status === 'inactive' && plugin.action ? ' ' + (strings.reload || '') : '');
 
-		// Every action opens in a new tab. Activating in this tab would navigate away and
-		// drop any unsaved edits, and the editor cannot save them on the user's behalf.
+		// Opened in a new tab so unsaved edits in this one are not lost.
 		return el('div', blockProps,
 			el(Placeholder, {
 				icon: 'admin-plugins',
@@ -576,11 +608,8 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 	/**
 	 * Parses an element_require string into a structured logic object.
 	 *
-	 * The shortcode builder evaluates the same string as JavaScript, so this accepts what
-	 * JavaScript would: nested brackets, mixed && and || with && binding tighter, and ! in
-	 * front of a term or a bracket group. A term is `[%name%]` (set), `[%name%:checked]`
-	 * (checkbox on) or `[%name%] <op> <value>` with ==, !=, <, >, <=, >= and a quoted,
-	 * numeric or true/false value.
+	 * Accepts what JavaScript would: nested brackets, && binding tighter than ||, and ! before
+	 * a term or group. A term is `[%name%]`, `[%name%:checked]` or `[%name%] <op> <value>`.
 	 *
 	 * @param {string} str - The condition string.
 	 * @returns {object|null} The structured logic object, or null when there is nothing to test.
@@ -919,8 +948,7 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 		}
 
 		const { attributes, setAttributes, openVisibilityModal } = props;
-		// The PHP 'value' key belongs to the classic widget form; kept out of rest, it would
-		// override the control's value and pin it to whatever PHP declared.
+		// The PHP 'value' key is for the classic widget form; it would pin the control's value.
 		const { type, name, label, title, help, desc, options, default: defaultValue, is_slug, value: widgetValue, ...rest } = config;
 		const value = attributes[name] !== undefined ? attributes[name] : defaultValue;
 		const controlLabel = label || title;
@@ -1406,8 +1434,7 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 						onChange: (val) => {
 							const update = { [name]: val };
 
-							// clears_on_change: empty the settings that belong to the choice just
-							// left, listed per new value, or under default_case for any other.
+							// clears_on_change: empty the settings listed for the new value, or default_case.
 							const clears = config.clears_on_change;
 							if (clears && typeof clears === 'object' && !Array.isArray(val)) {
 								const toClear = Object.prototype.hasOwnProperty.call(clears, val) ? clears[val] : clears.default_case;
@@ -1477,6 +1504,68 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 		// This uses the modern, built-in, and optimized WordPress function.
 		return wp.data.select('core/block-editor').hasSelectedInnerBlock(props.clientId, true);
 	};
+
+	/**
+	 * Register the names a block was saved under before it was renamed (`block-aliases`).
+	 *
+	 * Each alias is a hidden copy that turns into the current block when the post opens.
+	 */
+	function registerSuperDuperBlockAliases(name, settings, aliases) {
+		if (!Array.isArray(aliases) || !aliases.length) return;
+
+		const { useSelect, useDispatch } = wp.data;
+
+		const AliasEdit = function(props) {
+			const { clientId } = props;
+			// Hooks, not the global store: a block preview runs in its own registry.
+			const block = useSelect((select) => select('core/block-editor').getBlock(clientId), [clientId]);
+			const { replaceBlocks, __unstableMarkNextChangeAsNotPersistent: markNotPersistent } = useDispatch('core/block-editor');
+			const hasBlock = !!block;
+
+			useEffect(() => {
+				if (!block) return;
+				const replacement = blocks.switchToBlockType(block, name);
+				if (!replacement || !replacement.length) return;
+				// No undo step back to a name nothing should save again.
+				if (typeof markNotPersistent === 'function') markNotPersistent();
+				replaceBlocks(clientId, replacement);
+			}, [hasBlock]);
+
+			return el(settings.edit, props);
+		};
+
+		// Saves an empty wrapper unless `block-wrap` is ''.
+		const legacyWrapperSave = function(props) {
+			const attributes = props.attributes || {};
+			const align = { left: 'alignleft', center: 'aligncenter', right: 'alignright' }[attributes.alignment] || '';
+			return el(attributes.block_wrap || 'div', useBlockProps.save({ className: align }));
+		};
+
+		const aliasSettings = {
+			...settings,
+			supports: { ...(settings.supports || {}), inserter: false },
+			example: undefined,
+			transforms: {
+				to: [{
+					type: 'block',
+					blocks: [name],
+					transform: (attributes, innerBlocks) => createBlock(name, { ...attributes }, innerBlocks),
+				}],
+			},
+			deprecated: [{
+				attributes: { alignment: { type: 'string' }, block_wrap: { type: 'string' }, ...settings.attributes },
+				supports: settings.supports,
+				save: legacyWrapperSave,
+			}],
+			edit: AliasEdit,
+		};
+
+		aliases.forEach((alias) => {
+			if (typeof alias !== 'string' || alias === name || blocks.getBlockType(alias)) return;
+			window.sdRegisteredBlocks.add(alias);
+			registerBlockType(alias, aliasSettings);
+		});
+	}
 
 	window.registerSuperDuperBlock = function(config, ajaxNonce) {
 		if (!config || !config.name) return;
@@ -1564,10 +1653,8 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 						// The transform function receives the attributes of the source block.
 						transform: (sourceAttributes) => {
 							const newAttributes = {};
-							// 'args' maps a source block attribute to the attribute of this block that
-							// receives it: [ 'content' => 'text' ] puts a paragraph's content in our text.
-							// The target may also be { attribute, values } when the value itself needs
-							// translating, such as a heading's level 2 becoming our html_tag 'h2'.
+							// 'args' maps a source attribute to ours: [ 'content' => 'text' ]. The target may be
+							// { attribute, values } when the value needs translating (heading level 2 to 'h2').
 							for (const sourceAttr in rule.args) {
 								let sourceValue = sourceAttributes[sourceAttr];
 								if (sourceValue === undefined || sourceValue === null) continue;
@@ -1601,7 +1688,7 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 		// ++ END: Block Transforms Implementation
 
 		window.sdRegisteredBlocks.add(name);
-		registerBlockType(name, {
+		const blockSettings = {
 			apiVersion: blockOptions['block-api-version'],
 			title, description, icon: blockIcon, category, keywords,
 			attributes: blockAttributes,
@@ -1649,8 +1736,7 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 
 
 				const { attributes, setAttributes } = props;
-				// Values the editor fills in by itself (shortcode tag, styleid, preview cache) must not
-				// mark the post changed or add an undo step; the next real save still stores them.
+				// Auto-filled values (shortcode tag, styleid, preview cache) must not dirty the post.
 				const { __unstableMarkNextChangeAsNotPersistent: markNotPersistent = () => {} } = wp.data.useDispatch('core/block-editor');
 				const blockProps = useBlockProps();
 				const deviceType = wp.data.useSelect(select => select('core/editor')?.getDeviceType() || 'Desktop', []);
@@ -1691,8 +1777,7 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 					}
 				}, []); // Run once on mount
 
-				// The wrapper's own document is the canvas iframe when the editor has one, and it is a
-				// new document each time the iframe is rebuilt.
+				// A new document each time the canvas iframe is rebuilt.
 				useEffect(() => {
 					if (!blockProps.id) return;
 					let wrapper = document.getElementById(blockProps.id);
@@ -1724,10 +1809,10 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 
 				if (dynamicDataField) {
 					const [caretOffset, setCaretOffset] = useState(null);
-					// The editable's text when the caret was measured; caretOffset counts into this, not into the attribute's HTML.
+					// The editable's text when the caret was measured; caretOffset counts into it.
 					const caretTextRef = useRef('');
 					const caretCollapsedRef = useRef(true);
-					// True while the modal is open because "{" was typed; that brace is replaced by the chosen tag.
+					// True while the modal is open because "{" was typed; the chosen tag replaces it.
 					const braceTypedRef = useRef(false);
 
 					useEffect(() => {
@@ -1765,8 +1850,7 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 						}
 					};
 
-					// Blocks open the modal from their toolbar, which is never the brace path. The flag is
-					// cleared here rather than on close because the picker closes before it selects.
+					// Cleared here, not on close, because the picker closes before it selects.
 					setDynamicDataModalOpenFromBlock = (open) => {
 						if (open) {
 							braceTypedRef.current = false;
@@ -1875,16 +1959,13 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 
 					// --- START: CORRECTED AJAX LOGIC ---
 					const fetchPreview = () => {
-						// Create a FormData object to correctly handle nested attribute data,
-						// mimicking how jQuery's $.post sends data.
+						// FormData handles nested attribute data, as jQuery's $.post would.
 						const formData = new FormData();
 						formData.append('action', 'super_duper_output_shortcode');
 						formData.append('shortcode', config.base_id);
 						formData.append('_ajax_nonce', ajaxNonce);
 
-						// This function recursively builds the form data for the attributes object.
-						// It creates keys like "attributes[key][subkey]=value" which PHP
-						// will automatically parse into a nested associative array in $_POST.
+						// Builds keys like "attributes[key][subkey]=value", which PHP parses into nested arrays.
 						const buildFormData = (data, parentKey) => {
 							if (data && typeof data === 'object' && !(data instanceof Date) && !(data instanceof File) && !Array.isArray(data)) {
 								Object.keys(data).forEach(key => {
@@ -1895,8 +1976,7 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 									buildFormData(value, `${parentKey}[${index}]`);
 								});
 							} else {
-								// A setting that was never set is left out, so the server uses its default.
-								// One emptied on purpose (a select put on None) is sent as an empty string.
+								// Unset settings are omitted so the server uses its default; an emptied select sends ''.
 								if (data == null) {
 									return;
 								}
@@ -1947,7 +2027,7 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 					return () => clearTimeout(handler);
 				}, [JSON.stringify(watchedAttributes)]);
 
-				// Dependent fields management - fetch when needed (block selected or initial load with parent value)
+				// Fetch dependent fields when the block is selected or loads with a parent value.
 				useEffect(() => {
 					// Find all fields with depends_on configuration
 					const dependentFields = hydratedArgsConfig.filter(arg => arg.depends_on && arg.depends_on.attribute);
@@ -1993,8 +2073,7 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 						const resolvedPath = resolvePath(rest_path, attributes);
 						const cacheKey = cache_key ? `${cache_key}:${parentValue}` : `rest:${resolvedPath}`;
 
-						// Only fetch if cache doesn't have this data yet
-						// This prevents duplicate API calls across multiple block instances
+						// Skip the fetch when cached, avoiding duplicate calls across block instances.
 						if (!window.sdDependentFieldCache[cacheKey]) {
 							fetchDependentOptions(depends_on, parentValue, attributes, setOptions, setLoading);
 						} else {
@@ -2172,9 +2251,7 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 
 										if (!groupedArgs[groupId]) return null;
 
-										// A group whose every field is hidden by its requirement or the device switcher
-										// has nothing to show, so its panel goes too: the carousel settings of a gallery
-										// shown as a grid, for one.
+										// A group whose fields are all hidden has nothing to show, so its panel goes too.
 										const hasVisibleField = groupedArgs[groupId].some(arg =>
 											(!arg.device_type || arg.device_type === deviceType)
 											&& (!arg.element_require || evaluateRequirement(arg.element_require, attributes))
@@ -2232,7 +2309,15 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 				}
 				return null;
 			}
-		});
+		};
+		registerBlockType(name, blockSettings);
+		// After every block has registered, so an alias never takes another block's name.
+		const registerAliases = () => registerSuperDuperBlockAliases(name, blockSettings, blockOptions['block-aliases']);
+		if ('loading' === document.readyState) {
+			document.addEventListener('DOMContentLoaded', registerAliases);
+		} else {
+			registerAliases();
+		}
 	};
 
 })(window.wp); // MODIFICATION: Removed window.jQuery from the call.

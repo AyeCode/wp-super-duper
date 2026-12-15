@@ -131,9 +131,7 @@ class Converter {
 		];
 	}
 
-	// -------------------------------------------------------------------------
 	// Registry maps
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Build the claim table and custom-element map from the live registry. A
@@ -180,14 +178,12 @@ class Converter {
 					$this->text_fallback = $base_id;
 				}
 
-				// The block that claims a bare <div> is the generic wrapper, used to
-				// keep an unmapped wrapper's classes instead of dropping them.
+				// The block claiming a bare <div> is the generic wrapper, keeping unmapped classes.
 				if ( 'div' === $ctag && false === $dot && '' === $this->container_fallback ) {
 					$this->container_fallback = $base_id;
 				}
 
-				// The block that claims <i> is the icon block, used both for
-				// standalone icons and for composite icon + text items.
+				// The block claiming <i> is the icon block.
 				if ( 'i' === $ctag && '' === $this->icon_block ) {
 					$this->icon_block = $base_id;
 				}
@@ -237,9 +233,7 @@ class Converter {
 		return ! empty( $this->options[ $base_id ]['nested-block'] );
 	}
 
-	// -------------------------------------------------------------------------
 	// DOM parsing + walk
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Parse an HTML fragment and return the wrapper element whose children are
@@ -300,10 +294,7 @@ class Converter {
 
 			$tag = strtolower( $node->tagName );
 
-			// A line break is content flow, not a droppable element. Inside a text
-			// run it is absorbed by that run's fold/inner-HTML; a standalone break
-			// between block-level runs has no cross-block home, so it is skipped
-			// silently rather than reported as dropped.
+			// A line break is content flow, not a droppable element, so it is skipped silently.
 			if ( 'br' === $tag ) {
 				continue;
 			}
@@ -318,11 +309,8 @@ class Converter {
 				continue;
 			}
 
-			// An icon beside inline-only text (a list item with a check icon and a
-			// label, or a status pill whose icon is not the first child) decomposes
-			// into one icon-box, its parts split across the icon/title attributes.
-			// Restricted to would-be containers (or unmapped wrappers) so a
-			// heading/button/link carrying an inline icon keeps its own block.
+			// An icon beside inline-only text decomposes into one icon-box. Limited to would-be
+			// containers so a heading/button/link with an inline icon keeps its own block.
 			$to_container = null === $resolution
 				|| ( 'custom' !== $resolution['kind'] && $this->is_container( $resolution['base_id'] ) );
 			if ( $to_container && $this->is_icon_item( $node ) ) {
@@ -331,8 +319,7 @@ class Converter {
 			}
 
 			if ( null === $resolution ) {
-				// A horizontal rule is a border-top divider: keep it as the generic
-				// wrapper carrying its own classes plus border-top.
+				// A horizontal rule is a border-top divider on the generic wrapper.
 				if ( 'hr' === $tag && '' !== $this->text_fallback ) {
 					$blocks[] = $this->build_divider( $node );
 					continue;
@@ -352,9 +339,7 @@ class Converter {
 						$blocks = array_merge( $blocks, $this->walk( $node->childNodes, $depth + 1, $parent_role ) );
 					}
 				} elseif ( '' !== $this->text_fallback && ( '' !== trim( $node->textContent ) || $has_classes ) ) {
-					// Text-bearing or empty-but-styled (a decorative dot): the text
-					// block renders its wrapper class even with empty content, which
-					// the container block does not.
+					// The text block renders its wrapper class even when empty; the container does not.
 					$blocks[] = $this->build_leaf( $node, $this->text_fallback, 'p' );
 				} else {
 					$this->drop( $tag, 'no mapping', $node );
@@ -415,9 +400,7 @@ class Converter {
 		return null;
 	}
 
-	// -------------------------------------------------------------------------
 	// Block builders
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Build a leaf block (heading, text, button, image, icon) from an element.
@@ -431,9 +414,7 @@ class Converter {
 		$idx   = $this->index( $base_id );
 		$attrs = [];
 
-		// A standalone icon element: decompose its classes into the icon block's
-		// dedicated attributes (identity vs colour vs size vs absorbed spacing)
-		// rather than cramming the whole class string into one field.
+		// Decompose a standalone icon's classes into the icon block's own attributes.
 		$icon_attr = $idx->icon_attr();
 		if ( 'i' === $tag && null !== $icon_attr ) {
 			$attrs          = $this->decompose_icon( self::classes_of( $node ), $idx, $icon_attr );
@@ -445,14 +426,12 @@ class Converter {
 		$sources = [];
 		$classes = self::classes_of( $node );
 
-		// A button decomposes its Bootstrap variant classes into the block's own
-		// link fields so it does not double the `btn` class or miss its colour.
+		// A button decomposes its variant classes into link fields, so `btn` is not doubled.
 		if ( $idx->has_attribute( 'link_bg' ) ) {
 			$classes = $this->decompose_button( $classes, $idx, $attrs );
 		}
 
-		// A badge maps its style classes to the badge block's own fields, dropping
-		// the bare `badge` class the block emits itself.
+		// A badge maps its style classes to its own fields, dropping the bare `badge` class.
 		if ( $idx->has_attribute( 'badge_bg' ) ) {
 			$classes = $this->decompose_badge( $classes, $idx, $attrs );
 		}
@@ -518,9 +497,7 @@ class Converter {
 				continue;
 			}
 
-			// rounded-pill and everything else fall through to normal consumption,
-			// which records the source class and can spill it to css_class if the
-			// block gates the attribute behind an unmet condition.
+			// rounded-pill and the rest fall through to normal consumption, which can spill to css_class.
 			$remaining[] = $class;
 		}
 
@@ -767,9 +744,7 @@ class Converter {
 		return Catalog::block_names_to_ids_public( $allowed );
 	}
 
-	// -------------------------------------------------------------------------
 	// Composite decomposition (icon boxes)
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Whether an element is an icon + text item (the icon-box idiom) rather
@@ -777,12 +752,8 @@ class Converter {
 	 * everything inside it is inline (no headings, images or nested blocks that
 	 * would convert on their own).
 	 *
-	 * Interactive and claimed elements are hard fold boundaries (round 9): a
-	 * <button>, image, form control or custom element inside means this is a
-	 * container of separate blocks, not a single item. A lone <a> is allowed only
-	 * when it wraps the whole item (a linked icon row → custom URL); two links, or
-	 * a link that only covers part of the content, disqualify the fold so a CTA
-	 * group (a flex wrapper of buttons) is never swallowed.
+	 * It holds a Font Awesome icon and visible text, all inline. Interactive and claimed
+	 * elements are hard fold boundaries; a lone <a> is allowed only when it wraps the whole item.
 	 *
 	 * @param \DOMElement $node
 	 * @return bool
@@ -893,9 +864,7 @@ class Converter {
 		if ( '' === $this->icon_block || 'i' === $tag || null === $this->first_fa_icon( $node ) ) {
 			return false;
 		}
-		// An interactive element is a button even when it holds only an icon: an
-		// icon-only <a class="btn"> / <button> is a bs_button with icon_class, never
-		// a chip. It outranks the composite (round 9's hard-boundary rule).
+		// An interactive element is a button even when icon-only; it outranks the composite.
 		if ( 'a' === $tag || 'button' === $tag ) {
 			return false;
 		}
@@ -984,14 +953,11 @@ class Converter {
 				continue;
 			}
 
-			// Padding and flex-wrapper utilities fall through to normal consumption
-			// (padding expands to per-side attributes, flex spills to css_class), so
-			// the chip's spacing survives exactly as authored.
+			// Padding and flex-wrapper utilities fall through to normal consumption.
 			$remaining[] = $class;
 		}
 
-		// The fill variant is what renders icon_bg + icon_rounded_size; without a
-		// chip marker there is nothing to fill.
+		// The fill variant renders icon_bg + icon_rounded_size; without a chip there is no fill.
 		if ( $filled ) {
 			$this->maybe_set( $attrs, $idx, 'icon_type', 'iconbox-fill' );
 		}
@@ -1045,11 +1011,8 @@ class Converter {
 			return null;
 		}
 
-		// The text stack is either the remaining siblings ([chip][h][p], or the
-		// dominant [chip][span] label shape) or the children of a single wrapper
-		// element ([chip][div > h + p]); the wrapper carries the stack's alignment
-		// (a `text-start` block). A bare inline label (<span>/<small>/<strong> with
-		// no element children of its own) is the stack itself, NOT a wrapper.
+		// The text stack is the remaining siblings or the children of a single wrapper, which
+		// carries the alignment. A bare inline label is the stack itself, not a wrapper.
 		$wrapper = null;
 		if ( 1 === count( $rest )
 			&& in_array( strtolower( $rest[0]->tagName ), [ 'div', 'span' ], true )
@@ -1137,9 +1100,7 @@ class Converter {
 			? 'left'
 			: 'top';
 
-		// The nodes the fold absorbs: the icon plus either the grouping wrapper (which
-		// holds the copy) or the contiguous caption siblings. build_container removes
-		// these before walking so any following list/CTA still converts as a sibling.
+		// The nodes the fold absorbs; build_container removes them so later siblings still convert.
 		$consumed = null !== $wrapper
 			? [ $first, $wrapper ]
 			: array_merge( [ $first ], $consumed_copy );
@@ -1174,9 +1135,7 @@ class Converter {
 		$spill = [];
 		$attrs = $this->fold_chip( $media['icon'], $idx, $spill );
 
-		// The title comes from the heading, an inline label, or the first text line
-		// (a <div> caption row). A heading contributes its tag as title_tag; any
-		// other line keeps the block's own title_tag default.
+		// The title comes from a heading, inline label or first text line.
 		$title_source = $media['title_el'];
 		if ( null !== $title_source ) {
 			$attrs['title'] = $this->flatten_text( $title_source );
@@ -1185,9 +1144,7 @@ class Converter {
 			}
 			$this->fold_text_classes( self::classes_of( $title_source ), $idx, 'title', $attrs, $spill );
 
-			// The title element is the outermost folded copy: its explicit bottom
-			// margin (including mb-0) becomes the icon-box margin, so a blank does
-			// not fall through to the block's default gap.
+			// The title's explicit bottom margin (even mb-0) becomes the icon-box margin.
 			foreach ( self::classes_of( $title_source ) as $class ) {
 				if ( preg_match( '/^mb-(\d+)$/', $class, $mb ) && $idx->is_valid_value( 'mb', $mb[1] ) ) {
 					$attrs['mb'] = $mb[1];
@@ -1203,13 +1160,10 @@ class Converter {
 			$this->fold_text_classes( self::classes_of( $desc_source ), $idx, 'desc', $attrs, $spill );
 		}
 
-		// Alignment: the stack wrapper's (or a text element's) text-* alignment
-		// applies to all three parts, so a left-aligned card stops rendering the
-		// block's centred default on icon, title and description.
+		// The stack's text-* alignment applies to all three parts, not the centered default.
 		$this->apply_stack_alignment( $media, $idx, $attrs, $spill );
 
-		// Chip left of the copy is the flex-row layout; a vertical stack keeps the
-		// block's default top layout.
+		// Chip left of the copy is the flex-row layout; a vertical stack keeps the default.
 		if ( 'left' === $media['layout'] ) {
 			$this->maybe_set( $attrs, $idx, 'icon_position', 'left' );
 		}
@@ -1298,9 +1252,7 @@ class Converter {
 				$attrs['icon_rounded_size'] = $m[1];
 				$filled                     = true;
 			} elseif ( self::is_chip_layout_class( $class ) ) {
-				// The chip's own flex/centering utilities lay out the icon inside
-				// the coloured box, which the icon-box reproduces. Spilling them to
-				// the icon-box wrapper would turn the whole card into a flex row.
+				// The icon-box reproduces the chip's centering; spilling it would make a flex row.
 				continue;
 			} else {
 				$remaining[] = $class;
@@ -1425,9 +1377,7 @@ class Converter {
 		$sources = [];
 		$attrs   = array_merge( $attrs, $this->consume_prefixed_classes( $classes, $idx, $sources, 'title' ) );
 
-		// Structural list-item shape: a left icon beside a div-tag title. Size and
-		// colour are left to neutralization (unset → neutral), so the item injects
-		// no scale the source did not carry.
+		// Size and colour are left to neutralization so the item injects no scale of its own.
 		$this->maybe_set( $attrs, $idx, 'title_tag', 'div' );
 		$this->maybe_set( $attrs, $idx, 'icon_position', 'left' );
 
@@ -1527,8 +1477,7 @@ class Converter {
 	 * @return \DOMElement|null
 	 */
 	private function first_fa_icon( \DOMElement $node ): ?\DOMElement {
-		// The node itself may be the icon (a bare <i class="fa-…"> as a media
-		// object's first child), not only a descendant.
+		// The node itself may be the icon, not only a descendant.
 		if ( 'i' === strtolower( $node->tagName ) && false !== strpos( $node->getAttribute( 'class' ), 'fa' ) ) {
 			return $node;
 		}
@@ -1568,11 +1517,10 @@ class Converter {
 	}
 
 	/**
-	 * Assemble a finished block. An attribute whose element_require is unmet is
-	 * first given a chance to be satisfied (its unambiguous equality
-	 * prerequisites are set); if it still cannot be met, the class that produced
-	 * it is spilled back into css_class so it still renders, rather than being
-	 * dropped. Only attributes with no recoverable source class are dropped.
+	 * Assemble a finished block.
+	 *
+	 * An attribute with an unmet element_require is given a chance to be satisfied; if not,
+	 * its source class spills back into css_class. Only attributes with no source class drop.
 	 *
 	 * @param string $base_id
 	 * @param array  $attrs
@@ -1600,15 +1548,13 @@ class Converter {
 				continue;
 			}
 
-			// A parse that skipped a term it could not read cannot be trusted to
-			// justify dropping. Keep the attribute the source class explicitly asked for.
+			// A parse that skipped a term cannot justify dropping; keep the requested attribute.
 			$parsed = RequireExpression::parse( $arg['element_require'] );
 			if ( null === $parsed || empty( $parsed['exact'] ) ) {
 				continue;
 			}
 
-			// The class implies a prerequisite the block hides behind a condition;
-			// set it where the condition is an unambiguous equality.
+			// Set the prerequisite where the condition is an unambiguous equality.
 			$this->try_satisfy( $arg['element_require'], $attrs, $idx );
 			if ( RequireExpression::evaluate( $arg['element_require'], $attrs ) ) {
 				continue;
@@ -1721,8 +1667,7 @@ class Converter {
 			return true;
 		}
 
-		// Product styling fields the shared field builders do not cover (icon-box
-		// and button typography / colour / sizing).
+		// Product styling fields the shared builders do not cover.
 		if ( preg_match( '/^(icon|title|desc)_(bg|size|color|text_align|font_weight|font_case)(_md|_lg)?$/', $name ) ) {
 			return true;
 		}
@@ -1765,9 +1710,7 @@ class Converter {
 		}
 	}
 
-	// -------------------------------------------------------------------------
 	// Class + attribute consumption
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Consume an element's `class` attribute into block attributes, spilling the
@@ -1803,9 +1746,7 @@ class Converter {
 		foreach ( $classes as $class ) {
 			$this->dark_mode_lint( $class );
 
-			// D1: a spacing shorthand maps to its per-side attributes so the
-			// block's spacing controls reflect it, rendering the equivalent
-			// longhand the scorer treats as identical.
+			// D1: a spacing shorthand maps to its per-side attributes, rendering the same longhand.
 			$expanded = $this->expand_spacing( $class, $idx );
 			if ( null !== $expanded ) {
 				foreach ( $expanded as $attr_name => $attr_value ) {
@@ -1816,8 +1757,7 @@ class Converter {
 				continue;
 			}
 
-			// Bootstrap's bare `.small` is the fs-sm font-size utility; map it to the
-			// block's font-size attribute wherever that attribute accepts fs-sm.
+			// Bootstrap's bare `.small` is fs-sm; map it wherever the font-size attribute accepts it.
 			$lookup = 'small' === $class ? 'fs-sm' : $class;
 			$match  = $idx->match( $lookup );
 			if ( null !== $match ) {
@@ -1842,12 +1782,10 @@ class Converter {
 	}
 
 	/**
-	 * Bootstrap validity repair: flex `gap-*` utilities on a `.row` fight the grid's
-	 * padding-gutter system, pushing the columns past 100% so they wrap. On any
-	 * element whose class list carries `row`, rewrite the flex-gap family to the
-	 * matching gutter family (`gap`→`g`, `row-gap`→`gy`, `column-gap`→`gx`, keeping
-	 * any breakpoint infix), dropping the source when the target gutter class is
-	 * already present. Recorded under the report's `repairs` key, never as loss.
+	 * Bootstrap validity repair: flex `gap-*` on a `.row` fights the grid gutters.
+	 *
+	 * Rewrites the gap family to the gutter family (`gap` to `g`, `row-gap` to `gy`, `column-gap`
+	 * to `gx`), recorded under the report's `repairs` key, never as loss.
 	 *
 	 * @param string[] $classes
 	 * @return string[] Rewritten classes.
@@ -1932,11 +1870,10 @@ class Converter {
 	}
 
 	/**
-	 * Consume the coloured-border combo `border border-{token}` that build_aui_class
-	 * emits from the `border` attribute. The colour class carries the value; the bare
-	 * `border` marker beside it is absorbed with it so it does not spill. `border-0`
-	 * (the None case) is handled by the exception table, and non-enum borders
-	 * (`border-top` on a divider) are left to spill.
+	 * Consume the coloured-border combo `border border-{token}`.
+	 *
+	 * The colour class carries the value and the bare `border` marker is absorbed with it.
+	 * `border-0` is handled by the exception table; non-enum borders spill.
 	 *
 	 * @param string[]     $classes
 	 * @param ReverseIndex $idx
@@ -2032,9 +1969,7 @@ class Converter {
 		$link = $idx->link_attrs();
 		if ( null !== $link && $node->hasAttribute( 'href' ) ) {
 			$href = trim( $node->getAttribute( 'href' ) );
-			// A placeholder "#" is kept as a custom link so the element renders as
-			// the anchor the source wrote, rather than falling back to the block's
-			// "home" default (which would link it to the site homepage).
+			// A placeholder "#" stays a custom link, not the block's "home" default.
 			if ( '' !== $href && ! HtmlSanitizer::is_dangerous_url( $href ) ) {
 				$attrs[ $link['url'] ] = $href;
 				if ( null !== $link['type'] && in_array( 'custom', $idx->enum_values( $link['type'] ), true ) ) {
@@ -2045,18 +1980,11 @@ class Converter {
 	}
 
 	/**
-	 * Consume the background declarations from a `style=""` attribute into the
-	 * block's bg attribute family, dropping + reporting only the residue. The
-	 * blocks already render exactly these declarations (Utils::get_bg_styles), so
-	 * this is the inbound half of that round-trip:
-	 *   - `background-image: <gradient>` / `background: <gradient>` → bg custom-gradient + bg_gradient
-	 *   - `background-color: <hex|rgb|hsl>` → bg custom-color + bg_color
-	 *   - `background-image: url(…)` → bg_image (+ `background-attachment: fixed` → bg_image_fixed)
-	 *   - `background-clip: text` / `-webkit-background-clip: text` → bg_on_text; its transparent
-	 *     text-fill companions are consumed silently.
-	 *   - `color: <hex|rgb|hsl>` (non-transparent) → text_color custom + text_color_custom.
-	 * Each maps only when the block declares the target attribute; unsafe values
-	 * (expression(), javascript:, braces) are rejected and left in the drop report.
+	 * Consume background declarations from a `style=""` attribute into the bg attribute family.
+	 *
+	 * Only the residue is dropped and reported. Mapped: gradients, colors, `url()` images
+	 * (+ fixed attachment), `background-clip: text` and non-transparent `color`. Each maps only
+	 * when the block declares the target attribute; unsafe values are rejected.
 	 *
 	 * @param \DOMElement  $node
 	 * @param ReverseIndex $idx
@@ -2079,8 +2007,7 @@ class Converter {
 			];
 		}
 
-		// A background-clip:text present anywhere marks the gradient-text combo, so
-		// its transparent text-fill companions read as combo pieces, not loss.
+		// background-clip:text marks the gradient-text combo, so its transparent fills are not loss.
 		$combo = false;
 		foreach ( $declarations as $declaration ) {
 			if ( in_array( $declaration['prop'], [ 'background-clip', '-webkit-background-clip' ], true )
@@ -2143,8 +2070,7 @@ class Converter {
 			if ( ! $idx->has_attribute( 'bg_color' ) || ! self::is_color_value( $value ) || ! self::is_safe_style_value( $value ) ) {
 				return false;
 			}
-			// A gradient set on the same element wins the bg marker; the colour still
-			// records for the gradient/colour blend the renderer supports.
+			// A gradient on the same element wins the bg marker; the colour still records.
 			if ( 'custom-gradient' !== ( $attrs['bg'] ?? '' ) ) {
 				$attrs['bg'] = 'custom-color';
 			}
@@ -2167,9 +2093,7 @@ class Converter {
 			return true;
 		}
 
-		// A non-transparent custom text colour maps to the text_color/text_color_custom
-		// pair on blocks that carry it. Transparent `color:` values are absorbed above as
-		// gradient-text combo companions, so only real colours reach here.
+		// A non-transparent custom text colour maps to the text_color/text_color_custom pair.
 		if ( 'color' === $prop ) {
 			if ( ! $idx->has_attribute( 'text_color_custom' ) || ! self::is_color_value( $value ) || ! self::is_safe_style_value( $value ) ) {
 				return false;
@@ -2227,9 +2151,7 @@ class Converter {
 		return true;
 	}
 
-	// -------------------------------------------------------------------------
 	// Role + nesting
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Infer a container's structural role from its classes.
@@ -2330,9 +2252,7 @@ class Converter {
 		];
 	}
 
-	// -------------------------------------------------------------------------
 	// Content helpers
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Serialize an element's children back to HTML (for HTML-capable text attrs).
@@ -2367,11 +2287,10 @@ class Converter {
 	}
 
 	/**
-	 * Split a caption that leads with a bold run into a title and description:
-	 * "<strong>Systemic Efficiency:</strong> Streamline foundational…" →
-	 * title "Systemic Efficiency", description "Streamline foundational…". The bold
-	 * must LEAD the copy (a mid-text bold is emphasis, not a title), and there must
-	 * be remaining copy after it. Returns null when the pattern does not apply.
+	 * Split a caption that leads with a bold run into a title and description.
+	 *
+	 * The bold must lead the copy (mid-text bold is emphasis) with copy remaining after it.
+	 * Returns null when the pattern does not apply.
 	 *
 	 * @param \DOMElement $node
 	 * @return array{title:string,description:string}|null
@@ -2435,9 +2354,7 @@ class Converter {
 		return $class;
 	}
 
-	// -------------------------------------------------------------------------
 	// Report
-	// -------------------------------------------------------------------------
 
 	/**
 	 * @return array
@@ -2491,16 +2408,14 @@ class Converter {
 		}
 	}
 
-	// -------------------------------------------------------------------------
 	// Static utilities
-	// -------------------------------------------------------------------------
 
 	/**
-	 * Expand a Bootstrap margin/padding shorthand into its per-side attributes
-	 * (`p-4` → pt/pr/pb/pl, `px-4` → pl/pr, `py-5` → pt/pb, plus the `-md-`
-	 * breakpoint). Single-side classes (already longhand) and the `-lg-` tier
-	 * (which build_aui_class collapses to the wrong breakpoint) are left for
-	 * verbatim handling. Returns only the sides the block accepts, or null.
+	 * Expand a Bootstrap margin/padding shorthand into per-side attributes (`p-4` to
+	 * pt/pr/pb/pl, `px-4` to pl/pr, plus `-md-`).
+	 *
+	 * Single-side classes and the `-lg-` tier (which build_aui_class collapses to the wrong
+	 * breakpoint) are left for verbatim handling. Returns null when nothing applies.
 	 *
 	 * @param string       $class
 	 * @param ReverseIndex $idx
@@ -2630,9 +2545,7 @@ class Converter {
 	 * @return bool
 	 */
 	private static function is_chip_layout_class( string $class ): bool {
-		// Display, alignment and direction reflow the icon-box if they reach its
-		// wrapper. flex-shrink/flex-grow do not change the internal layout, so they
-		// are left to spill and survive.
+		// Display, alignment and direction reflow the icon-box; flex-shrink/grow spill.
 		return (bool) preg_match( '/^(d-(inline-)?flex|align-items-|align-self-|justify-content-|flex-(column|row|wrap)|gap-)/', $class );
 	}
 

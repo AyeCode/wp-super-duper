@@ -16,9 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class SpacingFields {
 
-	// -------------------------------------------------------------------------
 	// Single-field methods
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Build a margin field definition for one side.
@@ -47,8 +45,7 @@ final class SpacingFields {
 			'12'   => '12',
 		];
 
-		// Negative steps stop at -5: AyeCode UI only has the negative margin classes for
-		// Bootstrap's own 0 to 5 scale, steps 6 to 12 exist as positive margins only.
+		// Negative steps stop at -5: AyeCode UI has negative margin classes for 0 to 5 only.
 		if ( $include_negatives ) {
 			$options['n1'] = '-1';
 			$options['n2'] = '-2';
@@ -207,9 +204,7 @@ final class SpacingFields {
 		return $input;
 	}
 
-	// -------------------------------------------------------------------------
 	// Group methods
-	// -------------------------------------------------------------------------
 
 	/**
 	 * Return all four margin field definitions keyed by argument name.
