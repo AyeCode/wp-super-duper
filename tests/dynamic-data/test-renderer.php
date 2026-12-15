@@ -142,9 +142,32 @@ SD_DD_Test::same( 'the brackets are still printed', true, false !== strpos( Rend
 SD_DD_Test::same( 'brackets in markup that are not a shortcode are left alone', true, false !== strpos( Renderer::render( '{post_content}', $probe_ctx ), 'data-list="[1,2]"' ) );
 
 $_GET['sd_dd_q'] = '[sd_dd_probe]';
-$_REQUEST['sd_dd_q'] = '[sd_dd_probe]';
 SD_DD_Test::same( 'a shortcode in a request parameter does not run', true, $inert( Renderer::render( '{request_parameter:sd_dd_q}', $probe_ctx ) ) );
-unset( $_GET['sd_dd_q'], $_REQUEST['sd_dd_q'] );
+
+foreach (
+	array(
+		'javascript:alert(1)'            => '',
+		' JaVa ScRiPt:alert(1)'          => '',
+		'&#106;avascript:alert(1)'       => '',
+		'javascript&colon;alert(1)'      => '',
+		'&amp;#106;avascript:alert(1)'   => '',
+		'data:text/html,x'               => '',
+		'vbscript:x'                     => '',
+		'https://example.com/a?b=1'      => 'https://example.com/a?b=1',
+		'/back/here'                     => '/back/here',
+		'note: call back'                => 'note: call back',
+		'my javascript: notes'           => 'my javascript: notes',
+	) as $sent => $want
+) {
+	$_GET['sd_dd_q'] = $sent;
+	SD_DD_Test::same( 'request parameter: ' . $sent, $want, html_entity_decode( Renderer::render( '{request_parameter:sd_dd_q}', $probe_ctx ) ) );
+}
+$_GET['sd_dd_q'] = 'javascript:alert(1)';
+SD_DD_Test::same( 'request parameter: a refused value shows the fallback', 'none', Renderer::render( "{request_parameter:sd_dd_q @fallback:'none'}", $probe_ctx ) );
+$_COOKIE['sd_dd_c'] = 'COOKIE VALUE';
+$_REQUEST['sd_dd_c'] = 'COOKIE VALUE';
+SD_DD_Test::same( 'request parameter: a cookie is never read', '', Renderer::render( '{request_parameter:sd_dd_c}', $probe_ctx ) );
+unset( $_GET['sd_dd_q'], $_REQUEST['sd_dd_q'], $_COOKIE['sd_dd_c'], $_REQUEST['sd_dd_c'] );
 remove_shortcode( 'sd_dd_probe' );
 wp_delete_post( $probe, true );
 

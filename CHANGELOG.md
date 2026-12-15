@@ -1,6 +1,9 @@
 # Changelog
 
 ## [3.0.10-beta] — 2026-09-TBD
+- Custom attributes field (`sd_parse_custom_attributes()`): `src`, `srcdoc`, `action`, `formaction`, `data`, `ping` and any `x-`, `hx-` or `v-` attribute are refused, and a `style` value is filtered as inline CSS - FIXED
+- Dynamic data: `{request_parameter}` reads the query string only, so it can never print a cookie - FIXED
+- Dynamic data: `{request_parameter}` prints nothing for a value that starts with `javascript:`, `data:` or `vbscript:`, so a crafted link cannot turn the tag into a script address - FIXED
 - Security: a block visibility message is filtered as post HTML before it is printed; a contributor could store script in it, because the message sits in JSON inside the block's JSON where the filter WordPress runs on save cannot see it - FIXED
 - Security: a value printed by a dynamic data tag can no longer run a shortcode; a visitor could run any registered shortcode through `{request_parameter}`, and an author through a title or a custom field - FIXED
 - Security: the background video script only loads a YouTube or Vimeo player address and an http or https file; any element with the `bg-media-video` class could make it load a `javascript:` address - FIXED

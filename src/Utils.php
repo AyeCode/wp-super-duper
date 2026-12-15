@@ -248,7 +248,23 @@ class Utils {
 				continue;
 			}
 
+			// Whoever can write a post fills this field in. These load an address or markup
+			// on some element, or are run as code by a script library that reads attributes
+			// (Alpine x-*, htmx hx-*, Vue v-*).
+			if ( in_array( $attr_key, [ 'src', 'srcdoc', 'action', 'formaction', 'data', 'ping' ], true ) || preg_match( '/^(?:x|hx|v)-/', $attr_key ) ) {
+				continue;
+			}
+
 			$attr_value = isset( $attr_key_value[1] ) ? trim( $attr_key_value[1] ) : '';
+
+			// Inline CSS gets the filter WordPress applies to a style attribute in post content.
+			if ( 'style' === $attr_key ) {
+				$attr_value = safecss_filter_attr( $attr_value );
+
+				if ( '' === $attr_value ) {
+					continue;
+				}
+			}
 
 			$result[ $attr_key ] = $attr_value;
 		}

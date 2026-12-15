@@ -302,7 +302,10 @@ Escaped `key="value" ` pairs for the link or inner element, built from three set
 | `nofollow` | `rel="nofollow"`, appended to any `rel` already present |
 
 Keys are lower-cased and limited to `[-_a-z0-9]`. `href` and anything beginning `on` are
-dropped, so a user cannot add an event handler through the custom attributes field. Both key
+dropped, so a user cannot add an event handler through the custom attributes field. Also
+dropped: `src`, `srcdoc`, `action`, `formaction`, `data`, `ping`, and any attribute a script
+library runs as code (`x-*`, `hx-*`, `v-*`). A `style` value goes through
+`safecss_filter_attr()`, the filter WordPress applies to inline CSS in post content. Both key
 and value are passed through `esc_attr()`.
 
 These attributes belong on the element the settings describe, usually the link, not on the

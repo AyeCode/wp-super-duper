@@ -251,8 +251,36 @@ class CoreTags {
 	 * @return string|null
 	 */
 	public static function request_parameter( array $args ) {
+		// The query string only. $_REQUEST can include cookies, and a tag naming the login
+		// cookie would print it into the page.
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read only display of a query var.
-		return isset( $_REQUEST[ $args['key'] ] ) && is_scalar( $_REQUEST[ $args['key'] ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ $args['key'] ] ) ) : null;
+		$value = isset( $_GET[ $args['key'] ] ) && is_scalar( $_GET[ $args['key'] ] ) ? sanitize_text_field( wp_unslash( $_GET[ $args['key'] ] ) ) : null;
+
+		return null === $value || self::is_script_address( $value ) ? null : $value;
+	}
+
+	/**
+	 * Whether a value would run as script if it became a whole link address.
+	 *
+	 * A visitor chooses a request parameter, and the tag can sit anywhere, an href
+	 * included, so the value is refused here instead of trusting every place that
+	 * prints it. It is read the way a browser reads an address: entities decoded,
+	 * control characters and whitespace ignored, any letter case.
+	 *
+	 * @param string $value The value.
+	 * @return bool
+	 */
+	private static function is_script_address( string $value ): bool {
+		$address = $value;
+
+		// Entities can be nested: &amp;#106; is &#106; is "j".
+		for ( $i = 0; $i < 3; $i++ ) {
+			$address = html_entity_decode( $address, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		}
+
+		$address = (string) preg_replace( '/[\x00-\x20\x7F]+/', '', $address );
+
+		return 1 === preg_match( '/^(?:javascript|data|vbscript):/i', $address );
 	}
 
 	/**

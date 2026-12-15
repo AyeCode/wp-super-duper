@@ -205,6 +205,15 @@ wrote a title or a custom field, so the renderer puts a word joiner (U+2060, zer
 width) after each bracket that could open one. In a url value the brackets are
 percent-encoded, and in an html value only a registered shortcode is touched.
 
+`{request_parameter}` prints nothing (so its fallback shows) for a value that starts
+with `javascript:`, `data:` or `vbscript:`, however it is written, because a visitor
+chooses that value and the tag may sit in a link. No other tag is filtered this way: a
+title such as "Data: the new oil" must print. So:
+
+- A block that prints a dynamic field as a link address passes it through `esc_url()`.
+- Do not put a tag in a `style` attribute or in an attribute value without quotes.
+  Text escaping does not make a value safe in either place.
+
 ## Who can read what
 
 A tag prints what the viewer could read on the post's own page and nothing more. A
