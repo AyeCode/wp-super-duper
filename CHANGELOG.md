@@ -1,6 +1,7 @@
 # Changelog
 
 ## [3.0.10-beta] — 2026-09-TBD
+- Dynamic data: a tag with a quoted option, such as `{post_meta:price @fallback:'On request'}`, works in a block setting; the quotes reached the block as entities, so the tag was printed as text - FIXED
 - Block editor: a setting saved with another type than the block declares (a number v2 saved as a number, a checkbox saved as "1") is put back in the declared type when a template is opened; the block parser dropped it without a word, so a v2 template lost its excerpt length, sticky offset or custom font size the first time it was saved in v3 - FIXED
 - Security: a block is rendered by calling its handler with its settings, and is no longer written out as shortcode text and passed to `do_shortcode()`; that pass scanned everything the block wraps, so a shortcode in a comment, a title or a name inside a container ran - FIXED
 - Security: the markup of a block with no inner blocks has any bracket that opens a registered shortcode written as an entity, so nothing it prints can run when WordPress scans a post's content afterwards - FIXED

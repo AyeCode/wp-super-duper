@@ -87,6 +87,29 @@ trait Utilities {
 	}
 
 	/**
+	 * Give the quotes inside a dynamic data tag back to it.
+	 *
+	 * A block setting reaches the block with its quotes written as entities, so
+	 * {post_meta:price @fallback:'On request'} arrived as @fallback:&#039;On request&#039;
+	 * and was printed as it stood. Only the text between a tag's braces is touched, and
+	 * what a tag prints is escaped by the tag itself.
+	 *
+	 * @param mixed $value A setting's value.
+	 * @return mixed
+	 */
+	private static function unescape_tag_quotes( $value ) {
+		if ( ! is_string( $value ) || false === strpos( $value, '{' ) || false === strpos( $value, '&' ) ) {
+			return $value;
+		}
+
+		return (string) preg_replace_callback(
+			'/\{[^{}]*\}/',
+			static fn( array $tag ): string => str_replace( [ '&#039;', '&#39;', '&apos;', '&quot;' ], [ "'", "'", "'", '"' ], $tag[0] ),
+			$value
+		);
+	}
+
+	/**
 	 * Replace any dynamic data variables in fields marked as dynamic.
 	 *
 	 * @param array $args The instance arguments.
@@ -113,7 +136,7 @@ trait Utilities {
 					$args[ $key ] = is_numeric( $number ) ? $number : ( $this->argument_defaults[ $key ] ?? '' );
 				}
 			} elseif ( ! $is_preview ) {
-				$args[ $key ] = \AyeCode\SuperDuper\Utils::replace_variables( $args[ $key ] );
+				$args[ $key ] = \AyeCode\SuperDuper\Utils::replace_variables( self::unescape_tag_quotes( $args[ $key ] ) );
 			}
 		}
 
