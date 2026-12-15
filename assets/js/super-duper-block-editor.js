@@ -307,6 +307,52 @@ window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 		);
 	};
 
+	// A setting saved with another type than the block declares is thrown away by the
+	// block parser, without a word, before the block is ever shown. v2 saved a number
+	// setting as a JSON number and a few checkboxes as "1", while v3 declares every
+	// number as a string, so opening a v2 template lost its excerpt length, sticky
+	// offset, custom font size and the like, and saving it made the loss permanent.
+	// The parser hands over the settings as they were saved: any it dropped for its
+	// type alone is put back in the declared type.
+	if (wp.hooks) {
+		wp.hooks.addFilter('blocks.getBlockAttributes', 'ayecode/super-duper/typed-attributes', (blockAttributes, blockType, innerHTML, saved) => {
+			const schema = blockType && blockType.attributes;
+
+			if (!schema || !schema.sd_shortcode || !saved || typeof saved !== 'object') {
+				return blockAttributes;
+			}
+
+			let typedAttributes = null;
+
+			Object.keys(saved).forEach((key) => {
+				const definition = schema[key];
+				const value = saved[key];
+				let typed;
+
+				if (!definition || value === null || value === undefined) {
+					return;
+				}
+
+				if (definition.type === 'string' && typeof value === 'number') {
+					typed = String(value);
+				} else if (definition.type === 'string' && typeof value === 'boolean') {
+					typed = value ? '1' : '';
+				} else if (definition.type === 'boolean' && typeof value !== 'boolean') {
+					typed = value === 1 || value === '1' || value === 'true';
+				} else if (definition.type === 'array' && typeof value === 'string') {
+					typed = value === '' ? [] : value.split(',');
+				} else {
+					return;
+				}
+
+				typedAttributes = typedAttributes || { ...blockAttributes };
+				typedAttributes[key] = typed;
+			});
+
+			return typedAttributes || blockAttributes;
+		});
+	}
+
 	if (wp.hooks && wp.data) {
 		wp.hooks.addFilter('editor.BlockEdit', 'ayecode/super-duper/missing-block', (BlockEdit) => (props) => {
 			if (props.name !== 'core/missing') {
