@@ -1,6 +1,7 @@
 # Changelog
 
 ## [3.0.10-beta] — 2026-09-TBD
+- Block editor: the device icon on a row with a `device_type` did nothing and threw a ReferenceError, as the markup still called `sd_show_view_options()` after the inline script that defined it was dropped - FIXED
 - `AyeCode.api`: a visitor served a page cached for a logged-in user got a 403 `rest_cookie_invalid_nonce` when the refreshed nonce was the same or was rejected too; the request is now sent once more with no `X-WP-Nonce`, the stored nonce is dropped for the rest of the page, and a nonce header passed in any letter case is left out - FIXED
 - Block editor: every block that is also a widget was registered twice and logged "Block ... is already registered", as wp-admin built the class once for the block and again in `register_widget()`; the registry now keeps the widget's instance - FIXED
 - Block aliases (`block-aliases` option): the names a block was saved under before it was renamed keep working; in the editor each alias is a hidden copy of the block that turns into the current block when the post is opened, and on the frontend it renders under the current name. See docs/dev/block-building.md - ADDED

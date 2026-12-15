@@ -19,6 +19,44 @@ window.sdBlockInputComponents = window.sdBlockInputComponents || {};
 // Global cache for dependent field options to prevent duplicate API calls
 window.sdDependentFieldCache = window.sdDependentFieldCache || {};
 
+// The device icon on a row with a device_type, called from the onclick the Gutenberg trait prints.
+window.sd_show_view_options = window.sd_show_view_options || function(icon) {
+	if (!icon) {
+		return;
+	}
+	if (icon.innerHTML.length) {
+		icon.innerHTML = '';
+		return;
+	}
+	const devices = [['Desktop', 'desktop'], ['Tablet', 'tablet'], ['Mobile', 'smartphone']];
+	const menu = document.createElement('div');
+	menu.className = 'position-absolute d-flex flex-column bg-white p-1 rounded border shadow-lg';
+	menu.style.top = '-80px';
+	menu.style.left = '-5px';
+	devices.forEach(function(device, index) {
+		const item = document.createElement('div');
+		item.className = 'dashicons dashicons-' + device[1] + (index < devices.length - 1 ? ' mb-1' : '');
+		item.addEventListener('click', function() {
+			window.sd_set_view_type(device[0]);
+		});
+		menu.appendChild(item);
+	});
+	icon.appendChild(menu);
+};
+
+// Switch the editor preview device. setDeviceType landed in WP 6.5, the experimental calls are the fallback.
+window.sd_set_view_type = window.sd_set_view_type || function(device) {
+	const editor = window.wp && wp.data ? wp.data.dispatch('core/editor') : null;
+	if (editor && typeof editor.setDeviceType === 'function') {
+		editor.setDeviceType(device);
+		return;
+	}
+	const legacy = wp.data.dispatch('core/edit-site') || wp.data.dispatch('core/edit-post');
+	if (legacy && typeof legacy.__experimentalSetPreviewDeviceType === 'function') {
+		legacy.__experimentalSetPreviewDeviceType(device);
+	}
+};
+
 (function(wp) { // MODIFICATION: Removed jQuery ($) from the function parameters.
 	if (!wp || !wp.blocks || !wp.element || !wp.blockEditor || !wp.components) {
 		console.error('Super Duper: A required WordPress script package is not available.');
