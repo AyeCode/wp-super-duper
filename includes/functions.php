@@ -298,6 +298,19 @@ function sd_build_shortcode( $name, $args = [], $content = '' ) {
 }
 
 /**
+ * Make text someone else wrote (a title, a comment, a name, a field value) inert before
+ * a block prints it, so a "[tag]" in it never runs as a shortcode.
+ *
+ * Call it last, on the escaped value.
+ *
+ * @param mixed $text The escaped text.
+ * @return mixed The text with its brackets written as entities.
+ */
+function sd_neutralize_shortcodes( $text ) {
+	return \AyeCode\SuperDuper\Utils::neutralize_shortcodes( $text );
+}
+
+/**
  * Get the shortcode slug from a string such as `[bs_alert type="info"]`.
  *
  * @param string $str

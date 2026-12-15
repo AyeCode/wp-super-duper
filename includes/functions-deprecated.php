@@ -971,27 +971,34 @@ if ( ! function_exists( 'sd_blocks_render_blocks' ) ) {
 			$content = isset( $parsed_block['attrs']['html'] ) ? $parsed_block['attrs']['html'] : $block_content;
 
 			// The plugin that registered this shortcode is gone (deactivated or removed).
-			// do_shortcode() would leave the raw [tag ...] text in the page, so drop the
-			// missing wrapper but keep whatever it was wrapping: those children may come
-			// from plugins that are still active.
-			if ( ! shortcode_exists( $parsed_block['attrs']['sd_shortcode'] ) ) {
-				return sd_missing_shortcode_notice( $parsed_block['attrs']['sd_shortcode'] ) . $content;
+			// Drop the missing wrapper but keep whatever it was wrapping: those children
+			// may come from plugins that are still active.
+			$tag = sd_get_shortcode_slug( $parsed_block['attrs']['sd_shortcode'] );
+
+			if ( ! shortcode_exists( $tag ) ) {
+				return sd_missing_shortcode_notice( $tag ) . $content;
 			}
 
-			$block_content = sd_build_shortcode( $parsed_block['attrs']['sd_shortcode'], $parsed_block['attrs'], $content );
-
-			$block_content = do_shortcode( $block_content );
+			// The handler is called with the settings: writing the block out as shortcode
+			// text and running do_shortcode() over it also scanned everything it wraps.
+			$block_content = \AyeCode\SuperDuper\Utils::render_shortcode_tag( $parsed_block['attrs']['sd_shortcode'], $parsed_block['attrs'], $content );
 
 		} elseif ( ! empty( $parsed_block['attrs']['sd_shortcode'] ) ) {
 
 			// As above, but there is nothing to preserve here: $block_content is just the
 			// saved wrapper, and it carries the block's utility classes (background,
 			// padding and so on), so returning it would leave a visibly styled empty box.
-			if ( ! shortcode_exists( $parsed_block['attrs']['sd_shortcode'] ) ) {
-				return sd_missing_shortcode_notice( $parsed_block['attrs']['sd_shortcode'] );
+			$tag = sd_get_shortcode_slug( $parsed_block['attrs']['sd_shortcode'] );
+
+			if ( ! shortcode_exists( $tag ) ) {
+				return sd_missing_shortcode_notice( $tag );
 			}
 
-			$shortcode = sd_build_shortcode( $parsed_block['attrs']['sd_shortcode'], $parsed_block['attrs'] );
+			// A block with no inner blocks prints its settings and the data it looked up, and
+			// WordPress scans a post's content for shortcodes once its blocks have rendered.
+			$shortcode = \AyeCode\SuperDuper\Utils::neutralize_block_output(
+				\AyeCode\SuperDuper\Utils::render_shortcode_tag( $parsed_block['attrs']['sd_shortcode'], $parsed_block['attrs'] )
+			);
 
 			// Maybe replace dynamic data for non-dynamic blocks.
 			if ( ! empty( $block_content ) ) {
@@ -1010,8 +1017,6 @@ if ( ! function_exists( 'sd_blocks_render_blocks' ) ) {
 				// Add the shortcode if it's not a wrapped block.
 				$block_content .= $shortcode;
 			}
-
-			$block_content = do_shortcode( $block_content );
 		}
 
 		return $block_content;

@@ -397,6 +397,20 @@ sd_build_shortcode( 'bs_alert', [ 'type' => 'info', 'text' => 'Hi' ] );
 // [bs_alert  type='info'  text='Hi' ]
 ```
 
+### `sd_neutralize_shortcodes( $text )`
+
+Makes text someone else wrote (a title, a comment, a name, a field value) inert before a block
+prints it: `[` and `]` become `&#91;` and `&#93;`, and block comment delimiters are removed.
+It looks the same and never runs as a shortcode. Call it last, on the escaped value, because
+decoding entities afterwards undoes it. A non-string is returned unchanged.
+
+```php
+$title = sd_neutralize_shortcodes( esc_html( get_the_title() ) );
+```
+
+A block with no inner blocks does not need it: its whole markup is already made inert (see
+[How a block renders](block-building.md#how-a-block-renders-and-what-never-runs-as-a-shortcode)).
+
 ### `sd_get_shortcode_slug( $str )`
 
 The tag from a shortcode string or a bare tag: `[bs_alert type='a']` and `bs_alert` both give

@@ -2382,6 +2382,170 @@ class Utils {
 	}
 
 	/**
+	 * How many block handlers render_shortcode_tag() is inside of.
+	 *
+	 * @var int
+	 */
+	private static $block_render_depth = 0;
+
+	/**
+	 * Render a block through its shortcode handler without writing it as shortcode text.
+	 *
+	 * A block used to be written out as "[tag a='1']" and handed to do_shortcode(). That
+	 * scanned whatever the block wrapped, so a shortcode in a comment or a title inside a
+	 * container ran, and a "]" in any setting ended the tag early. The handler is called
+	 * with the settings instead, and nothing is parsed.
+	 *
+	 * The values are escaped and unslashed exactly as the shortcode text was, so a block
+	 * receives what it always has, by this route and by a typed shortcode alike.
+	 *
+	 * @param string $name    The stored tag: a bare tag, or a full "[tag a='1']" string.
+	 * @param array  $args    The block attributes.
+	 * @param string $content The rendered inner blocks of a nested block.
+	 * @return string The block's output; empty when the tag is not registered.
+	 */
+	public static function render_shortcode_tag( $name, $args = [], $content = '' ): string {
+		global $shortcode_tags;
+
+		$tag = (string) self::get_shortcode_slug( (string) $name );
+
+		if ( '' === $tag || ! isset( $shortcode_tags[ $tag ] ) || ! is_callable( $shortcode_tags[ $tag ] ) ) {
+			return '';
+		}
+
+		$stored = self::get_shortcode_atts( $name );
+		$args   = (array) $args;
+
+		unset( $args['content'], $args['sd_shortcode'], $args['sd_shortcode_close'], $args['metadata'] );
+
+		$attr = [];
+
+		foreach ( array_merge( $stored, $args ) as $key => $value ) {
+			if ( is_array( $value ) ) {
+				$value = implode( ',', $value );
+			}
+			if ( ! empty( $value ) ) {
+				$value = wp_unslash( $value );
+			}
+
+			// What esc_attr() wrote into the shortcode text and shortcode_parse_atts() read back.
+			$value = stripcslashes( (string) preg_replace( "/[\x{00a0}\x{200b}]+/u", ' ', esc_attr( $value ) ) );
+
+			$attr[ strtolower( sanitize_title_with_dashes( $key ) ) ] = $value;
+		}
+
+		// The two filters do_shortcode() runs around a handler, so code hooked to them still sees blocks.
+		$m      = [ '', '', $tag, '', '', $content, '' ];
+		$output = apply_filters( 'pre_do_shortcode_tag', false, $tag, $attr, $m );
+
+		if ( false === $output ) {
+			++self::$block_render_depth;
+
+			try {
+				$output = call_user_func( $shortcode_tags[ $tag ], $attr, $content, $tag );
+			} finally {
+				--self::$block_render_depth;
+			}
+
+			$output = apply_filters( 'do_shortcode_tag', $output, $tag, $attr, $m );
+		}
+
+		return (string) $output;
+	}
+
+	/**
+	 * Whether the handler now running was called for a block, by render_shortcode_tag().
+	 *
+	 * The content a block's handler receives is its rendered inner blocks. A typed
+	 * shortcode's content is the text between its tags, with any shortcode in it still
+	 * to run. A block that prints its content later (a modal in the footer) asks here
+	 * which of the two it was given.
+	 *
+	 * @return bool
+	 */
+	public static function is_block_render(): bool {
+		return self::$block_render_depth > 0;
+	}
+
+	/**
+	 * Make text someone else wrote inert before a block prints it.
+	 *
+	 * WordPress scans a post's content for shortcodes after its blocks have rendered, so a
+	 * title, a comment, a name or a field value that holds "[tag]" would run there. The
+	 * brackets are written as entities, which look the same and are never read as a tag,
+	 * and block comment delimiters are removed so the text cannot be parsed as a block.
+	 *
+	 * Call it last, on the escaped value: decoding entities afterwards undoes it.
+	 *
+	 * @param mixed $text The escaped text.
+	 * @return mixed The text, unchanged when it is not a string.
+	 */
+	public static function neutralize_shortcodes( $text ) {
+		if ( ! is_string( $text ) || '' === $text ) {
+			return $text;
+		}
+
+		if ( false !== strpos( $text, '<!--' ) ) {
+			$text = (string) preg_replace( '/<!--\s*\/?wp:.*?-->/s', '', $text );
+		}
+
+		if ( false !== strpos( $text, '[' ) || false !== strpos( $text, ']' ) ) {
+			$text = str_replace( [ '[', ']' ], [ '&#91;', '&#93;' ], $text );
+		}
+
+		return $text;
+	}
+
+	/**
+	 * Make a block's finished markup inert to the shortcode parser.
+	 *
+	 * The markup of a block with no inner blocks is its own settings and whatever data it
+	 * looked up: a title, a name, a field value. None of it is meant to run, and a block
+	 * placed in a post's content is scanned by WordPress afterwards. Unlike
+	 * neutralize_shortcodes() this is given whole markup, where a bracket can be part of a
+	 * JSON list in an attribute, so only a bracket that opens a registered shortcode is
+	 * written as an entity, and a script or a style is left exactly as it is.
+	 *
+	 * @param string $html A block's rendered markup.
+	 * @return string
+	 */
+	public static function neutralize_block_output( string $html ): string {
+		global $shortcode_tags;
+
+		if ( '' === $html || false === strpos( $html, '[' ) || empty( $shortcode_tags ) ) {
+			return $html;
+		}
+
+		static $pattern = '', $count = -1;
+
+		// The list only grows during a request, so its size tells when to rebuild.
+		if ( count( $shortcode_tags ) !== $count ) {
+			$count   = count( $shortcode_tags );
+			$pattern = '/\[(?=[\[\/]*(?:' . implode( '|', array_map( 'preg_quote', array_keys( $shortcode_tags ) ) ) . ')(?![\w-]))/';
+		}
+
+		if ( false === stripos( $html, '<script' ) && false === stripos( $html, '<style' ) ) {
+			return (string) preg_replace( $pattern, '&#91;', $html );
+		}
+
+		$parts = preg_split( '#(<(script|style)\b[^>]*>.*?</\2\s*>)#is', $html, -1, PREG_SPLIT_DELIM_CAPTURE );
+
+		if ( ! is_array( $parts ) ) {
+			return $html;
+		}
+
+		$out = '';
+
+		// Each split gives: markup, a whole script or style, its tag name.
+		for ( $i = 0, $n = count( $parts ); $i < $n; $i += 3 ) {
+			$out .= (string) preg_replace( $pattern, '&#91;', $parts[ $i ] );
+			$out .= $parts[ $i + 1 ] ?? '';
+		}
+
+		return $out;
+	}
+
+	/**
 	 * Build a shortcode string from a tag name, attributes array, and optional content.
 	 *
 	 * @param string $name    Shortcode tag name (or full "[tag …]" string, slug is extracted).

@@ -1,6 +1,11 @@
 # Changelog
 
 ## [3.0.10-beta] — 2026-09-TBD
+- Security: a block is rendered by calling its handler with its settings, and is no longer written out as shortcode text and passed to `do_shortcode()`; that pass scanned everything the block wraps, so a shortcode in a comment, a title or a name inside a container ran - FIXED
+- Security: the markup of a block with no inner blocks has any bracket that opens a registered shortcode written as an entity, so nothing it prints can run when WordPress scans a post's content afterwards - FIXED
+- A `[` or `]` in a block setting is plain text; it used to end the block's shortcode early and print the rest of its settings on the page - FIXED
+- A nested block whose tag is stored as a full `[tag ...]` string renders; it was reported as an unregistered shortcode and only its saved wrapper was printed - FIXED
+- `sd_neutralize_shortcodes()` makes text someone else wrote inert before a block prints it, and `Utils::is_block_render()` tells a handler whether its content is rendered inner blocks or a typed shortcode's text - ADDED
 - Custom attributes field (`sd_parse_custom_attributes()`): `src`, `srcdoc`, `action`, `formaction`, `data`, `ping` and any `x-`, `hx-` or `v-` attribute are refused, and a `style` value is filtered as inline CSS - FIXED
 - Dynamic data: `{request_parameter}` reads the query string only, so it can never print a cookie - FIXED
 - Dynamic data: `{request_parameter}` prints nothing for a value that starts with `javascript:`, `data:` or `vbscript:`, so a crafted link cannot turn the tag into a script address - FIXED

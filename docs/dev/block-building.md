@@ -75,13 +75,28 @@ ayecode_sd_register( $base_id, $class_name, $output_types, $file_path );
 
 | Context | Instantiated | When the constructor runs |
 |---|---|---|
-| Frontend, `[ 'block', 'shortcode' ]` | Only a lightweight `add_shortcode()` closure is registered | Inside `do_shortcode()` — **only on pages that contain the block** |
+| Frontend, `[ 'block', 'shortcode' ]` | Only a lightweight `add_shortcode()` closure is registered | When the tag's handler is first called, so **only on pages that contain the block** |
 | Frontend, `output_types` includes `'widget'` | `register_widget()` → WordPress's widget factory at `widgets_init:100` | **Every page load** |
 | Admin / AJAX / REST | All entries, eagerly, so the block editor and AJAX handlers work | Every request |
 
 Widget support is the only thing that forces a class to be built on every page, which is why it is opt-in. Leave it out unless the block genuinely belongs in a sidebar.
 
-> A WP Super Duper block has no PHP `register_block_type()` — the block's `save` emits the shortcode, so on the frontend a block **is** a shortcode. That is why the lazy path only needs `add_shortcode()`, and why one asset rule (see [Assets](#assets--scripts-and-styles)) covers blocks, widgets and shortcodes alike.
+> A WP Super Duper block has no PHP `register_block_type()`: the block carries its shortcode tag in `sd_shortcode`, and on the frontend the tag's handler renders it. That is why the lazy path only needs `add_shortcode()`, and why one asset rule (see [Assets](#assets--scripts-and-styles)) covers blocks, widgets and shortcodes alike.
+
+### How a block renders, and what never runs as a shortcode
+
+A block is rendered by calling its tag's handler with the block's attributes (`Utils::render_shortcode_tag()`). It is **not** written out as `[tag a='1']` text and passed to `do_shortcode()`. Two things follow:
+
+- A `[` or `]` in a setting is plain text. It cannot end the block early and it does not run.
+- What a block wraps is never scanned. A shortcode in a comment, a title or a name that an inner block printed does not run because a container is around it.
+
+The values still arrive escaped the way the shortcode text escaped them (`esc_attr()`), so `output()` receives the same thing from a block and from a typed shortcode. That is why a block that prints HTML from a setting decodes it first.
+
+WordPress itself scans a post's content for shortcodes after its blocks have rendered. So:
+
+- The markup of a block with no inner blocks goes through `Utils::neutralize_block_output()`: a bracket that opens a registered shortcode is written as `&#91;`. Scripts and styles are left alone. Nothing a leaf block prints can run.
+- A block **with** inner blocks cannot be treated that way, because a shortcode an author typed inside it has to keep working. If such a block prints text someone else wrote, pass it through `sd_neutralize_shortcodes()` last, after escaping and after any `html_entity_decode()`.
+- Never call `do_shortcode()` or `do_blocks()` on `$content` that came from a block: it is already rendered. `Utils::is_block_render()` tells a handler whether its content is rendered inner blocks (true) or the text of a typed shortcode (false), for a block that has to support both.
 
 ### The plugin-level pattern
 
