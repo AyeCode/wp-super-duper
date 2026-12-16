@@ -1,7 +1,7 @@
 # REST Client and Helpers
 
 The shared code an AyeCode product uses to talk to its own REST routes: a small
-JavaScript client, `AyeCode.api`, and three PHP helper classes for the routes it
+JavaScript client, `AyeCode.api`, and four PHP helper classes for the routes it
 calls. They are one contract (error shape, fragment envelope, nonce behaviour),
 which is why they ship together.
 
@@ -14,6 +14,7 @@ AyeCode product already requires the package.
 | `AyeCode\SuperDuper\Rest\ClientAssets` | Registers the script and its settings |
 | `AyeCode\SuperDuper\Rest\Permissions` | The Origin check for anonymous routes |
 | `AyeCode\SuperDuper\Rest\Fragment` | The envelope for routes that return HTML |
+| `AyeCode\SuperDuper\Rest\Signature` | Signs a value a page hands back to a route |
 
 ---
 
@@ -249,7 +250,8 @@ login CSRF included, and it never goes stale on a cached page.
 
 - It is **not** bot protection, and there is no rate limiting helper here. A
   route that can be abused relies on a captcha where the product offers one,
-  and on the site's security plugin or firewall.
+  and on the site's security plugin or firewall. A rate limit for public
+  routes is planned as a separate helper: see `roadmap.md`.
 - It is not a capability check. A route that changes data for a logged-in user
   still checks `current_user_can()`, and gets its CSRF protection from the nonce
   REST cookie authentication enforces.
@@ -265,6 +267,50 @@ login CSRF included, and it never goes stale on a cached page.
   route without one is not, and such a site has to relax that header.
 - When `$request` has an `Origin` header that one is checked. Otherwise the
   header of the HTTP request is, through `get_http_origin()`.
+
+### `Signature`
+
+```php
+public static function sign( string $payload, string $purpose ): string
+public static function verify( string $payload, string $signature, string $purpose ): bool
+```
+
+For a value the server prints into a page and a route reads back: the layout a
+block re-renders with, the recipient of a contact form. It travels through the
+browser, so a visitor could change it. `sign()` returns an HMAC-SHA256 of the
+payload made with the site's salt, and `verify()` refuses a payload that no
+longer matches.
+
+```php
+use AyeCode\SuperDuper\Rest\Signature;
+
+// When the block is rendered.
+$settings = wp_json_encode( [ 'to' => 'site', 'post_id' => 12 ] );
+printf(
+    '<input type="hidden" name="settings" value="%1$s"><input type="hidden" name="signature" value="%2$s">',
+    esc_attr( $settings ),
+    esc_attr( Signature::sign( $settings, 'myproduct_contact' ) )
+);
+
+// In the route.
+if ( ! Signature::verify( (string) $request['settings'], (string) $request['signature'], 'myproduct_contact' ) ) {
+    return new \WP_Error( 'myproduct_bad_settings', __( 'This form is out of date. Reload the page and try again.', 'my-product' ), [ 'status' => 400 ] );
+}
+```
+
+- **Use it in place of a nonce on a visitor route.** A logged-out nonce is the
+  same for everyone, expires on a cached page and does not say whether the
+  value was altered. A signature has none of those problems.
+- **Verify the string as it arrived**, then decode it. The signature covers the
+  exact bytes that were signed.
+- **Give each route its own purpose.** The purpose is part of what is signed, so
+  a signature printed for one route is refused by another.
+- **Sign only what the server chose.** What the visitor types is not signed and
+  is validated as usual.
+- A signature does not expire and is not tied to a visitor. Anyone who has seen
+  the page can send it again, any number of times. It is not bot protection:
+  pair it with a captcha where abuse matters.
+- Changing the site's salts invalidates every signature in a cached page.
 
 ### `Fragment`
 

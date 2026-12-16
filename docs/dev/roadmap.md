@@ -290,6 +290,37 @@ of thousands of notices per request under `WP_DEBUG`.
 
 ---
 
+## Rate limiting for public REST routes
+
+**Status:** wanted, not designed. Left out of 3.0.11-beta on purpose.
+
+`Rest\Permissions::public_request()` stops cross-site posts and `Rest\Signature` stops a
+visitor changing what a block printed, but nothing limits how often a visitor calls a
+public route. The BlockStrap contact form is the first route where that matters: without
+a captcha it can be made to email its recipient as often as someone likes.
+
+It belongs here, next to those two helpers, so every product gets the same one. It should
+be a helper of its own that a route adds, not something built into `public_request()`:
+
+- Routes need different limits. A listings re-render fires many times a minute from one
+  visitor; a contact form or a login should allow a handful.
+- `public_request()` is already used as a `permission_callback` on its own. A limit added
+  inside it would start throttling those routes without anyone asking.
+
+To decide when it is designed:
+
+- **Who is a visitor.** The IP address is all there is for a logged-out user, and behind
+  Cloudflare or a proxy the real one is in a header that must be trusted explicitly. A
+  wrong answer limits everyone at once, or no one.
+- **Where the count is kept.** Transients work everywhere, but write to the database on
+  every request when there is no object cache.
+- **What a refusal looks like.** A 429 with a product-prefixed code, so a form script shows
+  the message and does not fall back to a native submit.
+- **Where a captcha is on**, it already does this job better. The limit matters most for a
+  form without one.
+
+---
+
 ## Deliberate design notes
 
 - **`$eager` gating** (`src/Registry.php`, `request_needs_all_blocks()`): editor screens

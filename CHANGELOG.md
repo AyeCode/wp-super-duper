@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.0.11-beta] — 2026-TBD
+- `Rest\Signature`: signs a value a block prints into the page and checks it when the page sends it back to a REST route, in place of a nonce on a route visitors call; documented in `docs/dev/rest-client.md` - ADDED
+- Roadmap: a rate limit helper for public REST routes is recorded as wanted, with what has to be decided first - ADDED
+
 ## [3.0.10-beta] — 2026-12-15
 - Block editor: the device icon on a row with a `device_type` did nothing and threw a ReferenceError, as the markup still called `sd_show_view_options()` after the inline script that defined it was dropped - FIXED
 - `AyeCode.api`: a visitor served a page cached for a logged-in user got a 403 `rest_cookie_invalid_nonce` when the refreshed nonce was the same or was rejected too; the request is now sent once more with no `X-WP-Nonce`, the stored nonce is dropped for the rest of the page, and a nonce header passed in any letter case is left out - FIXED

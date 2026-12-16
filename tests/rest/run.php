@@ -11,6 +11,7 @@
 use AyeCode\SuperDuper\Rest\ClientAssets;
 use AyeCode\SuperDuper\Rest\Fragment;
 use AyeCode\SuperDuper\Rest\Permissions;
+use AyeCode\SuperDuper\Rest\Signature;
 
 if ( 'cli' !== PHP_SAPI ) {
 	exit( 'This runner is CLI only.' );
@@ -266,6 +267,19 @@ $at_api   = strpos( $html, 'assets/js/ayecode-api.js' );
 $at_child = strpos( $html, 'example.org/x.js' );
 $same( 'assets: a dependent prints settings, then the client, then itself', true, false !== $at_set && $at_set < $at_api && $at_api < $at_child );
 $same( 'assets: the printed nonce is empty when logged out', 1, preg_match( '/"nonce":""/', $html ) );
+
+// Signature
+
+$payload   = '["site","","Hello","12"]';
+$signature = Signature::sign( $payload, 'sd_test_one' );
+$same( 'signature: 64 hex characters', 1, preg_match( '/^[0-9a-f]{64}$/', $signature ) );
+$same( 'signature: the same payload and purpose sign the same', $signature, Signature::sign( $payload, 'sd_test_one' ) );
+$same( 'signature: verifies', true, Signature::verify( $payload, $signature, 'sd_test_one' ) );
+$same( 'signature: a changed payload is refused', false, Signature::verify( '["5","","Hello","12"]', $signature, 'sd_test_one' ) );
+$same( 'signature: another purpose is refused', false, Signature::verify( $payload, $signature, 'sd_test_two' ) );
+$same( 'signature: an empty signature is refused', false, Signature::verify( $payload, '', 'sd_test_one' ) );
+$same( 'signature: an empty purpose is refused', false, Signature::verify( $payload, Signature::sign( $payload, '' ), '' ) );
+$same( 'signature: is the HMAC of purpose|payload', hash_hmac( 'sha256', 'sd_test_one|' . $payload, wp_salt( 'nonce' ) ), $signature );
 
 echo "\n" . $pass . ' passed, ' . $fail . " failed\n";
 
