@@ -58,6 +58,9 @@ class Loader {
 		add_action( 'rest_api_init', [ 'AyeCode\\SuperDuper\\Ai\\RestApi', 'register_routes' ] );
 		add_action( 'rest_api_init', [ 'AyeCode\\SuperDuper\\DynamicData\\RestApi', 'register_routes' ] );
 
+		// The AI button on blocks while AyeCode Connect, which provides it, is not active.
+		Ai\ConnectButton::register();
+
 		// The shared REST client (AyeCode.api) is registered, never enqueued; products depend on
 		// the handle. Also on `init`: WordPress drops a script printed with an unregistered handle.
 		add_action( 'init', [ 'AyeCode\\SuperDuper\\Rest\\ClientAssets', 'register' ], 1 );

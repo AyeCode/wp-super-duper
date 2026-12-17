@@ -26,6 +26,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   dynamic data picker: its tag list and the choices of one dropdown.
  * - `/background-video/poster` is an editor helper that copies a video's preview
  *   image into the media library when a block's background video is set.
+ * - `/ai/button` answers the block editor's AI button pop-up: it installs and
+ *   activates AyeCode Connect, or hides the button, at an administrator's click.
  *
  * Every ability requires a logged-in user. `anonymous` is supported by the
  * bridge and used by no entry here.

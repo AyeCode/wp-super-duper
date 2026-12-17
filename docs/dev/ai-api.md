@@ -693,6 +693,22 @@ Disabled, the route returns `404 rest_render_disabled`.
 
 ---
 
+## The AI button on blocks
+
+AyeCode Connect 3 puts an AI button in the toolbar of every Super Duper block. While Connect is not active,
+`Ai\ConnectButton` shows the same button with a pop-up that activates Connect, or installs it from WordPress.org
+first when the version there is 3.0 or later. It is shown only to a user who can do that, and never when:
+
+- the option `ayecode_ai_button` is `0`. "Don't show this again" sets it, and the switch is under Settings > AyeCode UI
+  (AI), or on Connect's AI screen when Connect is active. Both use the same option.
+- another plugin has the real button: `add_filter( 'ayecode_ai_button_provided', '__return_true' );`
+- AI is switched off in WordPress (`wp_supports_ai()`).
+
+`POST /wp-json/ayecode/v3/ai/button` with `{ "do": "enable" }` or `{ "do": "hide" }` is what the pop-up calls. It needs
+`manage_options`, and installing and activating check their own capabilities.
+
+---
+
 ## Notes
 
 - The catalog reflects **only active products** — the transformer iterates every block registered
