@@ -1,6 +1,7 @@
 # Changelog
 
-## [3.0.11-beta] — 2026-TBD
+## [3.0.11-beta] — 2026-12-17
+- Block editor: an AI button in the toolbar of our blocks; while AyeCode Connect, which does the work, is not active it offers to activate it, or to install it from WordPress.org. "Don't show this again" turns it off (option `ayecode_ai_button`), with a switch under Settings > AyeCode UI; filter `ayecode_ai_button_provided` - ADDED
 - `Rest\Signature`: signs a value a block prints into the page and checks it when the page sends it back to a REST route, in place of a nonce on a route visitors call; documented in `docs/dev/rest-client.md` - ADDED
 - Roadmap: a rate limit helper for public REST routes is recorded as wanted, with what has to be decided first - ADDED
 
