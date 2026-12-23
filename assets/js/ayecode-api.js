@@ -245,6 +245,80 @@
 		};
 	}
 
+	var loadedAssets = {};
+
+	function runInline( code ) {
+		if ( code ) {
+			var script = window.document.createElement( 'script' );
+
+			script.textContent = code;
+			window.document.head.appendChild( script ).remove();
+		}
+	}
+
+	function loadScript( asset ) {
+		// WordPress prints a script as #{handle}-js, so one already on the page is found by id.
+		if ( ! loadedAssets[ asset.handle ] ) {
+			var attrs = asset.attrs || {};
+			var id    = attrs.id || asset.handle + '-js';
+
+			loadedAssets[ asset.handle ] = window.document.getElementById( id ) ? Promise.resolve() : new Promise( function ( resolve, reject ) {
+				runInline( asset.before );
+
+				if ( ! asset.src ) {
+					return resolve();
+				}
+
+				var script = window.document.createElement( 'script' );
+
+				// Whatever the script_loader_tag filter added: an SDK's data- attributes, its id.
+				Object.keys( attrs ).forEach( function ( name ) {
+					script.setAttribute( name, attrs[ name ] );
+				} );
+
+				script.id      = id;
+				script.async   = false;
+				script.src     = asset.src;
+				script.onload  = resolve;
+				script.onerror = reject;
+				window.document.head.appendChild( script );
+			} ).then( function () {
+				runInline( asset.after );
+			} );
+		}
+
+		return loadedAssets[ asset.handle ];
+	}
+
+	/**
+	 * Loads the scripts and styles a fragment route sent with its HTML (PHP:
+	 * `Fragment::assets()`), skipping what the page already has. Scripts load one after
+	 * another, in the order given, which is dependency order.
+	 *
+	 * @param {Object} assets `{ scripts: [], styles: [] }`, or nothing.
+	 * @return {Promise} Settles when every script has run.
+	 */
+	AyeCode.load_assets = function ( assets ) {
+		assets = assets || {};
+
+		( assets.styles || [] ).forEach( function ( asset ) {
+			if ( asset.src && ! window.document.getElementById( asset.handle + '-css' ) ) {
+				var link = window.document.createElement( 'link' );
+
+				link.id   = asset.handle + '-css';
+				link.rel  = 'stylesheet';
+				link.href = asset.src;
+				window.document.head.appendChild( link );
+			}
+		} );
+
+		return ( assets.scripts || [] ).reduce( function ( chain, asset ) {
+			return chain.then( function () {
+				return loadScript( asset );
+			} );
+		}, Promise.resolve() );
+	};
+
 	AyeCode.api = client( '' );
 
 	// For code that runs before this deferred file: listen for 'ayecode-api-ready'.

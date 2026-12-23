@@ -1,5 +1,8 @@
 # Changelog
 
+## [3.0.12-beta] — 2026-TBD
+- `Rest\Fragment::assets()` and `AyeCode.load_assets()`: a fragment route can send the scripts and styles its markup enqueued, and the client loads the ones the page does not have before the HTML is inserted - ADDED
+
 ## [3.0.11-beta] — 2026-12-17
 - Block editor: an AI button in the toolbar of our blocks; while AyeCode Connect, which does the work, is not active it offers to activate it, or to install it from WordPress.org. "Don't show this again" turns it off (option `ayecode_ai_button`), with a switch under Settings > AyeCode UI; filter `ayecode_ai_button_provided` - ADDED
 - `Rest\Signature`: signs a value a block prints into the page and checks it when the page sends it back to a REST route, in place of a nonce on a route visitors call; documented in `docs/dev/rest-client.md` - ADDED

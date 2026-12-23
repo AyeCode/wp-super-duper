@@ -356,6 +356,34 @@ A fragment endpoint has no page context: no global `$post`, no main query. It
 takes what it needs as arguments. Scripts and styles the fragment enqueues are
 not printed.
 
+### `Fragment::assets()` and `AyeCode.load_assets()`
+
+Markup rendered in a REST request can enqueue scripts and styles the page never loaded:
+a payment form drawn in a modal needs its gateway's SDK. Send them with the HTML:
+
+```php
+return Fragment::response( $html, [ 'assets' => Fragment::assets() ] );
+```
+
+`Fragment::assets()` returns `{ scripts: [], styles: [] }`: everything enqueued so far with
+its dependencies, in load order. Each script has `handle`, `src`, `before` (localised data
+and inline code added before it), `after`, and `attrs` (attributes added on
+`script_loader_tag`). Enqueue with the full source inside the render: handles registered on
+`wp_enqueue_scripts` do not exist in a REST request.
+
+On the page, load them before inserting the markup:
+
+```js
+api.get( 'render/payment-form', query ).then( function ( res ) {
+	return AyeCode.load_assets( res.assets ).then( function () {
+		target.innerHTML = res.html;
+	} );
+} );
+```
+
+A script or style the page already has (matched by the id WordPress prints,
+`{handle}-js` or `{handle}-css`) is skipped, and each script loads once per page.
+
 ### `ClientAssets`
 
 ```php
